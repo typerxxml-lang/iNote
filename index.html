@@ -43,7 +43,7 @@
 .n-body .fx-r>.att-blk,.n-body .fx-l>.att-blk{width:100%!important;max-width:100%!important;margin:0!important;float:none!important;border-radius:22px}
 .n-body .fx-r>.att-blk img,.n-body .fx-l>.att-blk img{height:auto!important;max-height:none!important;min-height:0!important;object-fit:contain;border-radius:22px}
 .n-body::after{content:'';display:block;clear:both}
-.n-body .att-blk{-webkit-user-drag:none}
+.n-body .att-line,.n-body .att-blk,.n-body .att-blk img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 /* alignment row inside the resize screen */
 .rs-p.rs-fxc.on{background:color-mix(in srgb,var(--accent) 26%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .rs-p.rs-fxc{width:30px;height:30px;border-radius:13px}
@@ -3659,6 +3659,7 @@ try{renderFormatRibbon()}catch(e){console.error(e)}
     var ed=ED();
     if(!ed||!ed.contains(e.target))return;
     if(e.target.closest&&e.target.closest('.att-blk,.n-sub,.rs-ui'))return;
+    if(e.target.closest&&e.target.closest('.att-line'))return;
     var t=e.target;
     if(t!==ed&&(t.textContent||'').trim())return;
     var floats=qa('.att-line.fx-r,.att-line.fx-l',ed);
@@ -3855,6 +3856,7 @@ try{renderFormatRibbon()}catch(e){console.error(e)}
   function lift9(){
     if(!DR||DR.lifted)return;
     var b=DR.b,u=isolate(unitOf(b));
+    if(!u||!u.parentNode)u=unitOf(b);
     if(!u||!u.parentNode){DR=null;return}
     DR.u=u;DR.lifted=true;
     try{kbLock(true)}catch(e){}
@@ -3920,6 +3922,10 @@ try{renderFormatRibbon()}catch(e){console.error(e)}
     var t=e.target;
     if(!t||!t.closest)return;
     var b=t.closest('.att-blk,.n-sub');
+    if(!b){
+      var ln=t.closest('.att-line');
+      if(ln)b=ln.querySelector('.att-blk');
+    }
     if(!b||!ED().contains(b))return;
     if(t.closest('.rs-ui'))return;
     try{e.preventDefault()}catch(_){}
@@ -3932,7 +3938,7 @@ try{renderFormatRibbon()}catch(e){console.error(e)}
     if(!DR||e.pointerId!==DR.id)return;
     lx=e.clientX;ly=e.clientY;
     if(!DR.lifted){
-      if(Math.hypot(lx-DR.x0,ly-DR.y0)>13){DR.moved=true;clearTimeout(DR.t);DR=null}
+      if(Math.hypot(lx-DR.x0,ly-DR.y0)>20){DR.moved=true;clearTimeout(DR.t);DR=null}
       return;
     }
     if(e.cancelable){try{e.preventDefault()}catch(_){}}

@@ -53,10 +53,13 @@
 #nBg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;display:none}
 #nBg .bi{position:absolute;inset:-44px;background-size:cover;background-position:center;background-repeat:no-repeat;transform:translateZ(0);transition:filter .12s linear}
 #nBg .bd{position:absolute;inset:0}
-.bgsheet{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:230;display:none;padding:16px 18px 14px;border-radius:30px;
-  background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
-  box-shadow:0 18px 50px var(--shadow),inset 0 0 0 .5px var(--hair);transform:translateY(130%);opacity:0;transition:transform .5s var(--sp),opacity .25s ease}
-.bgsheet.on{transform:none;opacity:1}
+#bgSheet{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:260;display:none;padding:16px 18px 14px;border-radius:30px;transform:translateY(130%);opacity:0;transition:transform .5s var(--sp),opacity .25s ease}
+#bgSheet.on,#bgSheet.on:active{transform:none;opacity:1}
+#bgR{appearance:none;-webkit-appearance:none;height:44px;background:transparent}
+#bgR::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--seg-bg)}
+#bgR::-moz-range-track{height:8px;border-radius:999px;background:var(--seg-bg)}
+#bgR::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:28px;margin-top:-10px;border:0;border-radius:999px;background:var(--seg-on);box-shadow:0 2px 8px var(--shadow)}
+#bgR::-moz-range-thumb{width:52px;height:28px;border:0;border-radius:999px;background:var(--seg-on);box-shadow:0 2px 8px var(--shadow)}
 .bgsheet .bgh{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:12px}
 .bgsheet .bgh b{font-variant-numeric:tabular-nums;color:var(--fg2);font-weight:600;font-size:14px}
 .bgsheet input[type=range]{width:100%;height:30px;margin:0 0 12px;accent-color:var(--acc);background:none}
@@ -66,6 +69,9 @@
 .bgsheet .bgb button.pri{background:var(--acc);color:var(--on-accent)}
 </style>
 <style id="inote-perf-page-css">html.power-saving #app *,html.power-saving #app *::before,html.power-saving #app *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
+
+
+
 </head><body>
 
 
@@ -2392,7 +2398,7 @@ renderAll();
 qa('.glass').forEach(function(el){
   if(el.id==='menu')return;
   var keepSearchGlass=(el.id==='search'||el.id==='moreBtn'||el.id==='cancelBtn');
-  var g=glass(el,(keepSearchGlass&&el.id!=='search')?bo({fixed:true,fw:48,fh:48}):bo());
+  var g=glass(el,el.id==='bgSheet'?bo({r:30}):(keepSearchGlass&&el.id!=='search')?bo({fixed:true,fw:48,fh:48}):bo());
   if(el.classList.contains('lens'))lensG=g;
 });
 /* زر البار (العدسة) وقت اللمس: ضبابية صفر + انكسار عند الحافة فقط */

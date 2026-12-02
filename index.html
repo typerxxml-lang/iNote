@@ -1237,8 +1237,27 @@ function renderSettings(){
   syncSettings(false);
 }
 function exportData(){
-  try{var b=new Blob([JSON.stringify({app:'iNote',exported:new Date().toISOString(),folders:FOLDERS,notes:notes,trash:trash},null,1)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download='iNote-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600);toast('تم تجهيز النسخة الاحتياطية')}catch(e){toast('تعذّر التصدير')}
+  toast('جارٍ تجهيز النسخة الاحتياطية مع المرفقات…');
+  try{
+    var all=(notes||[]).concat(trash||[]),seen={},items=[];
+    all.forEach(function(n){
+      (n.atts||[]).forEach(function(x){if(x&&x.id&&!seen[x.id]){seen[x.id]=1;items.push({id:x.id,name:x.name||'file',type:x.type||'',size:x.size||0})}});
+      if(n.bg&&n.bg.t==='i'&&n.bg.id&&!seen[n.bg.id]){seen[n.bg.id]=1;items.push({id:n.bg.id,name:'background.jpg',type:'image/jpeg',size:0})}
+    });
+    var chain=Promise.resolve(),files=[],missing=[];
+    items.forEach(function(meta){chain=chain.then(function(){return fget(meta.id).then(function(blob){
+      if(!blob||blob===true){missing.push(meta.name);return}
+      return blobToDataURL(blob).then(function(data){files.push({id:meta.id,name:meta.name,type:meta.type||blob.type||'application/octet-stream',size:meta.size||blob.size||0,data:data})});
+    }).catch(function(err){missing.push(meta.name);console.error('Backup attachment read failed:',meta.id,err)})})});
+    chain.then(function(){
+      if(missing.length){toast('تعذّر تضمين '+missing.length+' مرفق؛ لم يتم إنشاء نسخة ناقصة');return}
+      var pack={app:'iNote',format:'iNote-backup',schema:2,appVersion:'8.500.00',exported:new Date().toISOString(),folders:FOLDERS,notes:notes,trash:trash,files:files};
+      var blob=new Blob([JSON.stringify(pack)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='iNote-backup.json';document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1200);
+      toast('تم تصدير النسخة الاحتياطية مع '+files.length+' مرفق');
+    }).catch(function(e){console.error('Backup export failed:',e);toast('تعذّر تجهيز النسخة الاحتياطية')});
+  }catch(e){console.error('Backup export failed:',e);toast('تعذّر التصدير')}
 }
 function layoutSegs(anim){
   qa('.seg').forEach(function(sg){
@@ -2465,11 +2484,55 @@ var _dLG=doAct;doAct=function(a){
 });
 $('lb').addEventListener('click',function(){$('lb').classList.remove('on');$('lbImg').removeAttribute('src')});
 $('fImp').addEventListener('change',function(){
-  var f=this.files[0];this.value='';if(!f)return;var r=new FileReader();
-  r.onload=function(){try{var d=JSON.parse(r.result),c=0;if(d&&d.format==='iNote-note'){importNoteData(d);return}
-    (d.notes||[]).forEach(function(n){if(n&&n.id&&!byId(n.id)){notes.push(n);c++}});
-    (d.folders||[]).forEach(function(x){if(x&&x.id&&!FOLDERS.some(function(y){return y.id===x.id}))FOLDERS.push(x)});
-    saveF();save();renderAll();toast('تم استيراد '+c+' ملاحظة')}catch(e){toast('ملف غير صالح')}};
+  var f=this.files&&this.files[0];this.value='';if(!f)return;var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(d&&d.format==='iNote-note'){importNoteData(d);return}
+      if(!d||!Array.isArray(d.notes)||!Array.isArray(d.folders||[])){toast('ملف غير صالح');return}
+      var incoming=(d.notes||[]).concat(d.trash||[]),noteMap={},fileMap={},folderMap={},uid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      (d.folders||[]).forEach(function(folder){
+        if(!folder||!folder.id)return;
+        var existing=FOLDERS.filter(function(x){return x.id===folder.id||x.name===folder.name})[0];
+        if(existing)folderMap[folder.id]=existing.id;
+        else{var nf=JSON.parse(JSON.stringify(folder));FOLDERS.push(nf);folderMap[folder.id]=nf.id}
+      });
+      incoming.forEach(function(n,i){if(n&&n.id)noteMap[n.id]='n'+uid+'_'+i+'_'+Math.floor(Math.random()*1e6)});
+      var files=Array.isArray(d.files)?d.files:[],available={};
+      files.forEach(function(file){if(file&&file.id&&file.data)available[file.id]=1});
+      var used={};
+      incoming.forEach(function(n){
+        (n.atts||[]).forEach(function(x){if(x&&x.id)used[x.id]=1});
+        if(n.bg&&n.bg.t==='i'&&n.bg.id)used[n.bg.id]=1;
+      });
+      Object.keys(used).forEach(function(id){if(available[id])fileMap[id]='f'+uid+'_'+Object.keys(fileMap).length+'_'+Math.random().toString(36).slice(2,7)});
+      var restored=incoming.map(function(raw){
+        var n=JSON.parse(JSON.stringify(raw)),oldId=n.id;n.id=noteMap[oldId]||('n'+uid+'_'+Math.random().toString(36).slice(2));
+        if(n.parent)n.parent=noteMap[n.parent]||n.parent;
+        if(n.folder&&folderMap[n.folder])n.folder=folderMap[n.folder];
+        var body=String(n.body||'');
+        Object.keys(fileMap).forEach(function(oldFile){body=body.split(oldFile).join(fileMap[oldFile])});
+        body=body.replace(/data-sub="([^"]+)"/g,function(m,id){return 'data-sub="'+(noteMap[id]||id)+'"'});
+        n.body=body;
+        n.atts=(Array.isArray(n.atts)?n.atts:[]).map(function(x){return Object.assign({},x,{id:fileMap[x.id]||x.id})});
+        if(n.bg&&n.bg.t==='i'&&n.bg.id)n.bg.id=fileMap[n.bg.id]||n.bg.id;
+        return n;
+      });
+      var writes=Promise.resolve(),failed=0,restoredFiles=0;
+      files.forEach(function(file){writes=writes.then(function(){
+        if(!file||!file.id||!file.data||!fileMap[file.id])return;
+        try{return fput(fileMap[file.id],dataURLToBlob(file.data)).then(function(){restoredFiles++},function(e){failed++;console.error('Backup attachment restore failed:',e)})}
+        catch(e){failed++;console.error('Backup attachment decode failed:',e)}
+      })});
+      writes.then(function(){
+        var noteCount=0,trashCount=0;
+        restored.forEach(function(n,i){if(i<(d.notes||[]).length){notes.push(n);noteCount++}else{trash.push(n);trashCount++}});
+        saveF();save();renderAll();
+        toast('تم استيراد '+noteCount+' ملاحظة و'+trashCount+' محذوفة و'+restoredFiles+' مرفق'+(failed?' · تعذّر استعادة '+failed+' مرفق':''));
+      }).catch(function(e){console.error('Backup import failed:',e);toast('تعذّر استيراد النسخة الاحتياطية')});
+    }catch(e){console.error('Invalid backup:',e);toast('ملف غير صالح')}
+  };
+  r.onerror=function(){toast('تعذّرت قراءة ملف النسخة الاحتياطية')};
   r.readAsText(f);
 });
 window.addEventListener('popstate',function(){
@@ -3194,6 +3257,7 @@ function exportNoteFile(n){
   Promise.all(atts.map(function(a){
     return fget(a.id).then(function(b){if(!b||b===true)return null;return blobToDataURL(b).then(function(u){return {id:a.id,name:a.name,type:a.type||b.type,size:a.size||b.size,data:u}})}).catch(function(){return null});
   })).then(function(files){
+    if(files.filter(Boolean).length!==atts.length)throw new Error('Some attachments could not be read from local storage');
     var copy=JSON.parse(JSON.stringify(n));delete copy.quick;delete copy.del;delete copy.parent;
     var fo=FOLDERS.filter(function(f){return f.id===n.folder})[0],w=n.wr||{};
     var pkg={app:'iNote',format:'iNote-note',schema:2,appVersion:'8.500.00',exported:new Date().toISOString(),

@@ -2497,8 +2497,9 @@ var _dLG=doAct;doAct=function(a){
   picker.addEventListener('cancel',function(){this.value=''});
 });
 $('lb').addEventListener('click',function(){$('lb').classList.remove('on');$('lbImg').removeAttribute('src')});
-$('fImp').addEventListener('change',function(){
-  var f=this.files&&this.files[0];this.value='';if(!f)return;var r=new FileReader();
+function importBackupFile(f){
+  if(!f)return;
+  var r=new FileReader();
   r.onload=function(){
     try{
       var d=JSON.parse(r.result);
@@ -2548,6 +2549,9 @@ $('fImp').addEventListener('change',function(){
   };
   r.onerror=function(){toast('تعذّرت قراءة ملف النسخة الاحتياطية')};
   r.readAsText(f);
+}
+$('fImp').addEventListener('change',function(){
+  var f=this.files&&this.files[0];this.value='';importBackupFile(f);
 });
 window.addEventListener('popstate',function(){
   if(S.ign>0){S.ign--;return}
@@ -3324,7 +3328,7 @@ $('fImpN').addEventListener('change',function(){
   var r=new FileReader();
   r.onload=function(){var d;try{d=JSON.parse(r.result)}catch(e){toast(L('ملف غير صالح','Invalid file'));return}
     if(d&&d.format==='iNote-note')importNoteData(d);
-    else if(d&&Array.isArray(d.notes))toast(L('هذا ملف نسخة احتياطية كاملة، استخدم «استيراد نسخة احتياطية»','This is a full backup. Use “Import backup” instead.'));
+    else if(d&&Array.isArray(d.notes))importBackupFile(f);
     else toast(L('ملف غير صالح','Invalid file'))};
   r.readAsText(f);
 });

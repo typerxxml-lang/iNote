@@ -68,7 +68,7 @@
 .bgsheet .bgb button:active{transform:scale(.95)}
 .bgsheet .bgb button.pri{background:var(--acc);color:var(--on-accent)}
 </style>
-<style id="inote-perf-page-css">html.power-saving #app *,html.power-saving #app *::before,html.power-saving #app *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
+<style id="inote-perf-page-css">html.power-saving #app *:not(.swt-in),html.power-saving #app *:not(.swt-in)::before,html.power-saving #app *:not(.swt-in)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 
 
 
@@ -6845,12 +6845,12 @@ input{border:initial;outline:none}
 .swt{position:absolute;top:50%;width:58px;height:37px;border-radius:19px;transform-origin:center center;overflow:hidden;z-index:10;pointer-events:none;background:var(--glass-strong);will-change:transform,background-color}
 .swt-in{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 html.sw-bf .swt-in{-webkit-backdrop-filter:url(#swGF);backdrop-filter:url(#swGF)}
-html:not(.sw-bf) .swt-in{-webkit-backdrop-filter:blur(2px) saturate(1.5);backdrop-filter:blur(2px) saturate(1.5)}
 </style><script id="ios27-tactile-js">(function(){
 var c={tw:64,th:28,w:58,h:37,r:18.5,bw:7.6,gt:18.8,ri:1.5,sr:.65,sa:1.0,ms:1.0,blur:0.4,steps:256};
 c.ro=(1-c.sr)*c.w/2;c.tr=c.tw-c.th-(c.w-c.h)*c.sr;
-var BF=!!window.chrome&&!/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);
-if(BF)document.documentElement.classList.add('sw-bf');
+// Always use the Liquid Glass SVG filter for the tactile switch.
+var BF=true;
+document.documentElement.classList.add('sw-bf');
 function squircle(x){return Math.pow(1-Math.pow(1-x,4),.25)}
 function Spring(v,s,d){this.value=v;this.target=v;this.velocity=0;this.stiffness=s;this.damping=d}
 Spring.prototype.setTarget=function(t){this.target=t};

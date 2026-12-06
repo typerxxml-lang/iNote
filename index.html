@@ -119,6 +119,63 @@
 @keyframes aiSh{to{background-position:-200% 0}}
 @keyframes aiDt{50%{transform:translateY(-5px);opacity:.4}}
 @keyframes aiBar{0%{background-position:-60% 0}100%{background-position:160% 0}}
+
+/* From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/big-bulldog-8
+MIT License, Copyright (c) dovatgabriel (Gabriel) */
+.ai-orbit-loader {
+  --uib-size: 25px;
+  --uib-speed: 1.5s;
+  --uib-color: var(--acc);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--uib-size);
+  height: var(--uib-size);
+  width: var(--uib-size);
+  animation: inoteOrbitRotate calc(var(--uib-speed) * 1.667) infinite linear;
+}
+.ai-orbit-loader::before,
+.ai-orbit-loader::after {
+  content: '';
+  position: absolute;
+  height: 60%;
+  width: 60%;
+  border-radius: 50%;
+  background-color: var(--uib-color);
+  will-change: transform;
+  flex-shrink: 0;
+}
+.ai-orbit-loader::before { animation: inoteOrbit var(--uib-speed) linear infinite; }
+.ai-orbit-loader::after { animation: inoteOrbit var(--uib-speed) linear calc(var(--uib-speed) / -2) infinite; }
+@keyframes inoteOrbitRotate { to { transform: rotate(360deg); } }
+@keyframes inoteOrbit {
+  0% { transform: translate(calc(var(--uib-size) * .5)) scale(.73684); opacity:.65; }
+  5% { transform: translate(calc(var(--uib-size) * .4)) scale(.684208); opacity:.58; }
+  10% { transform: translate(calc(var(--uib-size) * .3)) scale(.631576); opacity:.51; }
+  15% { transform: translate(calc(var(--uib-size) * .2)) scale(.578944); opacity:.44; }
+  20% { transform: translate(calc(var(--uib-size) * .1)) scale(.526312); opacity:.37; }
+  25% { transform: translate(0%) scale(.47368); opacity:.3; }
+  30% { transform: translate(calc(var(--uib-size) * -.1)) scale(.526312); opacity:.37; }
+  35% { transform: translate(calc(var(--uib-size) * -.2)) scale(.578944); opacity:.44; }
+  40% { transform: translate(calc(var(--uib-size) * -.3)) scale(.631576); opacity:.51; }
+  45% { transform: translate(calc(var(--uib-size) * -.4)) scale(.684208); opacity:.58; }
+  50% { transform: translate(calc(var(--uib-size) * -.5)) scale(.73684); opacity:.65; }
+  55% { transform: translate(calc(var(--uib-size) * -.4)) scale(.789472); opacity:.72; }
+  60% { transform: translate(calc(var(--uib-size) * -.3)) scale(.842104); opacity:.79; }
+  65% { transform: translate(calc(var(--uib-size) * -.2)) scale(.894736); opacity:.86; }
+  70% { transform: translate(calc(var(--uib-size) * -.1)) scale(.947368); opacity:.93; }
+  75% { transform: translate(0%) scale(1); opacity:1; }
+  80% { transform: translate(calc(var(--uib-size) * .1)) scale(.947368); opacity:.93; }
+  85% { transform: translate(calc(var(--uib-size) * .2)) scale(.894736); opacity:.86; }
+  90% { transform: translate(calc(var(--uib-size) * .3)) scale(.842104); opacity:.79; }
+  95% { transform: translate(calc(var(--uib-size) * .4)) scale(.789472); opacity:.72; }
+  100% { transform: translate(calc(var(--uib-size) * .5)) scale(.73684); opacity:.65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-orbit-loader, .ai-orbit-loader::before, .ai-orbit-loader::after { animation-duration: 0.001ms !important; }
+}
+
 </style>
 </head><body>
 <svg style="display: none">  
@@ -269,8 +326,10 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .tabs.press{--ls:1.12}
 .tabs.drag .lens{transition:scale .5s var(--sp)}
 .tabs-row{position:relative;z-index:2;display:flex;height:100%;padding:0 5px;direction:rtl}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--fg);font-size:11.5px;font-weight:600;padding:0;transition:color .3s, transform 0.3s var(--sp)}
-.tab:active { transform: scale(0.88); }
+.tab{flex:1;margin-inline:-1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--fg);font-size:11.5px;font-weight:600;padding:0;transform-origin:center;transition:color .3s, transform 0.3s var(--sp)}
+/* تكبير زر التبويب عند اللمس دون تغيير مساحة الشريط أو ضغط أبعاده */
+.tab:active{transform:scale(1.04);z-index:4}
+@media (hover:hover){.tab:hover{transform:scale(1.04);z-index:4}}
 .tab .ic{width:26px;height:26px}
 .tab.on{color:var(--tab-active)}
 .tab.on .ic{fill:currentColor;fill-opacity:.2}
@@ -279,7 +338,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 
 /* Dock spring layering: SVG icons stay visible; capsule crosses above them only while pressed */
 .tabs{overflow:visible}
-.tabs .lens{z-index:1;left:0;top:0;bottom:auto;width:calc(100% / 3 - 4px);height:62px;
+.tabs .lens{z-index:1;left:0;top:0;bottom:auto;width:calc(100% / 3 - 2px);height:62px;
   border-radius:31px;translate:none;scale:1;transition:background .25s;will-change:transform}
 .tabs-row{z-index:2}
 .tabs.press .lens,.tabs .lens.lift{z-index:3}
@@ -1600,7 +1659,7 @@ var lx=0,lvx=0,ltx=0,ly=0,lvy=0,press=0,vpress=0,targetPress=0,rafLens=0,landing
 function tabBtns(){return qa('.tab',tabsEl)}
 function boundsFor(btn){
   var row=btn.parentNode,th=tabsEl.clientHeight;
-  var w=Math.max(48,btn.offsetWidth-4),h=Math.min(62,th-4);
+  var w=Math.max(48,btn.offsetWidth),h=Math.min(62,th-4);
   return {x:row.offsetLeft+btn.offsetLeft+(btn.offsetWidth-w)/2,y:(th-h)/2,w:w,h:h};
 }
 function setTarget(btn,instant){
@@ -1611,7 +1670,7 @@ function setTarget(btn,instant){
 var ty=5;
 function paintLens(){
   var btn=tabBtns()[0];
-  var w=Math.max(48,btn.offsetWidth-4),h=Math.min(62,tabsEl.clientHeight-4);
+  var w=Math.max(48,btn.offsetWidth),h=Math.min(62,tabsEl.clientHeight-4);
   lensEl.style.width=w+'px';lensEl.style.height=h+'px';
   var speed=Math.abs(lvx),sx=(1+press*.12)*(1+Math.min(speed*.005,.12));
   var sy=(1+press*.22)*(1-Math.min(speed*.0025,.06));
@@ -2632,12 +2691,13 @@ qa('.glass').forEach(function(el){
 });
 /* زر البار (العدسة) وقت اللمس: ضبابية صفر + انكسار عند الحافة فقط */
 if(lensG){
-  var edgeG=glass(lensEl,bo({bz:.2,blur:0}));
+  var edgeG=glass(lensEl,bo({bz:.24,disp:.52,blur:0}));
   edgeG.apply=function(){};
   /* 7.200: the bar button is plain translucency at rest; the liquid-glass layer (a pseudo-element
      fed by --lbf) fades in only while it is touched or moving. */
   lensG.apply=function(){
-    var v=(cfg.refract&&canRefract&&edgeG.ok)?'url(#'+edgeG.f.id+') saturate(1.5) brightness(1.04)':'blur(10px) saturate(1.4)';
+    var raised=lensEl.classList.contains('lift')||lensEl.classList.contains('mv')||tabsEl.classList.contains('press');
+    var v=(cfg.refract&&canRefract&&edgeG.ok)?'url(#'+edgeG.f.id+') saturate(1.5) brightness(1.04)':(raised?'blur(0px) saturate(1.4)':'blur(10px) saturate(1.4)');
     lensEl.style.setProperty('--lbf',v);lensEl.style.backdropFilter='';lensEl.style.webkitBackdropFilter='';
   };
   new MutationObserver(function(){lensG.apply()}).observe(lensEl,{attributes:true,attributeFilter:['class']});
@@ -4742,7 +4802,7 @@ async function go(t){
  function paintStop(on){snd.classList.toggle('busy',on);snd.setAttribute('aria-label',on?L('إيقاف التوليد','Stop generating'):L('إرسال','Send'));snd.title=on?L('إيقاف التوليد','Stop generating'):L('إرسال','Send');snd.innerHTML=on?'<svg class="ic" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg>':'<svg class="ic" style="stroke-width:2.6"><use href="#i-up"/></svg>'}
  paintStop(true);
  var w=document.createElement('div');w.className='aim a w';
- w.innerHTML='<div class="aiwork">'+ic('spark')+'<b>'+({edit:L('يعدّل ملاحظتك…','Editing your note…'),organize:L('يرتب ملاحظاتك…','Organizing your notes…'),create:L('ينشئ ملاحظتك…','Creating your note…'),chat:L('يفكر…','Thinking…')}[mode])+'</b><i></i><i></i><i></i></div>';
+ w.innerHTML='<div class="aiwork"><span class="ai-orbit-loader" role="status" aria-label="'+L('جارٍ التحميل','Loading')+'"></span><b>'+({edit:L('يعدّل ملاحظتك…','Editing your note…'),organize:L('يرتب ملاحظاتك…','Organizing your notes…'),create:L('ينشئ ملاحظتك…','Creating your note…'),chat:L('يفكر…','Thinking…')}[mode])+'</b></div>';
  bd.appendChild(w);sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});
  var timeout=setTimeout(function(){stopReason='timeout';if(activeController)try{activeController.abort('timeout')}catch(e){}},55000);
  try{
@@ -6916,4 +6976,10 @@ new MutationObserver(function(ms){ms.forEach(function(m){var b=m.target;if(b.cla
 function scan(){document.querySelectorAll('.sw').forEach(function(b){if(!b._c)ctl(b)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
 new MutationObserver(function(ms){var go=false;ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===1&&(n.matches&&n.matches('.sw')||n.querySelector&&n.querySelector('.sw')))go=true})});if(go)scan()}).observe(document.documentElement,{childList:true,subtree:true});
-})();</script></body></html>
+})();</script>
+<style id="dock-lens-width-polish">
+/* Slightly widen the moving dock capsule without changing its height or vertical coordinates. */
+.tabs .lens{transform-origin:50% 50%;scale:1;transition:scale .22s var(--sp),background .25s}
+@media (hover:hover){.tabs:hover .lens{scale:1.04}}
+</style>
+</body></html>

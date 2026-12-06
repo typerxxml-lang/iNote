@@ -121,6 +121,32 @@
 @keyframes aiBar{0%{background-position:-60% 0}100%{background-position:160% 0}}
 </style>
 </head><body>
+<svg style="display: none">  
+  <filter id="mini-liquid-lens" x="-50%" y="-50%" width="200%" height="200%">  
+    <!-- Создаём псевдо-нормаль с эффектом втягивания -->  
+    <feImage x="20" y="-66" result="normalMap"  
+             xlink:href="data:image/svg+xml;utf8,  
+               <svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>  
+                 <radialGradient id='invmap' cx='50%' cy='90%' r='50%'>  
+                   <stop offset='0%' stop-color='rgb(255,255,255)'/>  
+                   <stop offset='100%' stop-color='rgb(128,128,255)'/>  
+                 </radialGradient>  
+                 <rect width='100%' height='100%' fill='url(#invmap)'/>  
+               </svg>" />  <!-- Искажение с обратным смещением -->  
+<feDisplacementMap in="SourceGraphic"  
+                   in2="normalMap"  
+                   scale="8"  
+                   xChannelSelector="R"  
+                   yChannelSelector="G"  
+                   result="displaced"/>  
+
+<feMerge>  
+  <feMergeNode in="displaced"/>  
+</feMerge>
+
+  </filter>  
+</svg>  <!-- developed © Maxuiux -->
+
 
 
 
@@ -135,7 +161,7 @@
   --glass:rgba(255,255,255,.30);--glass-strong:rgba(255,255,255,.58);--lens:rgba(var(--acc-rgb),var(--la));
   --sp1:rgba(255,255,255,.95);--sp2:rgba(255,255,255,.40);--rim:#FFFFFF;--rim2:rgba(255,255,255,.65);
   --hair:rgba(0,0,0,.09);--shadow:rgba(0,0,0,.16);--glow:rgba(255,255,255,.75);--press:rgba(0,0,0,.06);
-  --seg-bg:rgba(118,118,128,.14);--seg-on:#FFFFFF;
+  --seg-bg:rgba(var(--acc-rgb),.16);--seg-on:#FFFFFF;
   --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
   --spring:var(--sp);--pop:var(--sp);--t:1;--spec:180deg;
 }
@@ -145,14 +171,14 @@
   --tab-active:var(--acc);--glass:rgba(0,0,0,.16);--glass-strong:rgba(0,0,0,.32);--lens:rgba(var(--acc-rgb),var(--lad));
   --sp1:rgba(255,255,255,.34);--sp2:rgba(255,255,255,.10);--rim:rgba(255,255,255,.72);--rim2:rgba(255,255,255,.28);
   --hair:rgba(255,255,255,.10);--shadow:rgba(0,0,0,.55);--glow:rgba(255,255,255,.16);--press:rgba(255,255,255,.08);
-  --seg-bg:rgba(118,118,128,.24);--seg-on:#636366;color-scheme:dark}}
+  --seg-bg:rgba(var(--acc-rgb),.20);--seg-on:rgba(var(--acc-rgb),.42);color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#000000;--bg70:rgba(0,0,0,.72);--bg0:rgba(0,0,0,0);
   --card:#1C1C1E;--fg:#FFFFFF;--fg2:#8E8E93;--fg3:#48484A;--sep:rgba(84,84,88,.55);
   --tab-active:var(--acc);--glass:rgba(0,0,0,.16);--glass-strong:rgba(0,0,0,.32);--lens:rgba(var(--acc-rgb),var(--lad));
   --sp1:rgba(255,255,255,.34);--sp2:rgba(255,255,255,.10);--rim:rgba(255,255,255,.72);--rim2:rgba(255,255,255,.28);
   --hair:rgba(255,255,255,.10);--shadow:rgba(0,0,0,.55);--glow:rgba(255,255,255,.16);--press:rgba(255,255,255,.08);
-  --seg-bg:rgba(118,118,128,.24);--seg-on:#636366;color-scheme:dark}
+  --seg-bg:rgba(var(--acc-rgb),.20);--seg-on:rgba(var(--acc-rgb),.42);color-scheme:dark}
 
 
 /* ---- app colour themes (accent only, never the background) ---- */
@@ -206,7 +232,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   backdrop-filter:blur(calc(16px*var(--gk,1))) saturate(1.8);
 }
 /* Optional iOS-inspired soft central gray specular bloom, fading smoothly toward the edges. */
-.glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(145,145,145,.105) 0%,rgba(145,145,145,.055) 32%,rgba(145,145,145,.018) 58%,transparent 78%);transition:opacity .35s ease}
+.glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(var(--acc-rgb),.16) 0%,rgba(var(--acc-rgb),.09) 32%,rgba(var(--acc-rgb),.03) 58%,transparent 78%);transition:opacity .35s ease}
 .liquid-ios27 .glass::before{opacity:1}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:.3px;pointer-events:none;
   background:linear-gradient(180deg,color-mix(in srgb,var(--rim) 42%,transparent) 0,transparent min(20px,36%),transparent max(calc(100% - 20px),64%),color-mix(in srgb,var(--rim2) 42%,transparent) 100%);
@@ -790,7 +816,7 @@ html.reduce .pw *,html.reduce .pw{animation:none!important;transition-duration:.
         <div class="lgbar"><div class="glass lgc"><svg class="ic"><use href="#i-list"/></svg></div><div class="glass lgq"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></div></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass</span><small>عند الإيقاف تتحول الأسطح إلى شفافية عادية</small></div><button class="sw" type="button" role="switch" data-sw="refract" aria-checked="true" aria-label="تفعيل Liquid Glass"></button></div></div>
-      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass الخاص بـ iOS 27 <b class="beta-tag">BETA</b></span><small>وهج رمادي خفيف في وسط الأزرار والحواف يتلاشى تدريجيًا</small></div><button class="sw" type="button" role="switch" data-sw="liquidIOS27" aria-checked="false" aria-label="تفعيل Liquid Glass الخاص بـ iOS 27"></button></div></div>
+      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass الخاص بـ iOS 27 <b class="beta-tag">BETA</b></span><small>وهج ملوّن بلون التطبيق خفيف في وسط الأزرار والحواف يتلاشى تدريجيًا</small></div><button class="sw" type="button" role="switch" data-sw="liquidIOS27" aria-checked="false" aria-label="تفعيل Liquid Glass الخاص بـ iOS 27"></button></div></div>
       <div class="lgcap">الضبابية</div>
       <div class="card" style="margin-top:0"><div class="row st lgsl"><svg class="lgd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><input type="range" id="lgR" min="0" max="40" step="1" aria-label="الضبابية"><svg class="lgd f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div></div>
       <div class="plainonly"><div class="lgcap">الشفافية</div><div class="card" style="margin-top:0"><div class="row st lgsl"><svg class="lgd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><input type="range" id="lgT" min="0" max="100" step="1" aria-label="الشفافية"><svg class="lgd f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="lgnote">وضع الشفافية لا يدعم الحركة الزنبركية، ولا يطبّق انكسار الضوء وتأثير الفقاعة عند اللمس.</div></div>
@@ -4857,7 +4883,7 @@ html.kb-open #app{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .kb-open #pNote .nbar{bottom:0!important;transform:translate3d(0,0,0)!important}
 .kb-open #pNote .format-ribbon{bottom:calc(100% + 4px)!important}
 /* Keep glass controls softly layered without washing out labels or icons. */
-.liquid-ios27 .nbar.glass,.liquid-ios27 .format-ribbon.glass,.liquid-ios27 .tabs.glass{background-image:radial-gradient(ellipse at 50% 48%,rgba(145,145,145,.19) 0%,rgba(145,145,145,.10) 42%,rgba(145,145,145,0) 78%);}
+.liquid-ios27 .nbar.glass,.liquid-ios27 .format-ribbon.glass,.liquid-ios27 .tabs.glass{background-image:radial-gradient(ellipse at 50% 48%,rgba(var(--acc-rgb),.19) 0%,rgba(var(--acc-rgb),.10) 42%,rgba(var(--acc-rgb),0) 78%);}
 .liquid-ios27 .nbar button,.liquid-ios27 .format-ribbon button,.liquid-ios27 .tabs button{color:var(--fg);text-shadow:none;filter:none}
 </style>
 <style id="ux-v10">
@@ -5618,7 +5644,7 @@ html.lgtint .glass.tint{box-shadow:0 6px 22px rgba(var(--acc-rgb),calc(var(--lg-
 /* keyboard open: #app is already shrunk to the visible area, so the bottom bars must not be lifted a second time */
 html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 /* calm menu */
-#app #menu{background-color:color-mix(in srgb,var(--card) 86%,transparent)!important;min-width:244px;padding:8px;border-radius:30px;transform:scale(.88);opacity:0;will-change:transform,opacity;box-shadow:0 18px 50px rgba(0,0,0,.16),inset 0 0 0 .5px var(--hair);transition:opacity .2s ease}
+#app #menu{background-color:var(--glass-strong)!important;min-width:244px;padding:8px;border-radius:30px;transform:scale(.88);opacity:0;will-change:transform,opacity;box-shadow:0 18px 50px rgba(0,0,0,.16),inset 0 0 0 .5px var(--hair);transition:opacity .2s ease}
 #app #menu.open{transform:none;opacity:1;transition:transform .35s var(--sp),opacity .16s ease}
 #app #menu.has-sub{transform:scale(.95) translateX(var(--mx,0px));opacity:.3}
 #app #wmenu{border-radius:30px;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .24s ease}
@@ -5804,7 +5830,7 @@ html.plain .tabs.drag .lens{transition:none}
 
 </style>
 <style id="inote-liquid-motion-css">
-#app{--menu-motion-fill:var(--glass-strong);--menu-motion-tint:color-mix(in srgb,var(--menu-motion-fill) 91%,#808080)}
+#app{--menu-motion-fill:var(--glass-strong);--menu-motion-tint:color-mix(in srgb,var(--menu-motion-fill) 91%,rgba(var(--acc-rgb),1))}
 :root[data-theme="dark"] #app{--menu-motion-fill:var(--glass-strong)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app{--menu-motion-fill:var(--glass-strong)}}
 #app .inote-liquid-skin{position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
@@ -5880,7 +5906,7 @@ html.plain .tabs.drag .lens{transition:none}
     var b=bounds(base),bt=b.t,kt=Math.min(k[1],k[3]),kb=Math.max(k[5],k[7]);
     if(b.r-b.l<20||kt>bt-2||kb<bt+2)return '';
     var u=clamp((bt-k[1])/((k[7]-k[1])||1),0,1),w=clamp((bt-k[3])/((k[5]-k[3])||1),0,1),xl=k[0]+(k[6]-k[0])*u,xr=k[2]+(k[4]-k[2])*w;
-    var f=Math.min(16,xl-b.l-2,b.r-xr-2,(bt-kt)*.8);if(f<2)return '';
+    var f=Math.min(26,xl-b.l-2,b.r-xr-2,(bt-kt)*.9);if(f<2)return '';
     return ' M '+pt(xl-f,bt)+' Q '+pt(xl,bt)+' '+pt(xl,bt-f)+' L '+pt(xl,bt)+' Z M '+pt(xr,bt)+' L '+pt(xr,bt-f)+' Q '+pt(xr,bt)+' '+pt(xr+f,bt)+' Z';
   }
   function path(frame,m,x,y,union,baseScale=1){
@@ -5932,11 +5958,11 @@ html.plain .tabs.drag .lens{transition:none}
           [120,()=>blob.go(box(dest.cx-26,dest.cy-42,52,84),22,18,650,.8)],
           [185,()=>{blob.go(goal,38,38,220,.55,{dx:[0,.15,.6,.45],dy:[0,0,.55,.45],mx:1.35,my:[1,1,1.4,1.4]});blob.vel({1:-500,3:-500});alpha(.6,.96)}]];
       }else{
-        blob.snap(box(cx-16,p.y-2,32,14),7,7);
-        base.go(box(cx-p.w*.38,p.y+3,p.w*.76,p.h-5),18,18,900,.7);
-        blob.go(box(cx-21,p.y-14,42,32),11,11,900,.65);
-        seq=[[70,()=>{base.go(box(cx-31,bot-40,62,38),19,19,750,.8);blob.go(box(cx-31,bot-44,62,44),22,19,750,.8)}],
-          [115,()=>{blob.go(goal,targetR,targetR,230,.4,{dx:[.5,.5,0,0],dy:[0,0,.35,.35]});blob.vel({1:-300,3:-300});alpha(.46,.72)}]];
+        blob.snap(box(cx-14,p.y+4,28,Math.max(6,p.h-8)),10,10);
+        base.go(box(cx-p.w*.5-4,p.y-5,p.w+8,p.h+8),rad+4,rad+4,700,.4);
+        seq=[[70,()=>blob.go([goal[0],goal[1],goal[2],goal[3],cx+24,bot-4,cx-24,bot-4],targetR,16,230,.6)],
+          [170,()=>{blob.go(goal,targetR,targetR,250,.42,{dx:[.5,.5,0,0],dy:[0,0,.35,.35]});blob.vel({1:-320,3:-320});alpha(.46,.72);base.go(box(cx-p.w*.5-2,p.y+2,p.w+4,p.h-3),rad,rad,700,.45)}],
+          [255,()=>base.go(rc(p),rad,rad,360,.45)]];
       }
       if(full)seq.push([440,()=>{blob.r.forEach(s=>{s.t=0;s.set(220,.8)})}]);
     }
@@ -6003,7 +6029,7 @@ html.plain .tabs.drag .lens{transition:none}
   function paint(s,el,m,ribbon,accent){
     var dark=getComputedStyle(app).colorScheme==='dark'||getComputedStyle(document.documentElement).colorScheme==='dark';
     var menuPaint=el.classList.contains('menu');
-    var rgb=dark?[74,78,90]:[255,255,255],ar=(bridge.cssVar('--acc-rgb').match(/\d+/g)||[255,214,10]).slice(0,3).map(Number),am=dark?1.3:1;
+    var rgb=dark?[0,0,0]:[255,255,255],ar=(bridge.cssVar('--acc-rgb').match(/\d+/g)||[255,214,10]).slice(0,3).map(Number),am=dark?1.3:1;
     var opt={duration:m.d,fill:'both'};
     return add(s,skin(s,el,ribbon),m.frames.map(function(f){
       var bright=clamp(f.speed/1400,0,1)*.4;
@@ -6796,13 +6822,98 @@ window.median_library_ready=function(){glFull();};
 :root[data-inote-bg]:not([data-inote-bg="none"]) #npv .pv-in,:root[data-inote-bg]:not([data-inote-bg="none"]) #npv.rw .pv-in{background:color-mix(in srgb,var(--bg) 58%,var(--card))}
 /* iOS-inspired gray bloom: stronger on bars, clean on controls and text */
 .liquid-ios27 .glass{isolation:isolate}
-.liquid-ios27 .glass::before{inset:1px;z-index:0;opacity:1;background:radial-gradient(ellipse 78% 125% at 50% 48%,rgba(132,132,132,.235) 0%,rgba(132,132,132,.165) 28%,rgba(132,132,132,.085) 53%,rgba(132,132,132,.025) 72%,transparent 88%)}
+.liquid-ios27 .glass::before{inset:1px;z-index:0;opacity:1;background:radial-gradient(ellipse 78% 125% at 50% 48%,rgba(var(--acc-rgb),.235) 0%,rgba(var(--acc-rgb),.165) 28%,rgba(var(--acc-rgb),.085) 53%,rgba(var(--acc-rgb),.025) 72%,transparent 88%)}
 .liquid-ios27 .glass>*{position:relative;z-index:1}
 .liquid-ios27 .glass .ic,.liquid-ios27 .glass svg{position:relative;z-index:1}
-.liquid-ios27 .format-ribbon.glass,.liquid-ios27 .nbar .pill.glass,.liquid-ios27 #fbar.glass,.liquid-ios27 #selbar{background-color:color-mix(in srgb,var(--glass-strong) 76%,rgba(128,128,128,.24));box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(90,90,90,.12),inset 0 0 24px rgba(128,128,128,.13)}
-.liquid-ios27 .format-ribbon.glass::before,.liquid-ios27 .nbar .pill.glass::before{background:radial-gradient(ellipse 90% 145% at 50% 45%,rgba(126,126,126,.29) 0%,rgba(126,126,126,.19) 34%,rgba(126,126,126,.09) 62%,transparent 88%)}
+.liquid-ios27 .format-ribbon.glass,.liquid-ios27 .nbar .pill.glass,.liquid-ios27 #fbar.glass,.liquid-ios27 #selbar{background-color:color-mix(in srgb,var(--glass-strong) 76%,rgba(var(--acc-rgb),.16));box-shadow:0 12px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(var(--acc-rgb),.10),inset 0 0 24px rgba(var(--acc-rgb),.10)}
+.liquid-ios27 .format-ribbon.glass::before,.liquid-ios27 .nbar .pill.glass::before{background:radial-gradient(ellipse 90% 145% at 50% 45%,rgba(var(--acc-rgb),.29) 0%,rgba(var(--acc-rgb),.19) 34%,rgba(var(--acc-rgb),.09) 62%,transparent 88%)}
 .liquid-ios27 .format-ribbon .fmt-tool,.liquid-ios27 .nbar button,.liquid-ios27 .dock button,.liquid-ios27 .tabs-row .tab{text-shadow:none;filter:none}
 .liquid-ios27 .format-ribbon .fmt-tool{background-color:transparent}
 .liquid-ios27 .format-ribbon .fmt-tool.on{background:rgba(var(--acc-rgb),.24);border-radius:12px}
-.liquid-ios27 .tabs-bg.glass::before{opacity:1;background:radial-gradient(ellipse 90% 150% at 50% 42%,rgba(130,130,130,.24),rgba(130,130,130,.12) 48%,transparent 84%)}
-</style><script>(()=>{const root=document.documentElement,key='inote-background-v1';let v='none';try{v=localStorage.getItem(key)||v}catch{};function paint(){root.dataset.inoteBg=v;let name='';document.querySelectorAll('button[data-inote-bg]').forEach(b=>{const on=b.dataset.inoteBg===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(on)name=b.getAttribute('aria-label')});const label=document.querySelector('[data-bg-label]');if(label&&label.textContent!==name)label.textContent=name}document.addEventListener('click',e=>{const b=e.target.closest('button[data-inote-bg]');if(!b)return;v=b.dataset.inoteBg;paint();try{localStorage.setItem(key,v)}catch{}},true);paint();const s=document.getElementById('sSettings');if(s)new MutationObserver(paint).observe(s,{childList:true,subtree:true})})();</script>/body></html>
+.liquid-ios27 .tabs-bg.glass::before{opacity:1;background:radial-gradient(ellipse 90% 150% at 50% 42%,rgba(var(--acc-rgb),.24),rgba(var(--acc-rgb),.12) 48%,transparent 84%)}
+</style><script>(()=>{const root=document.documentElement,key='inote-background-v1';let v='none';try{v=localStorage.getItem(key)||v}catch{};function paint(){root.dataset.inoteBg=v;let name='';document.querySelectorAll('button[data-inote-bg]').forEach(b=>{const on=b.dataset.inoteBg===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(on)name=b.getAttribute('aria-label')});const label=document.querySelector('[data-bg-label]');if(label&&label.textContent!==name)label.textContent=name}document.addEventListener('click',e=>{const b=e.target.closest('button[data-inote-bg]');if(!b)return;v=b.dataset.inoteBg;paint();try{localStorage.setItem(key,v)}catch{}},true);paint();const s=document.getElementById('sSettings');if(s)new MutationObserver(paint).observe(s,{childList:true,subtree:true})})();</script><style id="ios27-toggle">/* menus + popups: bar/button glass instead of card gray */
+.menu,.menu.glass,#app #menu,#app .menu{background-color:var(--glass-strong)!important;background-image:none!important}
+.menu::before,.menu.glass::before,.liquid-ios27 .menu.glass::before{background:none!important;opacity:0!important}
+input{border:initial;outline:none}
+
+/* ===== iOS 26 tactile glass switch ===== */
+.sw{--tx:0px;position:relative;flex:none;width:64px;height:28px;border-radius:99px;border:0;padding:0;overflow:visible;touch-action:none;-webkit-tap-highlight-color:transparent;
+ background:var(--glass-strong);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 1px 2px rgba(0,0,0,.06);transition:background .22s ease!important}
+.sw[aria-checked="true"],:root[data-theme="dark"] .sw[aria-checked="true"]{background:#20C95A}
+.sw:active{transform:none!important}
+.sw.swx::after,#app .sw.swx::after,#app[dir=ltr] .sw.swx::after{display:none!important}
+.swt{position:absolute;top:50%;width:58px;height:37px;border-radius:19px;transform-origin:center center;overflow:hidden;z-index:10;pointer-events:none;background:var(--glass-strong);will-change:transform,background-color}
+.swt-in{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+html.sw-bf .swt-in{-webkit-backdrop-filter:url(#swGF);backdrop-filter:url(#swGF)}
+html:not(.sw-bf) .swt-in{-webkit-backdrop-filter:blur(2px) saturate(1.5);backdrop-filter:blur(2px) saturate(1.5)}
+</style><script id="ios27-tactile-js">(function(){
+var c={tw:64,th:28,w:58,h:37,r:18.5,bw:7.6,gt:18.8,ri:1.5,sr:.65,sa:1.0,ms:1.0,blur:0.4,steps:256};
+c.ro=(1-c.sr)*c.w/2;c.tr=c.tw-c.th-(c.w-c.h)*c.sr;
+var BF=!!window.chrome&&!/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);
+if(BF)document.documentElement.classList.add('sw-bf');
+function squircle(x){return Math.pow(1-Math.pow(1-x,4),.25)}
+function Spring(v,s,d){this.value=v;this.target=v;this.velocity=0;this.stiffness=s;this.damping=d}
+Spring.prototype.setTarget=function(t){this.target=t};
+Spring.prototype.update=function(dt){var f=(this.target-this.value)*this.stiffness,df=this.velocity*this.damping;this.velocity+=(f-df)*dt;this.value+=this.velocity*dt;return this.value};
+Spring.prototype.isSettled=function(){return Math.abs(this.target-this.value)<.001&&Math.abs(this.velocity)<.001};
+function map1D(gt,bw,sf,ri,s){s=s||steps;var e=1/ri,r=[];for(var i=0;i<s;i++){var x=i/s,y=sf(x),dx=x<1?.0001:-.0001,d=(sf(Math.max(0,Math.min(1,x+dx)))-y)/dx,m=Math.sqrt(d*d+1),n=[-d/m,-1/m],dt=n[1],k=1-e*e*(1-dt*dt);
+ if(k<0)r.push(0);else{var rf=[-(e*dt+Math.sqrt(k))*n[0],e-(e*dt+Math.sqrt(k))*n[1]];r.push(rf[0]*((y*bw+gt)/rf[1]))}}return r}
+function map2D(cw,ch,ow,oh,rad,bw,md,pMap){var img=new ImageData(cw,ch);for(var i=0;i<img.data.length;i+=4){img.data[i]=128;img.data[i+1]=128;img.data[i+3]=255}
+ var rSq=rad*rad,rp1Sq=Math.pow(rad+1,2),rmBwSq=Math.pow(Math.max(0,rad-bw),2),wB=ow-rad*2,hB=oh-rad*2,oX=Math.floor((cw-ow)/2),oY=Math.floor((ch-oh)/2);
+ for(var y1=0;y1<oh;y1++)for(var x1=0;x1<ow;x1++){var idx=((oY+y1)*cw+oX+x1)*4,x=x1<rad?x1-rad:x1>=ow-rad?x1-rad-wB:0,y=y1<rad?y1-rad:y1>=oh-rad?y1-rad-hB:0,dSq=x*x+y*y;
+  if(dSq<=rp1Sq&&dSq>=rmBwSq){var dist=Math.sqrt(dSq),op=dSq<rSq?1:1-(dist-rad)/(Math.sqrt(rp1Sq)-rad),bIdx=Math.floor(Math.max(0,Math.min(1,(rad-dist)/bw))*pMap.length),dVal=pMap[Math.max(0,Math.min(bIdx,pMap.length-1))]||0,
+   dX=md>0?(-(dist>0?x/dist:0)*dVal)/md:0,dY=md>0?(-(dist>0?y/dist:0)*dVal)/md:0;
+   img.data[idx]=Math.max(0,Math.min(255,128+dX*127*op));img.data[idx+1]=Math.max(0,Math.min(255,128+dY*127*op))}}return img}
+function spec(ow,oh,rad,bw){var img=new ImageData(ow,oh),sv=[Math.cos(Math.PI/3),Math.sin(Math.PI/3)],rSq=rad*rad,rp1Sq=Math.pow(rad+1,2),rmSSq=Math.max(0,Math.pow(rad-1.5,2));
+ for(var y1=0;y1<oh;y1++)for(var x1=0;x1<ow;x1++){var x=x1<rad?x1-rad:x1>=ow-rad?x1-rad-(ow-rad*2):0,y=y1<rad?y1-rad:y1>=oh-rad?y1-rad-(oh-rad*2):0,dSq=x*x+y*y;
+  if(dSq<=rp1Sq&&dSq>=rmSSq){var dist=Math.sqrt(dSq),op=dSq<rSq?1:1-(dist-rad)/(Math.sqrt(rp1Sq)-rad),dp=Math.abs((dist>0?x/dist:0)*sv[0]+(dist>0?-y/dist:0)*sv[1]),
+   cf=dp*Math.sqrt(1-Math.pow(1-Math.max(0,Math.min(1,(rad-dist)/1.5)),2)),cc=Math.min(255,255*cf),idx=(y1*ow+x1)*4;img.data[idx]=img.data[idx+1]=img.data[idx+2]=cc;img.data[idx+3]=Math.min(255,cc*cf*op)}}return img}
+function url(img){var cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);return cv.toDataURL()}
+var MD=1,DM=null,ready=false;
+function setup(){if(ready)return;ready=true;var pc=map1D(c.gt,c.bw,squircle,c.ri,c.steps);MD=Math.max.apply(null,pc.map(Math.abs))||1;
+ var di=url(map2D(c.w,c.h,c.w,c.h,c.r,c.bw,MD,pc)),si=url(spec(c.w,c.h,c.r,c.bw)),sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.cssText='position:absolute;pointer-events:none';
+ sv.innerHTML='<defs><filter id="swGF" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="'+c.blur+'" result="blurred_source"/>'
+ +'<feImage href="'+di+'" x="0" y="0" width="'+c.w+'" height="'+c.h+'" result="displacement_map" preserveAspectRatio="none"/>'
+ +'<feDisplacementMap id="swDM" in="blurred_source" in2="displacement_map" scale="25" xChannelSelector="R" yChannelSelector="G" result="displaced"/>'
+ +'<feColorMatrix in="displaced" type="saturate" values="6" result="displaced_saturated"/>'
+ +'<feImage href="'+si+'" x="0" y="0" width="'+c.w+'" height="'+c.h+'" result="specular_layer" preserveAspectRatio="none"/>'
+ +'<feComposite in="displaced_saturated" in2="specular_layer" operator="in" result="specular_saturated"/>'
+ +'<feComponentTransfer in="specular_layer" result="specular_faded"><feFuncA type="linear" slope="0.5"/></feComponentTransfer>'
+ +'<feBlend in="specular_saturated" in2="displaced" mode="normal" result="withSaturation"/><feBlend in="specular_faded" in2="withSaturation" mode="normal"/></filter></defs>';
+ document.body.appendChild(sv);DM=sv.querySelector('#swDM')}
+function Ctl(b){setup();this.b=b;b._c=this;var self=this,chk=b.getAttribute('aria-checked')==='true';
+ this.s={pd:false,xr:chk?1:0,moved:false,ix:0};this.rtl=getComputedStyle(b).direction==='rtl';
+ this.sp={xr:new Spring(chk?1:0,1000,80),sc:new Spring(c.sr,2000,80),bo:new Spring(1,2000,80),sr:new Spring(.4,100,10)};
+ var th=document.createElement('i');th.className='swt';th.setAttribute('aria-hidden','true');th.innerHTML='<i class="swt-in"></i>';b.appendChild(th);this.th=th;b.classList.add('swx');
+ this.af=0;this.last=0;this.acc=0;this.frame=function(now){var dt=Math.min(.05,(now-self.last)/1000||0);self.last=now;self.acc+=dt;while(self.acc>=1/60){self.step();self.acc-=1/60}self.render();
+  if(!Object.keys(self.sp).every(function(k){return self.sp[k].isSettled()})||self.s.pd)self.af=requestAnimationFrame(self.frame);else self.af=0};
+ this.render()}
+Ctl.prototype.chk=function(){return this.b.getAttribute('aria-checked')==='true'};
+Ctl.prototype.kick=function(){if(!this.af){this.last=performance.now();this.af=requestAnimationFrame(this.frame)}};
+Ctl.prototype.step=function(){var s=this.s,sp=this.sp,dt=1/60;var st=s.pd?c.ms:c.sr;sp.sc.setTarget(st);sp.bo.setTarget(s.pd?.1:1);sp.sr.setTarget(s.pd?.9:.4);
+ if(!s.pd)sp.xr.setTarget(this.chk()?1:0);else sp.xr.setTarget(s.xr);
+ sp.xr.update(dt);sp.sc.update(dt);sp.bo.update(dt);sp.sr.update(dt)};
+Ctl.prototype.render=function(){var s=this.s,sp=this.sp,th=this.th,tx=-c.ro+(c.th-c.h*c.sr)/2+sp.xr.value*c.tr;
+ th.style.insetInlineStart=tx+'px';th.style.transform='translateY(-50%) scale('+sp.sc.value+')';th.style.backgroundColor='rgba(255,255,255,'+Math.max(0,Math.min(1,sp.bo.value))+')';
+ th.style.boxShadow=s.pd?'0 4px 22px rgba(0,0,0,0.1), inset 2px 7px 24px rgba(0,0,0,0.09), inset -2px -7px 24px rgba(255,255,255,0.09)':'0 2px 5px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.10)';
+ if(s.pd&&s.moved)this.b.style.background=s.xr>.5?'#20C95A':'var(--glass-strong)';else this.b.style.removeProperty('background');
+ if(DM&&(s.pd||!sp.sr.isSettled()))DM.setAttribute('scale',String(MD*sp.sr.value))};
+function ctl(b){return b._c||new Ctl(b)}
+var swallow=false,prog=false,D=null;
+function swEl(e){return e.target&&e.target.closest?e.target.closest('.sw'):null}
+document.addEventListener('pointerdown',function(e){var b=swEl(e);if(!b)return;var k=ctl(b),s=k.s,st=k.chk();
+ s.pd=true;s.moved=false;s.ix=e.clientX;s.xr=st?1:0;k.rtl=getComputedStyle(b).direction==='rtl';D={b:b,id:e.pointerId,start:st};k.kick()},true);
+document.addEventListener('pointermove',function(e){if(!D||e.pointerId!==D.id)return;var k=D.b._c,s=k.s,dx=e.clientX-s.ix;
+ if(!s.moved&&Math.abs(dx)>4){s.moved=true;try{D.b.setPointerCapture(e.pointerId)}catch(_){}}
+ if(s.moved){var dir=k.rtl?-1:1,r=(D.start?1:0)+dir*dx/c.tr;s.xr=Math.min(1,Math.max(0,r))+((r<0?1:-1)*(r<0?-r:r>1?r-1:0))/22;k.kick()}},true);
+function end(e){if(!D||e.pointerId!==D.id)return;var d=D;D=null;var k=d.b._c,s=k.s,moved=s.moved;s.pd=false;
+ if(moved){swallow=true;setTimeout(function(){swallow=false},120);var want=s.xr>.5;if(want!==d.start){prog=true;d.b.click();prog=false}}
+ s.moved=false;k.kick()}
+document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+document.addEventListener('click',function(e){if(swallow&&!prog&&swEl(e)){e.stopPropagation();e.preventDefault()}},true);
+new MutationObserver(function(ms){ms.forEach(function(m){var b=m.target;if(b.classList&&b.classList.contains('sw')&&b._c&&m.oldValue!==b.getAttribute('aria-checked'))b._c.kick()})}).observe(document.documentElement,{attributes:true,attributeFilter:['aria-checked'],attributeOldValue:true,subtree:true});
+function scan(){document.querySelectorAll('.sw').forEach(function(b){if(!b._c)ctl(b)})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+new MutationObserver(function(ms){var go=false;ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===1&&(n.matches&&n.matches('.sw')||n.querySelector&&n.querySelector('.sw')))go=true})});if(go)scan()}).observe(document.documentElement,{childList:true,subtree:true});
+})();</script></body></html>

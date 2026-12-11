@@ -1294,9 +1294,20 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.100.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة نص ملاحظاتك بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، أما الصور والملفات المرفقة فتبقى على جهازك ولا تُرفع. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك فقط، وعند حذفها من الملاحظة تُحذف نهائيًا من مساحة التخزين في جهازك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.100.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة من نصه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (ويُزامَن نصها فقط عند تسجيل الدخول، دون المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-function openDoc(k){var d=DOCS[k];if(!d)return;$('dTitle').textContent=d[0];$('dBody').innerHTML=d[1];push($('pDoc'));var sc=$('pDoc').querySelector('.scroll');if(sc)sc.scrollTop=0}
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.200.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة نص ملاحظاتك بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، أما الصور والملفات المرفقة فتبقى على جهازك ولا تُرفع. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك فقط، وعند حذفها من الملاحظة تُحذف نهائيًا من مساحة التخزين في جهازك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.200.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة من نصه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (ويُزامَن نصها فقط عند تسجيل الدخول، دون المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.200.00';
+function aboutDoc(){
+  var days=cfg.trashDays||30;
+  return [L('عن هذا التطبيق','About this app'),
+    '<p>'+L('iNote تطبيق ملاحظات عربي أنيق بتصميم Liquid Glass، يعمل بدون إنترنت ويحفظ ملاحظاتك على جهازك.','iNote is an elegant notes app with a Liquid Glass design. It works offline and keeps your notes on your device.')+'</p>'+
+    '<h3>'+L('الإصدار','Version')+'</h3><p><bdi>'+APP_VER+'</bdi></p>'+
+    '<h3>'+L('المطور','Developer')+'</h3><p><b>weblize</b><br>'+L('عبدالله محمد السويلم','Abdullah Mohammed Al-Suwailem')+'</p>'+
+    '<h3>'+L('تواصل','Contact')+'</h3><p><a href="https://www.tiktok.com/@weblize" target="_blank" rel="noopener noreferrer" style="color:var(--acc)"><bdi>TikTok · @weblize</bdi></a></p>'+
+    '<h3>'+L('العمل بدون إنترنت','Offline')+'</h3><p>'+L('يعمل التطبيق بدون إنترنت، ولا تحتاج الاتصال إلا لتسجيل الدخول والمزامنة وiNoter AI.','The app works offline. You only need a connection for sign-in, sync and iNoter AI.')+'</p>'+
+    '<h3>'+L('الملاحظات المحذوفة','Deleted notes')+'</h3><p>'+L('تُحذف الملاحظات المحذوفة نهائيًا بعد '+days+' يومًا.','Deleted notes are permanently removed after '+days+' days.')+'</p>'];
+}
+function openDoc(k){var d=k==='about'?aboutDoc():DOCS[k];if(!d)return;$('dTitle').textContent=d[0];$('dBody').innerHTML=d[1];push($('pDoc'));var sc=$('pDoc').querySelector('.scroll');if(sc)sc.scrollTop=0}
 function setPerfSaving(on, enableMotion){
   if(on&&!cfg.perfSaved){cfg.perfSaved={motion:cfg.motion,refract:cfg.refract,gb:cfg.gb,gt:cfg.gt};cfg.motion=false;cfg.refract=false;cfg.gb=0;cfg.gt=0}
   if(!on&&cfg.perfSaved){Object.assign(cfg,cfg.perfSaved);delete cfg.perfSaved}
@@ -1353,7 +1364,7 @@ function renderNotes(){
 }
 function frow(f,fi,icn,c){return '<div class="row fr" data-folder="'+f.id+'" style="--i:'+fi+'">'+ic(icn,'fi')+'<span class="fn">'+f.name+'</span><span class="fc">'+c+'</span>'+ic('fwd','chev')+'</div>'}
 function renderFolders(){
-  var h='<h1 class="big">المجلدات</h1><div class="card aic"><div class="row" data-ai="1" style="--i:0"><span class="aiic">'+ic('spark')+'</span><span class="aitx"><b>تكلم مع iNoter AI</b><small>ذكاء اصطناعي يساعدك في كل شيء!</small></span>'+ic('fwd','chev')+'</div></div><div class="sec">على جهازي</div><div class="card">',i=1;
+  var h='<h1 class="big">Ai</h1><div class="card aic"><div class="row" data-ai="1" style="--i:0"><span class="aiic">'+ic('spark')+'</span><span class="aitx"><b>تكلم مع iNoter AI</b><small>ذكاء اصطناعي يساعدك في كل شيء!</small></span>'+ic('fwd','chev')+'</div></div><div class="sec">المجلدات</div><div class="card">',i=1;
   h+=frow({id:'all',name:SP.all},i++,'note',live().length);
   FOLDERS.forEach(function(f){h+=frow(f,i++,'folder',notes.filter(function(n){return n.folder===f.id&&!n.archived&&!n.parent}).length)});
   h+='</div><div class="sec">ذكية</div><div class="card">';
@@ -1408,7 +1419,7 @@ function renderSettings(){
     srow('أقدم ملاحظة',live().length?fmt({day:'numeric',month:'short',year:'numeric'},old):'—')+
   '</div><div class="sec">البيانات</div><div class="card">'+
     (dip?arow('install','download','تثبيت التطبيق على الشاشة الرئيسية'):'')+arow('export','download','تصدير نسخة احتياطية (JSON)')+arow('import','plus','استيراد نسخة احتياطية')+arow('exportnote','share',L('تصدير ملاحظة','Export a note'))+arow('importnote','plus',L('استيراد ملاحظة','Import a note'))+arow('emptytrash','trash','إفراغ المحذوفة مؤخرًا','dng')+
-  '</div><div class="sec">حول التطبيق</div><div class="card">'+arow('account','lock','الحساب والمزامنة')+arow('doc-privacy','shield','سياسة الخصوصية')+arow('doc-terms','note','بنود الاستخدام')+arow('welcome','shield','عن هذا التطبيق')+'</div><div class="foot">'+(L(0,1)?'iNote · Version 9.100.00 · Works offline<br>Deleted notes are permanently removed after '+(cfg.trashDays||30)+' days':'iNote · نسخة 9.100.00 · يعمل بدون إنترنت<br>تُحذف الملاحظات المحذوفة نهائيًا بعد '+(cfg.trashDays||30)+' يومًا')+'</div>';
+  '</div><div class="sec">حول التطبيق</div><div class="card">'+arow('account','lock','الحساب والمزامنة')+arow('doc-privacy','shield','سياسة الخصوصية')+arow('doc-terms','note','بنود الاستخدام')+arow('doc-about','shield','عن هذا التطبيق')+'</div>';
   syncSettings(false);
 }
 function exportData(){
@@ -1426,7 +1437,7 @@ function exportData(){
     }).catch(function(err){missing.push(meta.name);console.error('Backup attachment read failed:',meta.id,err)})})});
     chain.then(function(){
       if(missing.length){toast('تعذّر تضمين '+missing.length+' مرفق؛ لم يتم إنشاء نسخة ناقصة');return}
-      var pack={app:'iNote',format:'iNote-backup',schema:2,appVersion:'9.100.00',exported:new Date().toISOString(),folders:FOLDERS,notes:notes,trash:trash,files:files};
+      var pack={app:'iNote',format:'iNote-backup',schema:2,appVersion:'9.200.00',exported:new Date().toISOString(),folders:FOLDERS,notes:notes,trash:trash,files:files};
       var blob=new Blob([JSON.stringify(pack)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
       a.href=url;a.download='iNote-backup.json';document.body.appendChild(a);a.click();
       setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1200);
@@ -2691,7 +2702,7 @@ qa('.glass').forEach(function(el){
 });
 /* زر البار (العدسة) وقت اللمس: ضبابية صفر + انكسار عند الحافة فقط */
 if(lensG){
-  var edgeG=glass(lensEl,bo({bz:.24,disp:.52,blur:0}));
+  var edgeG=glass(lensEl,bo({bz:.24,disp:.2,blur:0}));
   edgeG.apply=function(){};
   /* 7.200: the bar button is plain translucency at rest; the liquid-glass layer (a pseudo-element
      fed by --lbf) fades in only while it is touched or moving. */
@@ -2896,12 +2907,19 @@ function prepareAttachment(f){
   function mkCt(page,left){var tb=page&&page.querySelector('.topbar');if(!tb)return;var d=document.createElement('div');d.className='ctitle'+(left?' left':'');d.innerHTML='<span></span>';tb.appendChild(d);CT.push({page:page,ct:d,tb:tb,on:false,html:''})}
   mkCt($('pRoot'));mkCt($('pFolder'));mkCt($('pDoc'),true);
   var rtb=$('pRoot').querySelector('.topbar'),spc=document.createElement('span');spc.className='sp';rtb.insertBefore(spc,$('moreBtn'));
+  function ctAv(){var m=meInfo(),n=(m.name||'').trim(),p=m.photo||'';
+    return '<i class="ctav">'+(p?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p)+'" onerror="this.remove()">':'')+'<em>'+(n?esc(Array.from(n)[0].toUpperCase()):ic('user'))+'</em></i>'}
   function ctOne(o){
-    var sc=o.page.id==='pRoot'?o.page.querySelector('.view.on .scroll'):o.page.querySelector('.scroll');
-    var h=sc&&sc.querySelector('h1.big:not(.brand)'),c=false;
-    if(h&&h.offsetParent!==null){var hb=h.getBoundingClientRect();c=hb.height>0&&hb.bottom<o.tb.getBoundingClientRect().bottom-6}
-    if(c&&h&&o.html!==h.innerHTML){o.html=h.innerHTML;o.ct.firstChild.innerHTML=o.html}
-    if(c!==o.on){o.on=c;o.ct.classList.toggle('show',c);if(o.page.id==='pRoot')o.page.classList.toggle('collapsed',c)}
+    var isRoot=o.page.id==='pRoot';
+    var sc=isRoot?o.page.querySelector('.view.on .scroll'):o.page.querySelector('.scroll');
+    var h=sc&&sc.querySelector('h1.big:not(.brand)'),c=false,html='';
+    if(h&&h.offsetParent!==null){var hb=h.getBoundingClientRect();c=hb.height>0&&hb.bottom<o.tb.getBoundingClientRect().bottom-6;if(c){html=h.innerHTML;if(isRoot&&sc.id==='sFolders'&&html==='Ai')html=L('ذكي','AI')}}
+    else if(isRoot&&sc&&sc.id==='sNotes'){
+      var mh=sc.querySelector('.mehead');
+      if(mh&&mh.offsetParent!==null){var mb=mh.getBoundingClientRect();c=mb.height>0&&mb.bottom<o.tb.getBoundingClientRect().bottom-6;if(c)html=ctAv()}
+    }
+    if(c&&o.html!==html){o.html=html;o.ct.firstChild.innerHTML=html}
+    if(c!==o.on){o.on=c;o.ct.classList.toggle('show',c);if(isRoot)o.page.classList.toggle('collapsed',c)}
   }
   function ctAll(){CT.forEach(ctOne)}
   window.__ctAll=ctAll;var ctRaf=0;
@@ -3187,7 +3205,7 @@ renderSettings=function(){_rs();var s=$('sSettings');if(!s||s.querySelector('.lg
   var ab=[].filter.call(s.querySelectorAll('.sec'),function(e){return e.textContent.trim()==='حول التطبيق'})[0];
   if(ab){ab.insertAdjacentHTML('beforebegin','<div class="sec lgx">'+(cur==='en'?'Language':'اللغة')+'</div><div class="card lgx"><div class="langs lg-choice" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;padding:14px"><button class="lchip lg-card'+(cur==='en'?' on':'')+'" data-lg="en" type="button" aria-label="English" style="border-radius:18px;min-height:94px;padding:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.8"/><path d="M4 24h40M24 3c7 7 10 14 10 21S31 38 24 45M24 3C17 10 14 17 14 24s3 14 10 21M8 12h32M8 36h32" stroke="currentColor" stroke-width="1.5"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:15px;font-weight:650">English</span></button><button class="lchip lg-card'+(cur==='ar'?' on':'')+'" data-lg="ar" type="button" aria-label="العربية" style="border-radius:18px;min-height:94px;padding:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;direction:rtl"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.8"/><path d="M4 24h40M24 3c7 7 10 14 10 21S31 38 24 45M24 3C17 10 14 17 14 24s3 14 10 21M8 12h32M8 36h32" stroke="currentColor" stroke-width="1.5"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="font-size:15px;font-weight:650">العربية</span></button></div></div>');
     var c=ab.nextElementSibling;if(c)c.insertAdjacentHTML('afterbegin',arow('doc-guide','note','دليل الاستخدام'))}
-  s.insertAdjacentHTML('beforeend','<div class="dev lgx">'+(cur==='en'?'Developer':'المطور')+' <b>weblize</b><br>'+(cur==='en'?'Abdullah Mohammed Al-Suwailem':'عبدالله محمد السويلم')+'<br><a href="https://www.tiktok.com/@weblize" target="_blank" rel="noopener noreferrer">TikTok · @weblize</a></div>');
+
   if(cur!=='ar')apply(s);if(typeof sqSoon==='function')sqSoon()};
 $('sSettings').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lchip');if(b&&b.dataset.lg!==cur)setLang(b.dataset.lg,true)});
 var _da=doAct;doAct=function(a){if(a==='doc-guide'){openDoc('guide');return}_da(a)};
@@ -3289,6 +3307,20 @@ GD.en.body="<div>Everything about <b>iNote</b> · version <code>9.100.00</code><
 })();
 (function(){var ch=false;notes.forEach(function(n){if(!n.guide||typeof n.body!=='string')return;var b=n.body.replace(" صاروا يشملون كل التطبيق: الأزرار والبطاقات والقوائم والشريط."," صاروا يشملون عناصر Liquid Glass: الأزرار والقوائم والشريط.").replace(" now apply to the whole app: buttons, cards, menus and the bar."," now apply to Liquid Glass elements: buttons, menus and bars.");if(b!==n.body){n.body=b;ch=true}});if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}})();
 
+/* ===== 9.200.00: update the built-in guide ===== */
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.100.00</code>','الإصدار <code>9.200.00</code>').replace('<h2>الجديد في 9.100.00</h2>','<h2>الجديد في 9.200.00</h2><ul><li><b>صفحة «عن التطبيق»</b> صارت صفحة مستقلة مثل الخصوصية والبنود، فيها الإصدار واسم المطور وروابطه، وانشال النص اللي كان أسفل الإعدادات.</li><li><b>صورة حسابك في الشريط العلوي</b>: لما تنزل في الصفحة الرئيسية يتحول البحث إلى زر وتظهر صورتك في المنتصف كاملة بحواف نحيفة.</li><li><b>صفحة ذكي</b>: العنوان صار Ai، وتحته قسم «المجلدات» بدل «على جهازي».</li><li><b>زر الشريط السفلي</b>: انكسار الزجاج صار أخف بكثير.</li><li><b>مزامنة أقوى</b>: الملاحظات اللي تنسحب من حسابك على جوال جديد ما عاد تضيع بعد إعادة التحميل، والملاحظة الكبيرة ما توقف مزامنة بقية الملاحظات.</li></ul><h2>الجديد في 9.100.00</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.100.00</code>','version <code>9.200.00</code>').replace('<h2>New in 9.100.00</h2>','<h2>New in 9.200.00</h2><ul><li><b>About this app</b> is now its own page like Privacy and Terms, with the version and developer details; the text that used to sit under Settings is gone.</li><li><b>Your photo in the top bar</b>: when you scroll down on Home, search turns into a button and your full picture appears in the middle with a hairline border.</li><li><b>The AI page</b>: the title is now Ai, with a Folders section under it instead of “On my device”.</li><li><b>Bottom bar button</b>: glass refraction is much lighter.</li><li><b>Stronger sync</b>: notes pulled from your account onto a new phone no longer disappear after the reload, and one oversized note no longer blocks the rest from syncing.</li></ul><h2>New in 9.100.00</h2>');
+(function(){
+  if(store.get('lg-intro-v9200',0))return;store.set('lg-intro-v9200',1);
+  var ch=false;
+  notes.forEach(function(n){
+    if(!n||n.lock||typeof n.body!=='string')return;
+    var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+    if(!l)return;
+    n.title=GD[l].title;n.body=GD[l].body;n.guide=l;gwr(n,l);n.ts=Date.now();ch=true;
+  });
+  if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+})();
 
 DOCS.guide=guide(cur);
 if(cur!=='ar'){setLang(cur,false)}
@@ -3615,7 +3647,7 @@ function exportNoteFile(n){
     if(files.filter(Boolean).length!==atts.length)throw new Error('Some attachments could not be read from local storage');
     var copy=JSON.parse(JSON.stringify(n));delete copy.quick;delete copy.del;delete copy.parent;
     var fo=FOLDERS.filter(function(f){return f.id===n.folder})[0],w=n.wr||{};
-    var pkg={app:'iNote',format:'iNote-note',schema:2,appVersion:'9.100.00',exported:new Date().toISOString(),
+    var pkg={app:'iNote',format:'iNote-note',schema:2,appVersion:'9.200.00',exported:new Date().toISOString(),
       note:copy,subs:JSON.parse(JSON.stringify(subsAll)),formats:usedFormats([n].concat(subsAll)),folderName:fo?fo.name:null,
       style:{font:w.font||cfg.font,dir:w.dir||cfg.dir,lh:String(w.lh||cfg.lh||'1.75'),size:+(w.size!=null?w.size:cfg.size),accent:cfg.accent},
       files:files.filter(Boolean)};
@@ -4861,6 +4893,11 @@ window.__inoteGlassBridge={glass:glass,bo:bo};window.__inoteMotionBridge={reduce
 .ctitle.left span{transform:translateX(-18px) scale(.86)}
 .ctitle.left.show span{transform:none}
 .ctitle .bi{color:var(--acc)}
+.ctitle .ctav{position:relative;display:block;width:38px;height:38px;border-radius:50%;overflow:hidden;isolation:isolate;background:rgba(var(--acc-rgb),.9);color:var(--on-accent);font:700 17px var(--font);font-style:normal}
+.ctitle .ctav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.ctitle .ctav em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;line-height:1}
+.ctitle .ctav .ic{width:19px;height:19px}
+.ctitle .ctav::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 24%,transparent)}
 #pRoot.searching .ctitle span{opacity:0!important}
 /* search becomes an icon button when the title collapses */
 #pRoot .topbar .sp{flex:0 0 0;min-width:0;pointer-events:none!important;transition:flex .6s var(--ease)}
@@ -5141,7 +5178,7 @@ skip.addEventListener('click',()=>{try{LS.setItem(SKIP,'1')}catch(e){}closeLogin
 const MSG={'median-no-token':'تسجيل قوقل داخل التطبيق غير مفعّل. افتح الموقع من Chrome وسجّل منه.','auth/network-request-failed':'تحقق من الإنترنت.','auth/popup-closed-by-user':'تم إلغاء تسجيل الدخول.','auth/cancelled-popup-request':'تم إلغاء تسجيل الدخول.','auth/unauthorized-domain':'هذا النطاق غير مضاف في Firebase (Authorized domains).','auth/network-request-failed':'تأكد من اتصالك بالإنترنت.','auth/popup-blocked':'المتصفح منع نافذة قوقل. افتح الموقع من Chrome وسمح بالنوافذ المنبثقة.','auth/operation-not-supported-in-this-environment':'افتح الموقع من متصفح Chrome مباشرة، مو من داخل تطبيق ثاني.'};
 
 /* ---------- sync state ---------- */
-let user=null,fs=null,F=null,B=null,busy=false,again=false,timer=0,status='',lastOk=0,deleting=false,fullDone=false,counts='';
+let applying=false,user=null,fs=null,F=null,B=null,busy=false,again=false,timer=0,status='',lastOk=0,deleting=false,fullDone=false,counts='';
 const baseKey=()=>'gl-sync-v2:'+user.uid;
 const loadBase=()=>{const b=readJ(baseKey());return b&&b.ids?b:{lastSv:0,ids:{}}};
 const saveBase=b=>rawPut(baseKey(),JSON.stringify(b));
@@ -5159,6 +5196,8 @@ function snap(){
 }
 const cts=C=>{try{const o=JSON.parse(C.data);return Math.max(o.ts||0,o.del||0)}catch(e){return 0}};
 const lts=L=>Math.max(L.o.ts||0,L.o.del||0);
+/* Firestore limits a document to ~1 MiB of UTF-8 bytes (Arabic = 2 bytes per char), so measure bytes, not characters */
+const big=j=>{try{return new TextEncoder().encode(j).length>950000}catch(e){return j.length>300000}};
 
 async function run(apply,depth){
   const {collection,doc,getDocs,query,where,writeBatch,Timestamp,serverTimestamp}=F;
@@ -5219,15 +5258,15 @@ async function run(apply,depth){
   }
   /* pushes first (always safe) */
   const ops=[];let skippedBig=0;
-  if(full){const live=new Set();cloud.forEach((x,id)=>{if(id!==FID&&id!==PID&&id!==SID&&!x.deleted)live.add(id)});pushes.forEach(q=>{if(q.L&&q.L.j.length<=900000)live.add(q.id);else if(!q.L)live.delete(q.id)});counts=tr('على الجهاز '+S.m.size+' · بالحساب '+live.size,'On device '+S.m.size+' · In account '+live.size)}
+  if(full){const live=new Set();cloud.forEach((x,id)=>{if(id!==FID&&id!==PID&&id!==SID&&!x.deleted)live.add(id)});pushes.forEach(q=>{if(q.L&&!big(q.L.j))live.add(q.id);else if(!q.L)live.delete(q.id)});counts=tr('على الجهاز '+S.m.size+' · بالحساب '+live.size,'On device '+S.m.size+' · In account '+live.size)}
   for(const p of pushes){
     const ref=doc(col,p.id);
     if(p.L){
-      if(p.L.j.length>900000){skippedBig++;continue}
-      ops.push(b=>b.set(ref,{data:p.L.j,trashed:p.L.tr,deleted:false,h:p.L.h,sv:serverTimestamp()}));
+      if(big(p.L.j)){skippedBig++;continue}
+      ops.push(b=>b.set(ref,{data:p.L.j,trashed:p.L.tr,deleted:false,h:p.L.h,sv:serverTimestamp()}));ops[ops.length-1].nid=p.id;
       base.ids[p.id]={h:p.L.h};
     }else{
-      ops.push(b=>b.set(ref,{deleted:true,sv:serverTimestamp()}));
+      ops.push(b=>b.set(ref,{deleted:true,sv:serverTimestamp()}));ops[ops.length-1].nid=p.id;
       base.ids[p.id]={gone:true};
     }
   }
@@ -5242,11 +5281,22 @@ async function run(apply,depth){
     base.ids[SID]={h:sPush.h};
   }
   adopt.forEach(a=>{base.ids[a.id]=a.gone?{gone:true}:{h:a.h}});
-  for(let i=0;i<ops.length;i+=400){const wb=writeBatch(fs);ops.slice(i,i+400).forEach(o=>o(wb));await wb.commit()}
+  const fatal=e=>e&&(e.code==='permission-denied'||e.code==='unauthenticated'||e.code==='unavailable'||e.code==='failed-precondition');
+  for(let i=0;i<ops.length;i+=400){
+    const part=ops.slice(i,i+400),wb=writeBatch(fs);part.forEach(o=>o(wb));
+    try{await wb.commit()}
+    catch(e){
+      if(fatal(e))throw e;
+      /* one bad note must not block every other note: retry them one by one */
+      for(const o of part){const w1=writeBatch(fs);o(w1);try{await w1.commit()}catch(e2){if(fatal(e2))throw e2;skippedBig++;if(o.nid)delete base.ids[o.nid]}}
+    }
+  }
   const needApply=pulls.length>0||!!fPull||!!sPull;
   if(!needApply){base.lastSv=maxSv;saveBase(base);lastOk=Date.now();status=skippedBig?'تم، وتخطّينا '+skippedBig+' ملاحظة كبيرة جدًا':'';return {needApply:false}}
   saveBase(base);
   if(!apply)return {needApply:true};
+  /* the user kept writing while we were talking to the server: never overwrite that, try again shortly */
+  {const S2=snap();let ch=S2.m.size!==S.m.size;if(!ch)S.m.forEach((e,id)=>{const e2=S2.m.get(id);if(!e2||e2.h!==e.h)ch=true});if(ch||!idle())return {needApply:true,retry:true}}
   /* apply pulls to the local copy, then reload so the app reads it */
   let notes=S.notes.slice(),trash=S.trash.slice();
   const rm=id=>{notes=notes.filter(x=>x&&x.id!==id);trash=trash.filter(x=>x&&x.id!==id)};
@@ -5256,6 +5306,9 @@ async function run(apply,depth){
     const o=JSON.parse(C.data);(C.trashed?trash:notes).push(o);
     base.ids[id]={h:hash((C.trashed?'T':'N')+JSON.stringify(o))};
   }
+  /* The app flushes its in-memory notes to localStorage on page hide. That used to overwrite what we just pulled
+     (so notes from the other phone vanished, then looked 'deleted' on the next sync). Block those writes until the reload. */
+  applying=true;
   rawPut(KEYS.n,JSON.stringify(notes));rawPut(KEYS.t,JSON.stringify(trash));
   if(fPull){rawPut(KEYS.f,JSON.stringify(fPull));base.ids[FID]={h:hash('F'+JSON.stringify(fPull))}}
   if(sPull){
@@ -5274,7 +5327,7 @@ async function sync(){
   try{
     const r=await run(false,0);
     if(r.needApply){
-      if(idle()){await sleep(450);if(idle())await run(true,0);else setTimeout(sync,3000)}
+      if(idle()){await sleep(450);if(idle()){const r2=await run(true,0);if(r2&&r2.retry)setTimeout(sync,2500)}else setTimeout(sync,3000)}
       else setTimeout(sync,3000);
     }
   }catch(e){
@@ -5286,6 +5339,7 @@ async function sync(){
 Storage.prototype.setItem=function(k,v){
   let old=null;const isSet=this===LS&&(k===KEYS.c||k===KEYS.l);
   if(isSet){try{old=LS.getItem(k)}catch(e){}}
+  if(applying&&this===LS&&(k===KEYS.n||k===KEYS.t||k===KEYS.f||k===KEYS.c||k===KEYS.l))return;
   rawSet.apply(this,arguments);
   if(isSet&&old!==String(v)){try{rawSet.call(LS,KEYS.s,String(Date.now()))}catch(e){}}
   if(user&&this===LS&&(k===KEYS.n||k===KEYS.t||k===KEYS.f||k===KEYS.c||k===KEYS.l)){clearTimeout(timer);timer=setTimeout(()=>{if(autoOn())sync()},800)}

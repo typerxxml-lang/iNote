@@ -935,6 +935,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
+var INOTE_VER='9.200.50';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -991,7 +992,7 @@ function fget(id){
     });
   });
 }
-function fdel(id){return tx('readwrite',function(s){return s.delete(id)})}
+function fdel(id){try{if(window.__inoteOnFdel)window.__inoteOnFdel(id)}catch(e){}return tx('readwrite',function(s){return s.delete(id)})}
 function purge(n){if(n){(n.atts||[]).forEach(function(a){fdel(a.id)});if(n.bg&&n.bg.t==='i')fdel(n.bg.id)}}
 function fsize(b){return b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB'}
 function copyTxt(t){try{navigator.clipboard.writeText(t).then(function(){toast('تم نسخ النص')},function(){toast('تعذّر النسخ')})}catch(e){toast('تعذّر النسخ')}}
@@ -1294,9 +1295,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.200.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة نص ملاحظاتك بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، أما الصور والملفات المرفقة فتبقى على جهازك ولا تُرفع. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك فقط، وعند حذفها من الملاحظة تُحذف نهائيًا من مساحة التخزين في جهازك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 6 ديسمبر 2026 · الإصدار 9.200.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة من نصه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (ويُزامَن نصها فقط عند تسجيل الدخول، دون المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.200.00';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.200.50</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.200.50</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.200.50';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -1305,7 +1306,8 @@ function aboutDoc(){
     '<h3>'+L('المطور','Developer')+'</h3><p><b>weblize</b><br>'+L('عبدالله محمد السويلم','Abdullah Mohammed Al-Suwailem')+'</p>'+
     '<h3>'+L('تواصل','Contact')+'</h3><p><a href="https://www.tiktok.com/@weblize" target="_blank" rel="noopener noreferrer" style="color:var(--acc)"><bdi>TikTok · @weblize</bdi></a></p>'+
     '<h3>'+L('العمل بدون إنترنت','Offline')+'</h3><p>'+L('يعمل التطبيق بدون إنترنت، ولا تحتاج الاتصال إلا لتسجيل الدخول والمزامنة وiNoter AI.','The app works offline. You only need a connection for sign-in, sync and iNoter AI.')+'</p>'+
-    '<h3>'+L('الملاحظات المحذوفة','Deleted notes')+'</h3><p>'+L('تُحذف الملاحظات المحذوفة نهائيًا بعد '+days+' يومًا.','Deleted notes are permanently removed after '+days+' days.')+'</p>'];
+    '<h3>'+L('الملاحظات المحذوفة','Deleted notes')+'</h3><p>'+L('تُحذف الملاحظات المحذوفة نهائيًا بعد '+days+' يومًا.','Deleted notes are permanently removed after '+days+' days.')+'</p>'+
+    '<p style="margin-top:18px"><a href="https://t.me/iNote_IOS27" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:700">'+L('انضم إلينا في تلغرام! سترى كل الجديد','Join us on Telegram! See everything new')+'</a></p>'];
 }
 function openDoc(k){var d=k==='about'?aboutDoc():DOCS[k];if(!d)return;$('dTitle').textContent=d[0];$('dBody').innerHTML=d[1];push($('pDoc'));var sc=$('pDoc').querySelector('.scroll');if(sc)sc.scrollTop=0}
 function setPerfSaving(on, enableMotion){
@@ -1422,28 +1424,58 @@ function renderSettings(){
   '</div><div class="sec">حول التطبيق</div><div class="card">'+arow('account','lock','الحساب والمزامنة')+arow('doc-privacy','shield','سياسة الخصوصية')+arow('doc-terms','note','بنود الاستخدام')+arow('doc-about','shield','عن هذا التطبيق')+'</div>';
   syncSettings(false);
 }
-function exportData(){
-  toast('جارٍ تجهيز النسخة الاحتياطية مع المرفقات…');
-  try{
-    var all=(notes||[]).concat(trash||[]),seen={},items=[];
-    all.forEach(function(n){
-      (n.atts||[]).forEach(function(x){if(x&&x.id&&!seen[x.id]){seen[x.id]=1;items.push({id:x.id,name:x.name||'file',type:x.type||'',size:x.size||0})}});
-      if(n.bg&&n.bg.t==='i'&&n.bg.id&&!seen[n.bg.id]){seen[n.bg.id]=1;items.push({id:n.bg.id,name:'background.jpg',type:'image/jpeg',size:0})}
-    });
-    var chain=Promise.resolve(),files=[],missing=[];
+/* every attachment id that any note (live or deleted) uses: attachment list, background image and inline blocks */
+function allFileRefs(){
+  var all=(notes||[]).concat(trash||[]),seen={},items=[];
+  function add(id,name,type,size){if(!id||seen[id])return;seen[id]=1;items.push({id:id,name:name||'file',type:type||'',size:size||0})}
+  all.forEach(function(n){
+    if(!n)return;
+    (n.atts||[]).forEach(function(x){if(x&&x.id)add(x.id,x.name,x.type,x.size)});
+    if(n.bg&&n.bg.t==='i'&&n.bg.id)add(n.bg.id,'background.jpg','image/jpeg',0);
+    var re=/data-fid="([^"]+)"/g,m,b=String(n.body||'');
+    while((m=re.exec(b)))add(m[1],'file','',0);
+  });
+  return items;
+}
+/* before exporting, ask the account for any attachment this device is missing (only when signed in and online) */
+function pullFilesFirst(){
+  if(!window.glPullFiles||navigator.onLine===false)return Promise.resolve();
+  return Promise.race([Promise.resolve().then(function(){return window.glPullFiles()}),new Promise(function(r){setTimeout(r,25000)})]).catch(function(){});
+}
+function exportBackup(withFiles){
+  if(S.open){try{touchNote()}catch(e){}}
+  toast(withFiles?L('جارٍ تجهيز النسخة الاحتياطية مع المرفقات…','Preparing the backup with attachments…'):L('جارٍ تجهيز النسخة الاحتياطية…','Preparing the backup…'));
+  (withFiles?pullFilesFirst():Promise.resolve()).then(function(){
+    var items=withFiles?allFileRefs():[],count=0,missing=[];
+    var parts=['{"app":"iNote","format":"iNote-backup","schema":2,"appVersion":'+JSON.stringify(INOTE_VER)+',"withFiles":'+(withFiles?'true':'false')+',"exported":'+JSON.stringify(new Date().toISOString())+',"folders":'+JSON.stringify(FOLDERS)+',"notes":'+JSON.stringify(notes)+',"trash":'+JSON.stringify(trash)+',"files":['];
+    var chain=Promise.resolve();
     items.forEach(function(meta){chain=chain.then(function(){return fget(meta.id).then(function(blob){
-      if(!blob||blob===true){missing.push(meta.name);return}
-      return blobToDataURL(blob).then(function(data){files.push({id:meta.id,name:meta.name,type:meta.type||blob.type||'application/octet-stream',size:meta.size||blob.size||0,data:data})});
+      if(!blob||blob===true||!blob.size){missing.push(meta.name);return}
+      return blobToDataURL(blob).then(function(data){
+        /* each file becomes its own Blob part, so the browser does not keep one giant string in memory */
+        parts.push(new Blob([(count?',':'')+JSON.stringify({id:meta.id,name:meta.name,type:meta.type||blob.type||'application/octet-stream',size:meta.size||blob.size||0,data:data})]));count++;
+      });
     }).catch(function(err){missing.push(meta.name);console.error('Backup attachment read failed:',meta.id,err)})})});
-    chain.then(function(){
-      if(missing.length){toast('تعذّر تضمين '+missing.length+' مرفق؛ لم يتم إنشاء نسخة ناقصة');return}
-      var pack={app:'iNote',format:'iNote-backup',schema:2,appVersion:'9.200.00',exported:new Date().toISOString(),folders:FOLDERS,notes:notes,trash:trash,files:files};
-      var blob=new Blob([JSON.stringify(pack)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='iNote-backup.json';document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1200);
-      toast('تم تصدير النسخة الاحتياطية مع '+files.length+' مرفق');
-    }).catch(function(e){console.error('Backup export failed:',e);toast('تعذّر تجهيز النسخة الاحتياطية')});
-  }catch(e){console.error('Backup export failed:',e);toast('تعذّر التصدير')}
+    return chain.then(function(){
+      parts.push(']}');
+      var blob=new Blob(parts,{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=withFiles?'iNote-backup.json':'iNote-notes-only.json';document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},30000);
+      if(!withFiles)toast(L('تم تصدير الملاحظات فقط','Notes exported without attachments'));
+      else if(missing.length)toast(L('تم التصدير مع '+count+' مرفق · '+missing.length+' مرفق غير موجود على هذا الجهاز لم يُضمَّن','Exported with '+count+' attachments · '+missing.length+' missing on this device were not included'));
+      else toast(L('تم تصدير الملاحظات مع '+count+' مرفق','Exported notes with '+count+' attachments'));
+    });
+  }).catch(function(e){console.error('Backup export failed:',e);toast(L('تعذّر تجهيز النسخة الاحتياطية','Could not prepare the backup'))});
+}
+function exportData(){
+  choiceDialog({
+    title:L('تصدير الملاحظات','Export notes'),
+    msg:L('اختر نوع النسخة. الناتج ملف JSON واحد.','Choose the backup type. You get a single JSON file.'),
+    items:[
+      {label:L('تصدير الملاحظات مع المرفقات','Export notes with attachments'),primary:true,act:function(){exportBackup(true)}},
+      {label:L('تصدير الملاحظات فقط','Export notes only'),act:function(){exportBackup(false)}}
+    ]
+  });
 }
 function layoutSegs(anim){
   qa('.seg').forEach(function(sg){
@@ -2778,51 +2810,90 @@ $('fImp').addEventListener('change',function(){
       var d=JSON.parse(r.result);
       if(d&&d.format==='iNote-note'){importNoteData(d);return}
       if(!d||!Array.isArray(d.notes)||!Array.isArray(d.folders||[])){toast('ملف غير صالح');return}
-      var incoming=(d.notes||[]).concat(d.trash||[]),noteMap={},fileMap={},folderMap={},uid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-      (d.folders||[]).forEach(function(folder){
-        if(!folder||!folder.id)return;
-        var existing=FOLDERS.filter(function(x){return x.id===folder.id||x.name===folder.name})[0];
-        if(existing)folderMap[folder.id]=existing.id;
-        else{var nf=JSON.parse(JSON.stringify(folder));FOLDERS.push(nf);folderMap[folder.id]=nf.id}
-      });
-      incoming.forEach(function(n,i){if(n&&n.id)noteMap[n.id]='n'+uid+'_'+i+'_'+Math.floor(Math.random()*1e6)});
-      var files=Array.isArray(d.files)?d.files:[],available={};
-      files.forEach(function(file){if(file&&file.id&&file.data)available[file.id]=1});
-      var used={};
-      incoming.forEach(function(n){
-        (n.atts||[]).forEach(function(x){if(x&&x.id)used[x.id]=1});
-        if(n.bg&&n.bg.t==='i'&&n.bg.id)used[n.bg.id]=1;
-      });
-      Object.keys(used).forEach(function(id){if(available[id])fileMap[id]='f'+uid+'_'+Object.keys(fileMap).length+'_'+Math.random().toString(36).slice(2,7)});
-      var restored=incoming.map(function(raw){
-        var n=JSON.parse(JSON.stringify(raw)),oldId=n.id;n.id=noteMap[oldId]||('n'+uid+'_'+Math.random().toString(36).slice(2));
-        if(n.parent)n.parent=noteMap[n.parent]||n.parent;
-        if(n.folder&&folderMap[n.folder])n.folder=folderMap[n.folder];
-        var body=String(n.body||'');
-        Object.keys(fileMap).forEach(function(oldFile){body=body.split(oldFile).join(fileMap[oldFile])});
-        body=body.replace(/data-sub="([^"]+)"/g,function(m,id){return 'data-sub="'+(noteMap[id]||id)+'"'});
-        n.body=body;
-        n.atts=(Array.isArray(n.atts)?n.atts:[]).map(function(x){return Object.assign({},x,{id:fileMap[x.id]||x.id})});
-        if(n.bg&&n.bg.t==='i'&&n.bg.id)n.bg.id=fileMap[n.bg.id]||n.bg.id;
-        return n;
-      });
-      var writes=Promise.resolve(),failed=0,restoredFiles=0;
-      files.forEach(function(file){writes=writes.then(function(){
-        if(!file||!file.id||!file.data||!fileMap[file.id])return;
-        try{return fput(fileMap[file.id],dataURLToBlob(file.data)).then(function(){restoredFiles++},function(e){failed++;console.error('Backup attachment restore failed:',e)})}
-        catch(e){failed++;console.error('Backup attachment decode failed:',e)}
-      })});
-      writes.then(function(){
-        var noteCount=0,trashCount=0;
-        restored.forEach(function(n,i){if(i<(d.notes||[]).length){notes.push(n);noteCount++}else{trash.push(n);trashCount++}});
-        saveF();save();renderAll();
-        toast('تم استيراد '+noteCount+' ملاحظة و'+trashCount+' محذوفة و'+restoredFiles+' مرفق'+(failed?' · تعذّر استعادة '+failed+' مرفق':''));
-      }).catch(function(e){console.error('Backup import failed:',e);toast('تعذّر استيراد النسخة الاحتياطية')});
+      importBackupData(d);
     }catch(e){console.error('Invalid backup:',e);toast('ملف غير صالح')}
   };
   r.onerror=function(){toast('تعذّرت قراءة ملف النسخة الاحتياطية')};
   r.readAsText(f);
 });
+/* Import = ADD. Nothing that already exists is replaced or deleted.
+   - a note identical to one already in the app (same id, title and text) is skipped, so nothing is duplicated
+   - every other note is added as a new note, together with its own private copy of each attachment
+   - attachments come from the file; if the file has none for an id (notes-only export), the copy is taken from this device */
+function importBackupData(d){
+  var uid=Date.now().toString(36)+Math.random().toString(36).slice(2,8),existing={};
+  (notes||[]).concat(trash||[]).forEach(function(x){if(x&&x.id)existing[x.id]=x});
+  var hasGuide={};(notes||[]).forEach(function(x){if(x&&x.guide)hasGuide[x.guide]=1});
+  var list=[];
+  (d.notes||[]).forEach(function(x){if(x&&typeof x==='object')list.push({n:x,tr:false})});
+  (d.trash||[]).forEach(function(x){if(x&&typeof x==='object')list.push({n:x,tr:true})});
+  var skipped=0,incoming=[];
+  list.forEach(function(it){
+    var o=existing[it.n.id];
+    if(o&&String(o.title||'')===String(it.n.title||'')&&String(o.body||'')===String(it.n.body||'')){skipped++;return}
+    if(it.n.guide&&hasGuide[it.n.guide]){skipped++;return}
+    incoming.push(it);
+  });
+  var folderMap={},noteMap={},fileMap={},localCopy={};
+  (d.folders||[]).forEach(function(folder){
+    if(!folder||!folder.id)return;
+    var ex=FOLDERS.filter(function(x){return x.id===folder.id||x.name===folder.name})[0];
+    if(ex)folderMap[folder.id]=ex.id;
+    else{var nf=JSON.parse(JSON.stringify(folder));FOLDERS.push(nf);folderMap[folder.id]=nf.id}
+  });
+  /* a free id is kept (so importing the same file twice never duplicates); an id already used here gets a fresh one */
+  incoming.forEach(function(it,i){var id=it.n.id;if(id)noteMap[id]=(typeof id==='string'&&!existing[id])?id:'n'+uid+'_'+i+'_'+Math.floor(Math.random()*1e6)});
+  var fc=0;function newFid(){return 'f'+uid+'_'+(++fc)+'_'+Math.random().toString(36).slice(2,7)}
+  var files=Array.isArray(d.files)?d.files:[],pack={};
+  files.forEach(function(file){if(file&&file.id&&file.data)pack[file.id]=file});
+  var used=[],usedSeen={};
+  function use(id){if(id&&typeof id==='string'&&!usedSeen[id]){usedSeen[id]=1;used.push(id)}}
+  incoming.forEach(function(it){
+    var n=it.n;
+    (Array.isArray(n.atts)?n.atts:[]).forEach(function(x){if(x)use(x.id)});
+    if(n.bg&&n.bg.t==='i')use(n.bg.id);
+    var re=/data-fid="([^"]+)"/g,m,b=String(n.body||'');while((m=re.exec(b)))use(m[1]);
+  });
+  var seq=Promise.resolve(),failed=0,restoredFiles=0;
+  /* 1) decide where each file comes from */
+  used.forEach(function(id){seq=seq.then(function(){
+    return fget(id).then(function(b){return b&&b!==true&&b.size?b:null},function(){return null}).then(function(local){
+      if(local){localCopy[id]=local;fileMap[id]=newFid()}   /* this id is already in use here: never share it, make a separate copy */
+      else if(pack[id])fileMap[id]=id;                        /* free id: the file comes back under its own id */
+    });
+  })});
+  /* 2) write the files under their new ids; a file that fails keeps its original id (it is never lost or mixed up) */
+  seq=seq.then(function(){
+    var w=Promise.resolve();
+    Object.keys(fileMap).forEach(function(id){w=w.then(function(){
+      var blob;
+      try{blob=pack[id]?dataURLToBlob(pack[id].data):localCopy[id]}catch(e){blob=null}
+      if(!blob){failed++;delete fileMap[id];return}
+      return putImageBlob(fileMap[id],blob).then(function(){restoredFiles++},function(e){failed++;delete fileMap[id];console.error('Backup attachment restore failed:',id,e)});
+    })});
+    return w;
+  });
+  /* 3) add the notes */
+  seq.then(function(){
+    var noteCount=0,trashCount=0;
+    incoming.forEach(function(it){
+      var n=JSON.parse(JSON.stringify(it.n)),oldId=n.id;
+      n.id=noteMap[oldId]||('n'+uid+'_'+Math.random().toString(36).slice(2));
+      if(n.parent)n.parent=noteMap[n.parent]||n.parent;
+      if(n.folder&&folderMap[n.folder])n.folder=folderMap[n.folder];
+      var body=String(n.body||'');
+      Object.keys(fileMap).forEach(function(old){body=body.split(old).join(fileMap[old])});
+      body=body.replace(/data-sub="([^"]+)"/g,function(m,id){return 'data-sub="'+(noteMap[id]||id)+'"'});
+      n.body=body;
+      n.atts=(Array.isArray(n.atts)?n.atts:[]).map(function(x){return x?Object.assign({},x,{id:fileMap[x.id]||x.id}):x}).filter(Boolean);
+      if(n.bg&&n.bg.t==='i'&&n.bg.id)n.bg.id=fileMap[n.bg.id]||n.bg.id;
+      if(it.tr){trash.push(n);trashCount++}else{notes.push(n);noteCount++}
+    });
+    saveF();save();renderAll();
+    toast(L('تم استيراد '+noteCount+' ملاحظة و'+trashCount+' محذوفة و'+restoredFiles+' مرفق'+(skipped?' · تخطّينا '+skipped+' موجودة عندك':'')+(failed?' · تعذّر نسخ '+failed+' مرفق':''),
+      'Imported '+noteCount+' notes, '+trashCount+' deleted and '+restoredFiles+' attachments'+(skipped?' · skipped '+skipped+' you already have':'')+(failed?' · '+failed+' attachments could not be copied':'')));
+  }).catch(function(e){console.error('Backup import failed:',e);toast('تعذّر استيراد النسخة الاحتياطية')});
+}
 window.addEventListener('popstate',function(){
   if(S.ign>0){S.ign--;return}
   if(stack.length>1){S.fp=1;var top=stack[stack.length-1];if(top.id==='pNote')leaveNote(true);else pop();S.fp=0}
@@ -3322,6 +3393,21 @@ GD.en.body=GD.en.body.replace('version <code>9.100.00</code>','version <code>9.2
   if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
 })();
 
+/* ===== 9.200.50: update the built-in guide ===== */
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.200.00</code>','الإصدار <code>9.200.50</code>').replace('<h2>الجديد في 9.200.00</h2>','<h2>الجديد في 9.200.50</h2><ul><li><b>الصور والمرفقات صارت ضمن المزامنة</b>: إذا سجّلت دخولك بقوقل تُرفع صورك وملفاتك لحسابك وتنزل تلقائيًا على بقية أجهزتك مع ملاحظاتها (الملف الواحد حتى 30 ميجابايت).</li><li><b>تصدير بخيارين</b>: «تصدير الملاحظات مع المرفقات» و«تصدير الملاحظات فقط»، وكلاهما ملف JSON واحد فيه كل ملاحظاتك.</li><li><b>التصدير ما عاد يتوقف</b> إذا كان فيه مرفق ناقص: يحاول التطبيق ينزّله من حسابك أولًا، وإن ما لقاه يُصدّر الباقي ويبلّغك بعدد الناقص.</li><li><b>استيراد آمن</b>: ما يحذف ولا يستبدل أي ملاحظة موجودة عندك، وتنضاف الملاحظات المستوردة معها بنفس صورها ومرفقاتها، والملاحظة المطابقة تمامًا لموجودة عندك تُتخطّى بدل ما تتكرر.</li></ul><h2>الجديد في 9.200.00</h2>').replace('<li>تسجيل الدخول بقوقل اختياري، للمزامنة بين أجهزتك.</li>','<li>تسجيل الدخول بقوقل اختياري، للمزامنة بين أجهزتك، وتشمل الصور والمرفقات.</li>').replace('<li>نسخة احتياطية كاملة (JSON) تصدّرها وتستوردها.</li>','<li>نسخة احتياطية كاملة (JSON) بخيارين: مع المرفقات أو الملاحظات فقط، تصدّرها وتستوردها دون ما تضيع ملاحظاتك الحالية.</li>');
+GD.en.body=GD.en.body.replace('version <code>9.200.00</code>','version <code>9.200.50</code>').replace('<h2>New in 9.200.00</h2>','<h2>New in 9.200.50</h2><ul><li><b>Images and attachments are now part of sync</b>: when you sign in with Google, your pictures and files are uploaded to your account and arrive on your other devices together with their notes (up to 30 MB per file).</li><li><b>Two export options</b>: “Export notes with attachments” and “Export notes only”, each a single JSON file with all your notes.</li><li><b>Export no longer stops</b> when an attachment is missing: the app first tries to fetch it from your account, and if it can’t it exports the rest and tells you how many were left out.</li><li><b>Safe import</b>: it never deletes or replaces a note you already have; imported notes are added with their own pictures and attachments, and a note identical to one you already have is skipped instead of duplicated.</li></ul><h2>New in 9.200.00</h2>').replace('<li>Optional Google sign-in syncs your devices.</li>','<li>Optional Google sign-in syncs your devices, including images and attachments.</li>').replace('<li>Full JSON backup and restore.</li>','<li>Full JSON backup with two options, with attachments or notes only, and a restore that never overwrites your current notes.</li>');
+(function(){
+  if(store.get('lg-intro-v92005',0))return;store.set('lg-intro-v92005',1);
+  var ch=false;
+  notes.forEach(function(n){
+    if(!n||n.lock||typeof n.body!=='string')return;
+    var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+    if(!l)return;
+    n.title=GD[l].title;n.body=GD[l].body;n.guide=l;gwr(n,l);n.ts=Date.now();ch=true;
+  });
+  if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+})();
+
 DOCS.guide=guide(cur);
 if(cur!=='ar'){setLang(cur,false)}
 /* Rebuild settings after installing the language and guide controls. */
@@ -3631,6 +3717,35 @@ function askDialog(o,cb){
   if(ip)setTimeout(function(){try{ip.focus();ip.select()}catch(e){}},260);else setTimeout(function(){try{ok.focus()}catch(e){}},260);
 }
 
+/* bridge: the sync module (a separate script) uses these to move attachments to / from the account */
+window.__inoteFiles={fget:fget,idb:idb,putImageBlob:putImageBlob,blobToDataURL:function(b){return blobToDataURL(b)},dataURLToBlob:function(u){return dataURLToBlob(u)},hydrate:function(){return hydrate()}};
+
+/* a dialog with several stacked choices, same glass card as askDialog */
+function choiceDialog(o){
+  var app=$('app'),w=document.createElement('div'),done=false,g=null;
+  w.className='dlg';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="dlg-card glass">'+(o.title?'<h3 class="dlg-t">'+esc(o.title)+'</h3>':'')+(o.msg?'<p class="dlg-m">'+esc(o.msg)+'</p>':'')+
+    '<div class="dlg-bs col">'+o.items.map(function(it,i){return '<button type="button" class="dlg-b'+(it.primary?' dlg-ok':'')+'" data-i="'+i+'">'+esc(it.label)+'</button>'}).join('')+'<button type="button" class="dlg-b dlg-no">'+esc(o.cancel||L('إلغاء','Cancel'))+'</button></div></div>';
+  app.appendChild(w);
+  var card=w.firstChild;
+  try{g=glass(card,bo({r:34,fixed:true,fw:Math.min(320,app.offsetWidth-48),fh:card.offsetHeight||250}))}catch(e){}
+  function close(i){
+    if(done)return;done=true;
+    w.classList.remove('on');w.classList.add('off');
+    setTimeout(function(){if(g){var k=glasses.indexOf(g);if(k>-1)glasses.splice(k,1);try{g.f.remove()}catch(e){}}w.remove()},320);
+    if(i>-1&&o.items[i]&&o.items[i].act)setTimeout(function(){o.items[i].act()},120);
+  }
+  w.querySelector('.dlg-bs').addEventListener('mousedown',function(e){e.preventDefault()});
+  w.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.dlg-b');
+    if(b){close(b.classList.contains('dlg-no')?-1:parseInt(b.getAttribute('data-i'),10));return}
+    if(e.target===w)close(-1);
+  });
+  w.addEventListener('keydown',function(e){if(e.key==='Escape')close(-1)});
+  w.tabIndex=-1;void w.offsetWidth;w.classList.add('on');
+  setTimeout(function(){try{w.focus()}catch(e){}},260);
+}
+
 function blobToDataURL(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsDataURL(b)})}
 function dataURLToBlob(u){var i=u.indexOf(','),h=u.slice(5,i),m=h.split(';')[0]||'application/octet-stream',bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:m})}
 
@@ -3641,13 +3756,13 @@ function exportNoteFile(n){
   if(S.open){try{touchNote()}catch(e){}}
   toast(L('جارٍ تجهيز الملاحظة…','Preparing note…'));
   var subsAll=descendants(n.id),atts=[n].concat(subsAll).reduce(function(ac,x){return ac.concat((x.atts||[]).filter(function(y){return y&&y.id})).concat(x.bg&&x.bg.t==='i'&&x.bg.id?[{id:x.bg.id,name:'background.jpg',type:'image/jpeg'}]:[])},[]);
-  Promise.all(atts.map(function(a){
+  pullFilesFirst().then(function(){return Promise.all(atts.map(function(a){
     return fget(a.id).then(function(b){if(!b||b===true)return null;return blobToDataURL(b).then(function(u){return {id:a.id,name:a.name,type:a.type||b.type,size:a.size||b.size,data:u}})}).catch(function(){return null});
-  })).then(function(files){
-    if(files.filter(Boolean).length!==atts.length)throw new Error('Some attachments could not be read from local storage');
+  }))}).then(function(files){
+    var lost=atts.length-files.filter(Boolean).length;
     var copy=JSON.parse(JSON.stringify(n));delete copy.quick;delete copy.del;delete copy.parent;
     var fo=FOLDERS.filter(function(f){return f.id===n.folder})[0],w=n.wr||{};
-    var pkg={app:'iNote',format:'iNote-note',schema:2,appVersion:'9.200.00',exported:new Date().toISOString(),
+    var pkg={app:'iNote',format:'iNote-note',schema:2,appVersion:INOTE_VER,exported:new Date().toISOString(),
       note:copy,subs:JSON.parse(JSON.stringify(subsAll)),formats:usedFormats([n].concat(subsAll)),folderName:fo?fo.name:null,
       style:{font:w.font||cfg.font,dir:w.dir||cfg.dir,lh:String(w.lh||cfg.lh||'1.75'),size:+(w.size!=null?w.size:cfg.size),accent:cfg.accent},
       files:files.filter(Boolean)};
@@ -3655,7 +3770,7 @@ function exportNoteFile(n){
     var bl=new Blob([JSON.stringify(pkg)],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(bl);a.download=name+'.inote.json';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
-    toast(L('تم تصدير الملاحظة','Note exported'));
+    toast(lost?L('تم تصدير الملاحظة · '+lost+' مرفق غير موجود على هذا الجهاز لم يُضمَّن','Note exported · '+lost+' missing attachment(s) were not included'):L('تم تصدير الملاحظة','Note exported'));
   }).catch(function(e){console.error(e);toast(L('تعذّر التصدير','Export failed'))});
 }
 
@@ -5200,14 +5315,14 @@ const lts=L=>Math.max(L.o.ts||0,L.o.del||0);
 const big=j=>{try{return new TextEncoder().encode(j).length>950000}catch(e){return j.length>300000}};
 
 async function run(apply,depth){
-  const {collection,doc,getDocs,query,where,writeBatch,Timestamp,serverTimestamp}=F;
+  const {collection,doc,getDocs,query,where,writeBatch,Timestamp,serverTimestamp,documentId}=F;
   const col=collection(fs,'users',user.uid,'notes');
   const base=loadBase();
   const full=!fullDone||!base.lastSv;
-  const snapC=await getDocs(full?col:query(col,where('sv','>=',Timestamp.fromMillis(base.lastSv))));
+  const snapC=await getDocs(full?query(col,where(documentId(),'<','~')):query(col,where('sv','>=',Timestamp.fromMillis(base.lastSv))));
   fullDone=true;
   const cloud=new Map();let maxSv=base.lastSv;
-  snapC.forEach(d=>{const x=d.data();const sv=x.sv&&x.sv.toMillis?x.sv.toMillis():0;cloud.set(d.id,Object.assign({},x,{sv}));if(sv>maxSv)maxSv=sv});
+  snapC.forEach(d=>{if(d.id.charAt(0)==='~')return;const x=d.data();const sv=x.sv&&x.sv.toMillis?x.sv.toMillis():0;cloud.set(d.id,Object.assign({},x,{sv}));if(sv>maxSv)maxSv=sv});
   const S=snap();
   const pulls=[],pushes=[],adopt=[];
   const ids=new Set([...S.m.keys(),...cloud.keys(),...Object.keys(base.ids)]);ids.delete(FID);ids.delete(PID);ids.delete(SID);
@@ -5320,12 +5435,119 @@ async function run(apply,depth){
   location.reload();
   return {needApply:false,reloading:true};
 }
+/* ---------- attachments sync (9.200.50) ----------
+   Images and files travel in the same notes collection as small chunked documents named "~f~<fileId>~<k>".
+   They have no `sv` field and sort after every note id, so the normal note sync never downloads them by accident.
+   Chunk 0 is written last, so its existence means the whole file is in the account. */
+const FPFX='~f~',FCH=700000,FMAX=30*1024*1024,FBUDGET=24*1024*1024,FRETRY=20*60*1000,DQK='gl-fdel-v1';
+const fMiss=new Map();let fbusy=false;
+const fkey=()=>'gl-files-v1:'+user.uid;
+const loadFb=()=>{const b=readJ(fkey());return b&&b.up&&typeof b.up==='object'?b:{up:{}}};
+const saveFb=b=>rawPut(fkey(),JSON.stringify(b));
+const delQ=()=>{const q=readJ(DQK);return Array.isArray(q)?q:[]};
+const fatalE=e=>e&&(e.code==='permission-denied'||e.code==='unauthenticated'||e.code==='unavailable'||e.code==='failed-precondition');
+const okId=id=>typeof id==='string'&&/^[A-Za-z0-9_.-]{1,150}$/.test(id)&&id!=='.'&&id!=='..';
+const fdoc=(id,k)=>F.doc(fs,'users',user.uid,'notes',FPFX+id+'~'+k);
+/* a file the user deletes for good is also removed from the account (queued, done on the next sync) */
+window.__inoteOnFdel=function(id){try{if(okId(id)){const q=delQ();if(q.indexOf(id)<0){q.push(id);rawPut(DQK,JSON.stringify(q.slice(-500)))}}}catch(e){}};
+const FB=()=>window.__inoteFiles||{};
+const localIds=async()=>{try{const db=await FB().idb();if(!db||!db.objectStoreNames.contains('f'))return null;return await new Promise(res=>{try{const r=db.transaction(['f'],'readonly').objectStore('f').getAllKeys();r.onsuccess=()=>res(new Set(r.result));r.onerror=()=>res(null)}catch(e){res(null)}})}catch(e){return null}};
+function refs(){
+  const m=new Map(),add=(id,meta)=>{if(okId(id)&&!m.has(id))m.set(id,meta||{})};
+  const a=readJ(KEYS.n),b=readJ(KEYS.t);
+  (Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(n=>{
+    if(!n||typeof n!=='object')return;
+    (Array.isArray(n.atts)?n.atts:[]).forEach(x=>{if(x)add(x.id,{name:x.name,type:x.type,size:x.size})});
+    if(n.bg&&n.bg.t==='i')add(n.bg.id,{name:'background.jpg',type:'image/jpeg'});
+    const re=/data-fid="([^"]+)"/g,body=typeof n.body==='string'?n.body:'';let x;
+    while((x=re.exec(body)))add(x[1],{});
+  });
+  return m;
+}
+async function upFile(id,blob,meta){
+  const url=await FB().blobToDataURL(blob),b64=url.slice(url.indexOf(',')+1),n=Math.max(1,Math.ceil(b64.length/FCH));
+  const info={fid:id,n,name:String(meta.name||'file').slice(0,200),type:blob.type||meta.type||'application/octet-stream',size:blob.size,at:Date.now()};
+  for(let k=n-1;k>=0;k--)await F.setDoc(fdoc(id,k),Object.assign({k,data:b64.slice(k*FCH,(k+1)*FCH)},info));
+}
+async function dlFile(id){
+  const d0=await F.getDoc(fdoc(id,0));
+  if(!d0.exists())return 0;
+  const x=d0.data(),n=Math.min(Math.max(x.n||1,1),200),parts=[x.data||''];
+  for(let k=1;k<n;k++){const dk=await F.getDoc(fdoc(id,k));if(!dk.exists())return 0;parts.push(dk.data().data||'')}
+  const blob=FB().dataURLToBlob('data:'+(x.type||'application/octet-stream')+';base64,'+parts.join(''));
+  await FB().putImageBlob(id,blob);
+  return blob.size||1;
+}
+async function syncFiles(o){
+  o=o||{};
+  if(!user||!fs||!F||fbusy)return {};
+  fbusy=true;
+  const out={up:0,down:0,big:0,more:false,err:null};
+  let budget=o.noBudget?Infinity:FBUDGET;
+  try{
+    const fb=loadFb(),R=refs();
+    /* 1) cloud copies of files that were deleted for good on this device */
+    const dq=delQ();
+    if(dq.length&&!o.dlOnly){
+      const keep=[];
+      for(const id of dq){
+        if(R.has(id))continue;
+        try{
+          const d0=await F.getDoc(fdoc(id,0));
+          if(d0.exists()){const n=Math.min(d0.data().n||1,200);for(let k=0;k<n;k++)await F.deleteDoc(fdoc(id,k))}
+          delete fb.up[id];
+        }catch(e){if(fatalE(e))throw e;keep.push(id)}
+      }
+      rawPut(DQK,JSON.stringify(keep));saveFb(fb);
+    }
+    /* 2) upload what the account lacks, download what this device lacks */
+    const have=await localIds();
+    if(have){
+      for(const [id,meta] of R){
+        if(budget<=0){out.more=true;break}
+        if(have.has(id)){
+          if(o.dlOnly||fb.up[id])continue;
+          let blob=null;try{blob=await FB().fget(id)}catch(e){}
+          if(!blob||blob===true||!blob.size)continue;
+          if(blob.size>FMAX){out.big++;continue}
+          try{
+            const ex=await F.getDoc(fdoc(id,0));
+            if(!ex.exists()){await upFile(id,blob,meta);out.up++;budget-=blob.size}
+            fb.up[id]=1;saveFb(fb);
+          }catch(e){if(fatalE(e))throw e;out.err=out.err||e}
+        }else{
+          if(!o.force&&Date.now()-(fMiss.get(id)||0)<FRETRY)continue;
+          try{
+            const sz=await dlFile(id);
+            if(sz){out.down++;budget-=sz;fb.up[id]=1;saveFb(fb);fMiss.delete(id)}else fMiss.set(id,Date.now());
+          }catch(e){if(fatalE(e))throw e;out.err=out.err||e;fMiss.set(id,Date.now())}
+        }
+      }
+    }
+    /* downloaded images appear in the open note without leaving it */
+    if(out.down){try{document.querySelectorAll('.att-load-error').forEach(e=>e.classList.remove('att-load-error'));FB().hydrate&&FB().hydrate()}catch(e){}}
+  }catch(e){out.err=e}
+  finally{fbusy=false}
+  return out;
+}
+/* used by the app before exporting: fetch attachments that exist in the account but not on this device */
+window.glPullFiles=async function(){
+  if(!user||!fs||!F)return;
+  let t=0;while((busy||fbusy)&&t++<60)await sleep(250);
+  fMiss.clear();
+  await syncFiles({dlOnly:true,force:true,noBudget:true});
+};
 async function sync(){
   if(!user||!fs||deleting)return;
   if(busy){again=true;return}
   busy=true;try{window.glStat&&window.glStat()}catch(e){}
   try{
     const r=await run(false,0);
+    try{
+      const fr=await syncFiles();
+      if(fr&&fr.err)status=(fr.err.code==='permission-denied')?tr('تعذّرت مزامنة المرفقات (قواعد Firestore).','Couldn’t sync attachments (Firestore rules).'):tr('تعذّرت مزامنة المرفقات، تأكد من الإنترنت.','Couldn’t sync attachments. Check your connection.');
+      if(fr&&fr.more)setTimeout(sync,1500);
+    }catch(e){console.warn('file sync failed',e)}
     if(r.needApply){
       if(idle()){await sleep(450);if(idle()){const r2=await run(true,0);if(r2&&r2.retry)setTimeout(sync,2500)}else setTimeout(sync,3000)}
       else setTimeout(sync,3000);
@@ -5364,12 +5586,12 @@ window.glAccount=function(){
   }
   const d=openD(avHTML(76,false)+'<h2>'+E(dispName())+'</h2><p class="wl-em"><span dir="ltr">'+E(user.email||'')+'</span></p><p class="wl-st" id="glSt">'+E(stText())+'</p><button class="wl-btn" id="glSync" type="button">مزامنة الآن</button><button class="wl-btn alt" id="glOut" type="button">تسجيل الخروج</button><button class="wl-btn alt" id="glX" type="button">إغلاق</button>');
   d.querySelector('#glX').onclick=closeD;
-  d.querySelector('#glSync').onclick=async()=>{setSt('جاري المزامنة…');status='';await sync();while(busy)await sleep(200);setSt(stText())};
+  d.querySelector('#glSync').onclick=async()=>{setSt('جاري المزامنة…');status='';fMiss.clear();await sync();while(busy)await sleep(200);setSt(stText())};
   d.querySelector('#glOut').onclick=async()=>{
     setSt('جاري حفظ نسختك قبل الخروج…');
     try{
       await sleep(600);while(busy)await sleep(200);
-      busy=true;let r;try{r=await run(false,0)}finally{busy=false}
+      busy=true;let r;try{r=await run(false,0);try{await syncFiles({noBudget:true})}catch(e){}}finally{busy=false}
       const bk=baseKey();
       Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);
       await authApi.signOut();location.reload();
@@ -5558,7 +5780,7 @@ function nameDialog(){
 }
 async function syncNow(){
   if(!needUser())return;
-  status='';fullDone=false;paintStatus();await sync();while(busy)await sleep(200);
+  status='';fullDone=false;fMiss.clear();paintStatus();await sync();while(busy)await sleep(200);
   paintStatus();loadProf(true);toast(status||tr('تمت المزامنة','Synced'));
 }
 function outDialog(){
@@ -5571,7 +5793,7 @@ function outDialog(){
     go.disabled=true;setSt(tr('نرفع آخر التغييرات قبل الخروج…','Uploading your latest changes…'));
     try{
       await sleep(600);while(busy)await sleep(200);
-      busy=true;try{await run(false,0)}finally{busy=false}
+      busy=true;try{await run(false,0);try{await syncFiles({noBudget:true})}catch(e){}}finally{busy=false}
       const bk=baseKey();
       Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);LS.removeItem(PK);
       await authApi.signOut();location.reload();
@@ -6782,6 +7004,7 @@ html.plain .tabs .lens::before,html.plain .tabs .lens::after{display:none}
 .dlg-b.dlg-ok.dng{background:#FF3B30;color:#fff}
 .dlg-b.dis{opacity:.4;pointer-events:none}
 html.plain .dlg-card.glass{background:var(--glass-strong)}
+.dlg-bs.col{flex-direction:column;gap:8px}.dlg-bs.col .dlg-b{flex:none;width:100%;height:auto;min-height:48px;padding:12px 14px;line-height:1.35;white-space:normal}.dlg-bs.col .dlg-b.dlg-no{background:transparent;color:var(--fg2);font-weight:500}
 
 /* --- login: language button --- */
 .gl-lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);inset-inline-end:16px;z-index:3;height:42px;padding:0 16px 0 14px;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;

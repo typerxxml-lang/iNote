@@ -178,6 +178,56 @@ MIT License, Copyright (c) dovatgabriel (Gabriel) */
 
 </style>
 </head><body>
+<!-- 9.300.10: one-time "what was fixed" motion intro -->
+<style>
+#wn930{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:#000;color:#fff;text-align:center;font-family:var(--font,system-ui),system-ui,sans-serif;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+#wn930.bye{opacity:0;transform:scale(1.08);pointer-events:none}
+#wn930 *{box-sizing:border-box}
+#wn930 svg.art{width:min(320px,86vw);height:auto;flex:none;overflow:visible}
+#wn930 .ph{fill:#111114;stroke:#55555c;stroke-width:2;stroke-dasharray:520;stroke-dashoffset:520;animation:wnDraw 1.1s ease forwards}
+#wn930 .ln{fill:#3a3a40;opacity:0;animation:wnFade .4s ease .8s forwards}
+#wn930 .note{opacity:0;transform-box:fill-box;transform-origin:center;animation:wnPop .55s cubic-bezier(.3,1.6,.5,1) 1s forwards}
+#wn930 .fly{offset-path:path('M62 92 C110 10 210 10 258 92');offset-rotate:0deg;opacity:0;animation:wnFly 1.3s cubic-bezier(.6,0,.2,1) 1.6s forwards}
+#wn930 .trail{fill:none;stroke:#FFCC00;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:wnDraw 1.3s cubic-bezier(.6,0,.2,1) 1.6s forwards}
+#wn930 .ring{fill:none;stroke:#FFCC00;stroke-width:2;opacity:0;transform-origin:258px 92px;animation:wnRing 1s ease-out 2.9s 2}
+#wn930 .ok{opacity:0;transform-origin:258px 92px;animation:wnPop .6s cubic-bezier(.3,1.8,.5,1) 2.9s forwards}
+#wn930 h2,#wn930 p{margin:0;max-width:340px}
+#wn930 h2{font-size:27px;line-height:1.35;font-weight:800;margin-top:22px;color:#FFCC00}
+#wn930 p{font-size:18px;line-height:1.65;font-weight:600;margin-top:8px}
+#wn930 .w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(18px);animation:wnWord .6s cubic-bezier(.22,1,.36,1) forwards}
+#wn930 hr{border:0;height:1px;width:64px;background:#333;margin:20px 0 0;flex:none;opacity:0;animation:wnFade .5s ease 4.6s forwards}
+#wn930 button{margin-top:28px;flex:none;width:min(320px,100%);min-height:52px;border:0;border-radius:26px;background:#FFCC00;color:#000;font:700 17px var(--font,system-ui),system-ui,sans-serif;opacity:0;transform:translateY(16px);animation:wnWord .6s cubic-bezier(.22,1,.36,1) 6.2s forwards}
+@keyframes wnDraw{to{stroke-dashoffset:0}}
+@keyframes wnFade{to{opacity:1}}
+@keyframes wnPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes wnFly{0%{offset-distance:0%;opacity:1;transform:scale(1)}50%{transform:scale(1.25) rotate(-10deg)}100%{offset-distance:100%;opacity:1;transform:scale(1)}}
+@keyframes wnRing{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.2)}}
+@keyframes wnWord{to{opacity:1;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){#wn930 *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<script>
+(function(){
+  var KEY='inote-whatsnew-9.300.10';
+  try{if(localStorage.getItem(KEY))return;localStorage.setItem(KEY,'1')}catch(e){return}
+  function words(t,start,step){return t.split(' ').map(function(w,i){return '<span class="w" style="animation-delay:'+(start+i*step).toFixed(2)+'s">'+w+'</span>'}).join(' ')}
+  function phone(x){return '<rect class="ph" x="'+x+'" y="34" width="76" height="132" rx="18"/><rect class="ln" x="'+(x+14)+'" y="124" width="48" height="6" rx="3"/><rect class="ln" x="'+(x+14)+'" y="138" width="34" height="6" rx="3"/>'}
+  var card='<rect x="-21" y="-26" width="42" height="52" rx="9" fill="#FFCC00"/><path d="M-12-12H12M-12-2H12M-12 8H2" stroke="#000" stroke-width="3" stroke-linecap="round"/>';
+  var d=document.createElement('div');d.id='wn930';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','What has been fixed?');
+  d.innerHTML='<svg class="art" viewBox="0 0 320 180" aria-hidden="true">'+phone(24)+phone(220)+
+    '<path class="trail" d="M62 92 C110 10 210 10 258 92"/>'+
+    '<g transform="translate(62 92)"><g class="note">'+card+'</g></g>'+
+    '<g class="fly">'+card+'</g><circle class="ring" cx="258" cy="92" r="30"/>'+
+    '<g class="ok"><circle cx="278" cy="64" r="14" fill="#30D158"/><path d="M271 64l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'+
+    '<h2 dir="ltr">'+words('What has been fixed?',2.9,.12)+'</h2>'+
+    '<p dir="ltr">'+words('Automatic synchronization has been fixed in some device systems.',3.6,.1)+'</p><hr>'+
+    '<h2 dir="rtl">'+words('وش اللي تصلّح؟',4.8,.12)+'</h2>'+
+    '<p dir="rtl">'+words('تم إصلاح المزامنة التلقائية في بعض أنظمة الأجهزة.',5.3,.1)+'</p>'+
+    '<button type="button">متابعة · Continue</button>';
+  document.body.appendChild(d);
+  d.querySelector('button').onclick=function(){d.classList.add('bye');setTimeout(function(){d.remove()},600)};
+})();
+</script>
+
 <svg style="display: none">  
   <filter id="mini-liquid-lens" x="-50%" y="-50%" width="200%" height="200%">  
     <!-- Создаём псевдо-нормаль с эффектом втягивания -->  
@@ -935,7 +985,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.300.00';
+var INOTE_VER='9.300.10';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -1295,9 +1345,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.300.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.300.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.300.00';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.300.10</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 12 ديسمبر 2026 · الإصدار 9.300.10</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.300.10';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -5319,11 +5369,11 @@ skip.addEventListener('click',()=>{try{LS.setItem(SKIP,'1')}catch(e){}closeLogin
 const MSG={'median-no-token':'تسجيل قوقل داخل التطبيق غير مفعّل. افتح الموقع من Chrome وسجّل منه.','auth/network-request-failed':'تحقق من الإنترنت.','auth/popup-closed-by-user':'تم إلغاء تسجيل الدخول.','auth/cancelled-popup-request':'تم إلغاء تسجيل الدخول.','auth/unauthorized-domain':'هذا النطاق غير مضاف في Firebase (Authorized domains).','auth/network-request-failed':'تأكد من اتصالك بالإنترنت.','auth/popup-blocked':'المتصفح منع نافذة قوقل. افتح الموقع من Chrome وسمح بالنوافذ المنبثقة.','auth/operation-not-supported-in-this-environment':'افتح الموقع من متصفح Chrome مباشرة، مو من داخل تطبيق ثاني.'};
 
 /* ---------- sync state ---------- */
-let applying=false,user=null,fs=null,F=null,B=null,busy=false,again=false,timer=0,status='',lastOk=0,deleting=false,fullDone=false,counts='';
+let applying=false,user=null,fs=null,F=null,B=null,busy=false,again=false,timer=0,status='',lastOk=0,deleting=false,fullDone=false,counts='',fails=0;
 const baseKey=()=>'gl-sync-v2:'+user.uid;
 const loadBase=()=>{const b=readJ(baseKey());return b&&b.ids?b:{lastSv:0,ids:{}}};
 const saveBase=b=>rawPut(baseKey(),JSON.stringify(b));
-const idle=()=>{const a=document.activeElement;return !(a&&a!==document.body&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))};
+const idle=()=>{if(document.getElementById('wn930'))return false;const a=document.activeElement;return !(a&&a!==document.body&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))};
 function snap(){
   const n=readJ(KEYS.n),t=readJ(KEYS.t),f=readJ(KEYS.f);
   const notes=Array.isArray(n)?n:[],trash=Array.isArray(t)?t:[];
@@ -5341,10 +5391,11 @@ const lts=L=>Math.max(L.o.ts||0,L.o.del||0);
 const big=j=>{try{return new TextEncoder().encode(j).length>950000}catch(e){return j.length>300000}};
 
 async function run(apply,depth){
-  const {collection,doc,getDocs,query,where,writeBatch,Timestamp,serverTimestamp,documentId}=F;
+  const {collection,doc,query,where,writeBatch,Timestamp,serverTimestamp,documentId}=F;
+  const getDocs=F.getDocsFromServer||F.getDocs;
   const col=collection(fs,'users',user.uid,'notes');
   const base=loadBase();
-  const full=!fullDone||!base.lastSv;
+  const full=apply||!fullDone||!base.lastSv;
   const snapC=await getDocs(full?query(col,where(documentId(),'<','~')):query(col,where('sv','>=',Timestamp.fromMillis(base.lastSv))));
   fullDone=true;
   const cloud=new Map();let maxSv=base.lastSv;
@@ -5450,7 +5501,9 @@ async function run(apply,depth){
   /* The app flushes its in-memory notes to localStorage on page hide. That used to overwrite what we just pulled
      (so notes from the other phone vanished, then looked 'deleted' on the next sync). Block those writes until the reload. */
   applying=true;
-  rawPut(KEYS.n,JSON.stringify(notes));rawPut(KEYS.t,JSON.stringify(trash));
+  const oN=rawGet(KEYS.n),oT=rawGet(KEYS.t);
+  try{rawSet.call(LS,KEYS.n,JSON.stringify(notes));rawSet.call(LS,KEYS.t,JSON.stringify(trash))}
+  catch(e){if(oN!=null)rawPut(KEYS.n,oN);if(oT!=null)rawPut(KEYS.t,oT);applying=false;const er=new Error('storage-full');er.code='storage-full';throw er}
   if(fPull){rawPut(KEYS.f,JSON.stringify(fPull));base.ids[FID]={h:hash('F'+JSON.stringify(fPull))}}
   if(sPull){
     if(sPull.o.c)rawPut(KEYS.c,JSON.stringify(sPull.o.c));
@@ -5569,6 +5622,7 @@ async function sync(){
   busy=true;try{window.glStat&&window.glStat()}catch(e){}
   try{
     const r=await run(false,0);
+    fails=0;
     try{
       const fr=await syncFiles();
       if(fr&&fr.err)status=(fr.err.code==='permission-denied')?tr('تعذّرت مزامنة المرفقات (قواعد Firestore).','Couldn’t sync attachments (Firestore rules).'):tr('تعذّرت مزامنة المرفقات، تأكد من الإنترنت.','Couldn’t sync attachments. Check your connection.');
@@ -5581,7 +5635,8 @@ async function sync(){
   }catch(e){
     console.warn('sync failed',e);
     const c=e&&e.code;
-    status=c==='permission-denied'?'المزامنة غير مفعّلة بعد (قواعد Firestore).':c==='failed-precondition'||c==='not-found'?'قاعدة Firestore غير منشأة بعد.':'تعذّرت المزامنة، تأكد من الإنترنت.';
+    if(c!=='permission-denied'&&c!=='storage-full'&&fails<4)setTimeout(sync,[3000,8000,20000,45000][fails++]);
+    status=c==='storage-full'?tr('مساحة التخزين بالتطبيق ممتلئة، ما قدرنا ننزّل الملاحظات.','App storage is full, notes couldn’t be downloaded.'):c==='permission-denied'?'المزامنة غير مفعّلة بعد (قواعد Firestore).':c==='failed-precondition'||c==='not-found'?'قاعدة Firestore غير منشأة بعد.':'تعذّرت المزامنة، تأكد من الإنترنت.';
   }finally{busy=false;try{window.glStat&&window.glStat()}catch(e){}if(again){again=false;setTimeout(sync,500)}}
 }
 Storage.prototype.setItem=function(k,v){
@@ -5619,7 +5674,7 @@ window.glAccount=function(){
       await sleep(600);while(busy)await sleep(200);
       busy=true;let r;try{r=await run(false,0);try{await syncFiles({noBudget:true})}catch(e){}}finally{busy=false}
       const bk=baseKey();
-      Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);
+      applying=true;Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);
       await authApi.signOut();location.reload();
     }catch(e){console.warn(e);setSt('تعذّر حفظ نسختك في الحساب، تأكد من الإنترنت ولا تسجّل الخروج الآن.')}
   };
@@ -5821,7 +5876,7 @@ function outDialog(){
       await sleep(600);while(busy)await sleep(200);
       busy=true;try{await run(false,0);try{await syncFiles({noBudget:true})}catch(e){}}finally{busy=false}
       const bk=baseKey();
-      Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);LS.removeItem(PK);
+      applying=true;Object.values(KEYS).forEach(k=>LS.removeItem(k));LS.removeItem(bk);LS.removeItem(PK);
       await authApi.signOut();location.reload();
     }catch(e){console.warn(e);go.disabled=false;setSt(tr('ما قدرنا نرفع التغييرات، فلم نسجّل الخروج لحماية ملاحظاتك. تأكد من الاتصال وحاول مرة ثانية.','Couldn’t upload your changes, so we didn’t sign out. Check your connection and try again.'))}
   };
@@ -5946,7 +6001,9 @@ try{
   }
   if(!A)throw new Error('firebase-load');
   const fb=A.initializeApp({apiKey:"AIzaSyCPVfIPsn_9Suy_y2vEAwav80UiBc3c8w4",authDomain:"my-site-1f332.firebaseapp.com",projectId:"my-site-1f332",appId:"1:86359061419:web:9ab96f3c0eaa220e20d8ee"});
-  const auth=AU.getAuth(fb);fs=F.getFirestore(fb);
+  const auth=AU.getAuth(fb);
+  /* 9.300.10: some Android systems stall Firestore's streaming connection */
+  fs=/Android/i.test(navigator.userAgent)?F.initializeFirestore(fb,{experimentalForceLongPolling:true}):F.getFirestore(fb);
   // Keep the Firebase session in persistent browser storage (including WebViews that support it).
   await AU.setPersistence(auth,AU.browserLocalPersistence);
   authApi={signOut:()=>AU.signOut(auth),cur:()=>auth.currentUser,del:()=>AU.deleteUser(auth.currentUser),reauth:async()=>{await AU.setPersistence(auth,AU.browserLocalPersistence);await AU.reauthenticateWithRedirect(auth.currentUser,new AU.GoogleAuthProvider())}};

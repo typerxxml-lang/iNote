@@ -1658,7 +1658,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.400.00';
+var INOTE_VER='9.500.00';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -2018,9 +2018,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 19 ديسمبر 2026 · الإصدار 9.400.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 19 ديسمبر 2026 · الإصدار 9.400.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.400.00';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.500.00';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -3247,6 +3247,7 @@ $('nMore').addEventListener('click',function(){
   var txt=function(){return (n.title?n.title+'\n\n':'')+textOf(n.body)};
   if(n.quick){openMenu($('nMore'),[{icon:'share',label:'مشاركة',act:function(){if(navigator.share)navigator.share({text:txt()}).catch(function(){});else copyTxt(txt())}},{icon:'copy',label:'نسخ النص',act:function(){copyTxt(txt())}},{icon:'trash',label:'إغلاق وحذف',act:function(){closeQuick(n.id);S.open=null;pop()}}]);return}
   openMenu($('nMore'),[
+    {icon:'check',label:L('تحديد','Select'),act:function(){var sid=n.id;leaveNote();setTimeout(function(){if(window.__v95sel)window.__v95sel(sid)},700)}},
     {icon:'pin',label:n.pinned?'إلغاء التثبيت':'تثبيت الملاحظة',act:function(){n.pinned=!n.pinned;save();pinState();toast(n.pinned?'تم التثبيت':'أُلغي التثبيت')}},
     {icon:'grid',label:'لون الودجت…',act:function(){colorMenu(n)}},
     {icon:'image',label:L('تغيير الخلفية…','Change background…'),act:function(){bgMenu(n)}},
@@ -3516,7 +3517,8 @@ renderAll();
 qa('.glass').forEach(function(el){
   if(el.id==='menu')return;
   var keepSearchGlass=(el.id==='search'||el.id==='moreBtn'||el.id==='cancelBtn');
-  var g=glass(el,el.id==='bgSheet'?bo({r:30}):(keepSearchGlass&&el.id!=='search')?bo({fixed:true,fw:48,fh:48}):bo());
+  /* لوحة الرسم: نصف قطر الزاوية الصريح (30) وإلا بنى الفلتر خريطة إزاحة دائرية (min(w,h)/2) وطلع الزجاج دائريًا */
+  var g=glass(el,(el.id==='bgSheet'||el.matches('#pNote .pill'))?bo({r:30}):(keepSearchGlass&&el.id!=='search')?bo({fixed:true,fw:48,fh:48}):bo());
   if(el.classList.contains('lens'))lensG=g;
 });
 /* زر البار (العدسة) وقت اللمس: ضبابية صفر + انكسار عند الحافة فقط */
@@ -4317,6 +4319,20 @@ GD.ar.body=GD.ar.body.replace('الإصدار <code>9.300.00</code>','الإصد
 GD.en.body=GD.en.body.replace('version <code>9.300.00</code>','version <code>9.400.00</code>').replace('<h2>New in 9.300.00</h2>','<h2>New in 9.400.00</h2><ul><li><b>Colors &amp; Themes</b> now has its own section and page: app color and background color with a live preview and a reset button.</li><li><b>Smooth Liquid Glass</b> (experimental BETA) for Android 10 and above: instant backdrop capture, softer edges, and scroll-lag compensation.</li><li><b>More hero animations</b>: settings pages grow out of the row you tapped, and their content glides in one piece at a time with a light blur.</li><li><b>The Back button</b> now fades the page out with a blur, iOS 27 style, and leaving a note feels smoother.</li><li><b>The caret bubble</b> moves with a softer spring, and nudging the caret by a single character is now precise, with no jumps.</li><li><b>Centering</b> always works, and there is comfortable spacing between an image and the text beside it.</li><li><b>Keyboard shortcuts</b>: Alt+N for a new note, Ctrl+K or / to search, Esc to go back.</li><li>The startup message now shows the release notes instead of the sync notice.</li><li>Better English across the interface and messages.</li></ul><h2>New in 9.300.00</h2>');
 (function(){
   if(store.get('lg-intro-v94000',0))return;store.set('lg-intro-v94000',1);
+  var ch=false;
+  notes.forEach(function(n){
+    if(!n||n.lock||typeof n.body!=='string')return;
+    var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+    if(!l)return;
+    n.title=GD[l].title;n.body=GD[l].body;n.guide=l;gwr(n,l);n.ts=Date.now();ch=true;
+  });
+  if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+})();
+/* ===== 9.500.00: update the built-in guide ===== */
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.400.00</code>','الإصدار <code>9.500.00</code>').replace('<h2>الجديد في 9.400.00</h2>','<h2>الجديد في 9.500.00</h2><ul><li>نظام <b>الرسم</b> بالقلم: 4 ألوان سريعة، وقائمة بـ16 لونًا بالسحب، وطيف كامل للألوان.</li><li>تعليق على أي رسمة لـ<b>تعديلها</b> (لون، عرض الخط، حجم، دوران، تحريك) أو حذفها أو تكرارها.</li><li><b>تحديد متعدد</b> للملاحظات مع زر «تحديد الكل» وشريط للنقل والأرشفة والحذف.</li><li>خروج أبطأ وأنعم من الملاحظة، وتهيئة مسبقة لـ<b>Liquid Glass</b> السلس.</li><li>إصلاح <b>التوسيط</b>، وزرا <b>نسخ ومشاركة</b> أعلى مربع الكود.</li><li>تحسين تخطيط الشاشة على <b>التابلت والكمبيوتر</b>، وتحسينات على الإنجليزية.</li></ul><h2>الجديد في 9.400.00</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.400.00</code>','version <code>9.500.00</code>').replace('<h2>New in 9.400.00</h2>','<h2>New in 9.500.00</h2><ul><li>A <b>drawing</b> system: 4 quick colors, a 16-color panel you pull up, and a full spectrum picker.</li><li>Tap any drawing to <b>edit</b> it (color, thickness, size, rotation, move), delete it or duplicate it.</li><li><b>Multi-select</b> for notes with a Select all switch and a bar for move, archive and delete.</li><li>A slower, softer exit from a note, and a warm-up for smooth <b>Liquid Glass</b>.</li><li><b>Centering</b> fixed, plus <b>copy and share</b> buttons on code blocks.</li><li>Better layout on <b>tablets and desktops</b>, and improved English.</li></ul><h2>New in 9.400.00</h2>');
+(function(){
+  if(store.get('lg-intro-v95000',0))return;store.set('lg-intro-v95000',1);
   var ch=false;
   notes.forEach(function(n){
     if(!n||n.lock||typeof n.body!=='string')return;
@@ -5907,6 +5923,588 @@ $('aiChats').addEventListener('click',function(){
  openMenu(this,it)});
 $('sFolders').addEventListener('click',function(e){var r=e.target.closest('[data-ai]');if(r){render();setM('chat');push(P,r.getBoundingClientRect())}});
 })();
+/* ===== 9.500.00 ===== */
+(function(){
+var D=document,W=window,NS='http://www.w3.org/2000/svg';
+function en(){return D.documentElement.lang==='en'}
+function tr(a,b){return en()?b:a}
+function q(s,r){return (r||D).querySelector(s)}
+function qq(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
+function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function now(){return Date.now()}
+function ico(n){try{return ic(n)}catch(e){return ''}}
+
+/* ---------------- drawing ---------------- */
+var PEN='<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="m14 7 3 3"/>';
+var PAL=[
+['auto','#FF3B30','#007AFF','#FFCC00','#FF9500','#34C759','#AF52DE','#FF2D55','#5AC8FA','#30D158','#BF5AF2','#FF6482','#8E8E93','#A2845E','#64D2FF','#FFD60A'],
+['#FFB3BA','#FFDFBA','#FFFFBA','#BAFFC9','#BAE1FF','#E0BBE4','#FFC8DD','#CDB4DB','#A8DADC','#B5EAD7','#FFDAC1','#C7CEEA','#F1C0E8','#CFBAF0','#90DBF4','#98F5E1'],
+['#0A0A0A','#7F1D1D','#1E3A8A','#14532D','#78350F','#581C87','#831843','#134E4A','#3F3F46','#B91C1C','#1D4ED8','#15803D','#C2410C','#7E22CE','#0E7490','#A16207']];
+var DR={on:false,open:false,c:'auto',w:6,mk:false,er:false,edit:null,last:null,sess:[]};
+var pg=null,sc=null,svg=null,cap=null,dock=null,pill=null,menuEl=null;
+
+function curNote(){try{return byId(S.open)}catch(e){return null}}
+function dlist(){var n=curNote();return (n&&n.draw)||[]}
+function find(id){var l=dlist();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function touch(){var n=curNote();if(n){n.ts=now();try{save()}catch(e){}}}
+function P(d,c){var p=D.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',c);return p}
+function pathD(p){
+  if(p.length===1)return 'M'+p[0][0]+' '+p[0][1]+'l.0001 0';
+  var s='M'+p[0][0]+' '+p[0][1];
+  for(var i=1;i<p.length-1;i++){s+='Q'+p[i][0]+' '+p[i][1]+' '+((p[i][0]+p[i+1][0])/2)+' '+((p[i][1]+p[i+1][1])/2)}
+  var l=p[p.length-1];return s+'L'+l[0]+' '+l[1];
+}
+function sw1(d){return (d.w*(d.wm||1))/380}
+function bbox(d){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  d.s.forEach(function(p){p.forEach(function(t){if(t[0]<x0)x0=t[0];if(t[0]>x1)x1=t[0];if(t[1]<y0)y0=t[1];if(t[1]>y1)y1=t[1]})});
+  var pd=sw1(d)/2+.012;x0-=pd;y0-=pd;x1+=pd;y1+=pd;
+  return {x0:x0,y0:y0,x1:x1,y1:y1,cx:(x0+x1)/2,cy:(y0+y1)/2};
+}
+function applyT(g,d){
+  var b=bbox(d);
+  g.setAttribute('transform','translate('+(d.tx||0)+' '+(d.ty||0)+') translate('+b.cx+' '+b.cy+') rotate('+(d.r||0)+') scale('+(d.k||1)+') translate('+(-b.cx)+' '+(-b.cy)+')');
+}
+function setup(){
+  pg=D.getElementById('pNote');if(!pg||svg)return;
+  sc=q('.scroll',pg);pill=q('.nbar .pill',pg);
+  svg=D.createElementNS(NS,'svg');svg.setAttribute('class','dr-svg');svg.setAttribute('preserveAspectRatio','none');sc.appendChild(svg);
+  cap=el('div','dr-cap');sc.appendChild(cap);
+  bindCap();bindSvg();
+  try{new ResizeObserver(function(){rq()}).observe(sc)}catch(e){}
+  try{new MutationObserver(function(){rqText()}).observe(ED(),{childList:true,subtree:true,characterData:true})}catch(e){}
+  ED().addEventListener('input',function(){rqText()});
+}
+var rqT=0,rqX=0;
+function rq(){cancelAnimationFrame(rqT);rqT=requestAnimationFrame(function(){render();cbUpdate()})}
+function rqText(){cancelAnimationFrame(rqX);rqX=requestAnimationFrame(function(){layout();cbUpdate()})}
+function layout(){
+  if(!svg||!sc)return;
+  var Wd=sc.clientWidth;if(Wd<10)return;
+  var h=Math.max(sc.clientHeight,ED().getBoundingClientRect().bottom-sc.getBoundingClientRect().top+sc.scrollTop+120);
+  dlist().forEach(function(d){var b=bbox(d);h=Math.max(h,(b.y1*(d.k||1)+(d.ty||0))*Wd+140)});
+  svg.style.height=h+'px';cap.style.height=h+'px';svg.setAttribute('viewBox','0 0 1 '+(h/Wd));
+}
+function render(){
+  if(!svg)return;layout();svg.innerHTML='';
+  dlist().forEach(function(d){
+    var g=D.createElementNS(NS,'g');g.setAttribute('data-id',d.id);applyT(g,d);
+    var s=sw1(d)/(d.k||1);
+    d.s.forEach(function(p){
+      var dd=pathD(p),ink=P(dd,'dr-ink'),hit=P(dd,'dr-hit');
+      ink.style.stroke=d.c==='auto'?'var(--fg)':d.c;ink.setAttribute('stroke-width',s);
+      if(d.mk)ink.style.strokeOpacity='.42';
+      hit.setAttribute('stroke-width',Math.max(s,26/380/(d.k||1)));
+      g.appendChild(ink);g.appendChild(hit);
+    });
+    svg.appendChild(g);
+  });
+  if(DR.edit)drawBox();
+}
+function drawBox(){
+  var d=find(DR.edit);if(!d)return;
+  var g=q('g[data-id="'+d.id+'"]',svg);if(!g)return;
+  var b=bbox(d),r=D.createElementNS(NS,'rect');
+  r.setAttribute('class','dr-box');r.setAttribute('x',b.x0);r.setAttribute('y',b.y0);r.setAttribute('width',b.x1-b.x0);r.setAttribute('height',b.y1-b.y0);
+  r.setAttribute('rx',.012);g.appendChild(r);
+}
+function newId(){return 'd'+now().toString(36)+Math.random().toString(36).slice(2,5)}
+function r4(v){return Math.round(v*1e4)/1e4}
+
+/* pen input */
+var ptrs={},cur=null;
+/* ---------- الممحاة: تمحو الجزء الذي تلمسه فقط (تقسيم مسارات الرسم) ---------- */
+var erc=null,erSnap=null,erRaf=0,erBusy=false;
+function erSize(){return 6+DR.w*1.4}
+function erCursor(e,on){
+  if(!erc){erc=el('div','dr-erc');D.body.appendChild(erc)}
+  var r=erSize();erc.style.width=erc.style.height=(r*2)+'px';
+  if(e){erc.style.left=e.clientX+'px';erc.style.top=e.clientY+'px'}
+  erc.classList.toggle('on',!!on);
+}
+function erInv(d,p){
+  var bb=bbox(d),k=d.k||1,rot=(d.r||0)*Math.PI/180;
+  var x=p[0]-(d.tx||0),y=p[1]-(d.ty||0),vx=x-bb.cx,vy=y-bb.cy,ca=Math.cos(-rot),sa=Math.sin(-rot);
+  return [(vx*ca-vy*sa)/k+bb.cx,(vx*sa+vy*ca)/k+bb.cy];
+}
+function erAt(p){
+  var n=curNote();if(!n||!n.draw||!n.draw.length)return false;
+  var Wd=sc.clientWidth||1,rad=erSize()/Wd,any=false;
+  for(var i=n.draw.length-1;i>=0;i--){
+    var d=n.draw[i],loc=erInv(d,p),rl=rad/(d.k||1),keep=[],ch=false;
+    (d.s||[]).forEach(function(sp){
+      var run=[],n0=sp.length;
+      for(var j=0;j<n0;j++){
+        var q=sp[j],dx=q[0]-loc[0],dy=q[1]-loc[1];
+        if(dx*dx+dy*dy<rl*rl){ch=true;if(run.length>1||(n0===1&&run.length===1))keep.push(run);run=[]}
+        else run.push(q);
+      }
+      if(run.length>1||(n0===1&&run.length===1))keep.push(run);
+    });
+    if(ch){d.s=keep;any=true;if(!d.s.length)n.draw.splice(i,1)}
+  }
+  return any;
+}
+function erOff(){
+  if(!DR.er){if(erc)erc.classList.remove('on');return}
+  DR.er=false;if(erc)erc.classList.remove('on');
+  var b=q('.dr-dock .dr-tl[data-a="er"]');if(b)b.classList.remove('on');
+}
+function erPaint(){
+  if(!erRaf)erRaf=requestAnimationFrame(function(){erRaf=0;render()});
+}
+function erBegin(e){
+  var n=curNote();if(!n)return;
+  erSnap=JSON.parse(JSON.stringify(n.draw||[]));erBusy=false;
+  ptrs[e.pointerId]={y:e.clientY};
+  erCursor(e,1);
+  if(erAt(pt(e))){erBusy=true;erPaint()}
+}
+function erDraw(e){
+  erCursor(e,1);
+  if(!ptrs[e.pointerId])return;
+  if(erAt(pt(e))){erBusy=true;erPaint()}
+}
+function erFinish(e){
+  delete ptrs[e.pointerId];
+  if(erRaf){cancelAnimationFrame(erRaf);erRaf=0;render()}
+  erCursor(e,0);
+  var n=curNote();
+  if(erBusy&&erSnap&&n){DR.sess.push({snap:erSnap});DR.last=null;render();touch()}
+  erSnap=null;erBusy=false;
+}
+function pt(e){var r=svg.getBoundingClientRect();return [r4((e.clientX-r.left)/r.width),r4((e.clientY-r.top)/r.width)]}
+function cancelStroke(){if(cur){if(cur.el&&cur.el.parentNode)cur.el.remove();cur=null}}
+function bindCap(){
+  cap.addEventListener('pointerdown',function(e){
+    if(!DR.on)return;e.preventDefault();
+    if(DR.er){try{cap.setPointerCapture(e.pointerId)}catch(_){}erBegin(e);return}
+    try{cap.setPointerCapture(e.pointerId)}catch(_){}
+    ptrs[e.pointerId]={y:e.clientY};
+    if(Object.keys(ptrs).length>1){cancelStroke();return}
+    if(DR.open)setOpen(false);
+    var p=pt(e),el2=P(pathD([p]),'dr-ink');
+    el2.style.stroke=DR.c==='auto'?'var(--fg)':DR.c;el2.setAttribute('stroke-width',(DR.w/380));
+    if(DR.mk)el2.style.strokeOpacity='.42';
+    svg.appendChild(el2);cur={pts:[p],el:el2,c:DR.c,w:DR.w,mk:DR.mk};
+  });
+  cap.addEventListener('pointermove',function(e){
+    if(DR.er){if(ptrs[e.pointerId])erDraw(e);return}
+    var o=ptrs[e.pointerId];if(!o)return;
+    if(Object.keys(ptrs).length>1){
+      if(String(e.pointerId)===Object.keys(ptrs)[0]){sc.scrollTop-=(e.clientY-o.y);layout()}
+      o.y=e.clientY;return;
+    }
+    if(!cur)return;
+    var evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
+    evs.forEach(function(ev){var p=pt(ev),l=cur.pts[cur.pts.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])>.004)cur.pts.push(p)});
+    cur.el.setAttribute('d',pathD(cur.pts));
+  });
+  function up(e){
+    if(DR.er){erFinish(e);return}
+    delete ptrs[e.pointerId];
+    if(!cur||Object.keys(ptrs).length)return;
+    var c=cur;cur=null;if(c.el.parentNode)c.el.remove();
+    var n=curNote();if(!n)return;if(!n.draw)n.draw=[];
+    var L=DR.last,d=null;
+    if(L&&now()-L.t<1500&&n.draw.indexOf(L.d)>-1&&L.d.c===c.c&&L.d.w===c.w&&!!L.d.mk===!!c.mk){d=L.d;d.s.push(c.pts)}
+    else{d={id:newId(),c:c.c,w:c.w,mk:c.mk,s:[c.pts],tx:0,ty:0,k:1,r:0,wm:1};n.draw.push(d);DR.sess.push(d.id)}
+    DR.last={d:d,t:now()};touch();render();
+  }
+  cap.addEventListener('pointerup',up);cap.addEventListener('pointercancel',function(e){if(DR.er){erFinish(e);return}cancelStroke();delete ptrs[e.pointerId]});
+}
+function bindSvg(){
+  svg.addEventListener('click',function(e){
+    if(DR.on||DR.edit)return;
+    var g=e.target.closest&&e.target.closest('g[data-id]');if(g)showMenu(g.getAttribute('data-id'),e);
+  });
+  svg.addEventListener('pointerdown',function(e){
+    var t=e.target;if(!(t.classList&&t.classList.contains('dr-box')))return;
+    var d=find(DR.edit);if(!d)return;e.preventDefault();
+    var x0=e.clientX,y0=e.clientY,tx=d.tx||0,ty=d.ty||0,Wd=svg.getBoundingClientRect().width,g=t.parentNode;
+    try{t.setPointerCapture(e.pointerId)}catch(_){}
+    function mv(ev){d.tx=tx+(ev.clientX-x0)/Wd;d.ty=ty+(ev.clientY-y0)/Wd;applyT(g,d)}
+    function end(){t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',end);t.removeEventListener('pointercancel',end);touch();render()}
+    t.addEventListener('pointermove',mv);t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+  });
+}
+
+/* tap menu on a drawing */
+function dmClose(){if(menuEl){var m=menuEl;menuEl=null;m.classList.remove('on');setTimeout(function(){m.remove()},260)}}
+function showMenu(id,e){
+  dmClose();
+  var m=el('div','dr-menu');
+  m.innerHTML='<button data-a="edit">'+tr('تعديل','Edit')+'</button><button data-a="dup">'+tr('تكرار','Duplicate')+'</button><button data-a="del" class="dg">'+tr('حذف','Delete')+'</button>';
+  pg.appendChild(m);menuEl=m;
+  var r=pg.getBoundingClientRect();
+  m.style.left=Math.max(10,Math.min(r.width-m.offsetWidth-10,e.clientX-r.left-m.offsetWidth/2))+'px';
+  m.style.top=Math.max(76,e.clientY-r.top-m.offsetHeight-14)+'px';
+  requestAnimationFrame(function(){m.classList.add('on')});
+  m.addEventListener('click',function(ev){
+    var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,d=find(id);dmClose();if(!d)return;
+    if(a==='edit')startEdit(id);
+    else if(a==='del'){var n=curNote();n.draw=n.draw.filter(function(x){return x.id!==id});touch();render()}
+    else if(a==='dup'){var c=JSON.parse(JSON.stringify(d));c.id=newId();c.tx=(c.tx||0)+.05;c.ty=(c.ty||0)+.05;curNote().draw.push(c);touch();render()}
+  });
+  setTimeout(function(){D.addEventListener('pointerdown',function f(ev){if(menuEl&&menuEl.contains(ev.target))return;D.removeEventListener('pointerdown',f,true);dmClose()},true)},30);
+}
+
+/* colour helpers */
+function mkSw(c,on){
+  var b=el('button','dr-sw'+(on?' on':''));b.type='button';b.dataset.c=c;
+  b.style.setProperty('--c',c==='auto'?'var(--fg)':c);b.setAttribute('aria-label',c==='auto'?tr('تلقائي','Auto'):c);return b;
+}
+function setColor(c){
+  erOff();
+  if(DR.edit){var d=find(DR.edit);if(d){d.c=c;touch();render();var eb=q('.dr-edit',pg);if(eb)qq('.dr-sw',eb).forEach(function(b){b.classList.toggle('on',b.dataset.c===c)})}}
+  else{DR.c=c;syncSw()}
+}
+function syncSw(){
+  if(!dock)return;
+  var row=qq('.dr-row .dr-sw',dock);
+  if(!row.some(function(b){return b.dataset.c===DR.c})){var l=row[row.length-1];l.dataset.c=DR.c;l.style.setProperty('--c',DR.c==='auto'?'var(--fg)':DR.c)}
+  qq('.dr-sw',dock).forEach(function(b){b.classList.toggle('on',b.dataset.c===DR.c)});
+  var pv=q('.dr-pv i',dock);if(pv){var s=Math.max(3,DR.w);pv.style.width=pv.style.height=s+'px';pv.style.background=DR.c==='auto'?'var(--fg)':DR.c}
+}
+function mkSlider(val,cb,keep){
+  /* المقبض نسخة حرفية من مقبض مفتاح الإعدادات: <i class="swt"><i class="swt-in"></i></i> */
+  var w=el('div','dr-sl','<i class="dr-trk"><b></b></i><i class="swt" aria-hidden="true"><i class="swt-in"></i></i>');w.dir='ltr';
+  var kb=q('.swt',w),fb=q('.dr-trk b',w);
+  function spr(v,k,d){return {v:v,t:v,vel:0,k:k,d:d}}
+  /* px: موضع المقبض (نابض فقاعي) · sc: ارتفاع المقبض كالتوجل (.65 → 1) · bo: بياض الزجاج كالتوجل */
+  var st={px:spr(val,300,15),sc:spr(.65,150,16.5),bo:spr(1,180,27),drag:0,raf:0,last:0,acc:0};
+  function up1(o,dt){o.vel+=((o.t-o.v)*o.k-o.vel*o.d)*dt;o.v+=o.vel*dt}
+  function clamp01(r){return Math.max(0,Math.min(1,r))}
+  function paint(){
+    w.style.setProperty('--p',Math.round(clamp01(st.px.v)*10000)/10000);
+    var TW=w.clientWidth,s=st.sc.v,sv=st.sc.vel;
+    var jx=Math.max(-.05,Math.min(.05,sv*.010)),jy=Math.max(-.04,Math.min(.04,sv*.008));
+    /* مدى حركة المقبض مضبوط كزر التوجل: هامش 2px في الطرفين حتى يكتمل الأخضر على كامل الشريط عند النهاية */
+    var kx=-8.15+clamp01(st.px.v)*Math.max(0,TW-41.7);
+    kb.style.left=kx.toFixed(2)+'px';
+    /* الأخضر يتجاوز حافة المقبض اليمنى بهامش يساوي الهامش الرأسي تمامًا، فيبدو المقبض مُستقرًّا داخل الأخضر كزر التوجل (المقبض يسار نهاية الأخضر) */
+    if(fb)fb.style.width=Math.max(28,kx+43+10.5*s).toFixed(2)+'px';
+    kb.style.transform='scale('+(s*(1+jx)).toFixed(4)+','+(s*(1-jy)).toFixed(4)+')';
+    kb.style.backgroundColor='rgba(255,255,255,'+Math.max(0,Math.min(1,st.bo.v)).toFixed(3)+')';
+    var lp=Math.max(0,Math.min(1.15,(s-.65)/.35));
+    kb.style.boxShadow='0 '+(2+2*lp).toFixed(2)+'px '+(5+17*lp).toFixed(2)+'px rgba(0,0,0,'+(.18-.08*lp).toFixed(3)+'),0 1px 1px rgba(0,0,0,'+Math.max(0,.10*(1-lp)).toFixed(3)+'),inset 2px 7px 24px rgba(0,0,0,'+(.09*lp).toFixed(3)+'),inset -2px -7px 24px rgba(255,255,255,'+(.09*lp).toFixed(3)+')';
+  }
+  function step(dt){
+    var on=st.drag;
+    st.px.k=on?480:300;st.px.d=on?27:15;
+    st.sc.k=on?380:150;st.sc.d=on?24:16.5;st.sc.t=on?1:.65;
+    st.bo.k=on?900:180;st.bo.d=on?60:27;st.bo.t=on?.1:1;
+    up1(st.px,dt);up1(st.sc,dt);up1(st.bo,dt);
+    return !on&&Math.abs(st.px.t-st.px.v)<.0006&&Math.abs(st.px.vel)<.004&&
+      Math.abs(st.sc.t-st.sc.v)<.001&&Math.abs(st.sc.vel)<.01&&
+      Math.abs(st.bo.t-st.bo.v)<.001&&Math.abs(st.bo.vel)<.01;
+  }
+  function frame(now){
+    if(!st.last)st.last=now;var dt=Math.min(.05,(now-st.last)/1000)||0;st.last=now;st.acc+=dt;var done=false;
+    while(st.acc>=1/60){st.acc-=1/60;if(step(1/60))done=true}
+    paint();
+    if(done&&!st.drag){st.raf=0;st.last=0;return}
+    st.raf=requestAnimationFrame(frame);
+  }
+  function kick(){if(!st.raf){st.last=0;st.acc=0;st.raf=requestAnimationFrame(frame)}}
+  function set(r){st.px.t=st.px.v=clamp01(r);st.px.vel=0;paint();return st.px.t}
+  set(val);requestAnimationFrame(paint);
+  /* عند تغيّر عرض الشريط (فتح اللوحة) يُعاد الرسم فورًا: وإلا بقي المقبض بإحداثيات العرض القديم فبان الأخضر خارج حافته */
+  if(window.ResizeObserver)try{new ResizeObserver(function(){paint()}).observe(w)}catch(_){}
+  window.addEventListener('resize',paint);
+  function mv(e,now){
+    /* نفس معادلة المدى أعلاه معكوسة: النقر يُطابق مركز المقبض بالإصبع بدقة على كامل الشريط */
+    var rc=w.getBoundingClientRect(),v=clamp01((e.clientX-rc.left-20.85)/Math.max(1,rc.width-41.7));
+    if(now){st.px.t=v;st.px.v=v;st.px.vel=0;paint();cb(v);return}
+    st.px.t=v;cb(v);kick();
+  }
+  w.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();try{w.setPointerCapture(e.pointerId)}catch(_){}w.classList.add('drag');st.drag=1;mv(e,true);kick()});
+  w.addEventListener('pointermove',function(e){if(st.drag)mv(e)});
+  ['pointerup','pointercancel'].forEach(function(t){w.addEventListener(t,function(){if(!st.drag)return;st.drag=0;w.classList.remove('drag');kick();if(keep)touch()})});
+  return {el:w,set:set};
+}
+function openSpec(host,cb){
+  var old=q('.dr-spec',host);if(old){old.classList.remove('on');setTimeout(function(){old.remove()},250);return}
+  var s=el('div','dr-spec','<canvas width="240" height="180"></canvas><div class="dr-spec-act"><span class="pv"></span><button type="button">'+tr('تم','Done')+'</button></div>');
+  host.appendChild(s);requestAnimationFrame(function(){s.classList.add('on')});
+  var cv=q('canvas',s),g=cv.getContext('2d'),pv=q('.pv',s);
+  var h=g.createLinearGradient(0,0,240,0);for(var i=0;i<=6;i++)h.addColorStop(i/6,'hsl('+(i*60)+',100%,50%)');
+  g.fillStyle=h;g.fillRect(0,0,240,180);
+  var v=g.createLinearGradient(0,0,0,180);v.addColorStop(0,'rgba(255,255,255,1)');v.addColorStop(.5,'rgba(255,255,255,0)');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,1)');
+  g.fillStyle=v;g.fillRect(0,0,240,180);
+  function pick(e){
+    var r=cv.getBoundingClientRect(),x=Math.max(0,Math.min(239,((e.clientX-r.left)/r.width*240)|0)),y=Math.max(0,Math.min(179,((e.clientY-r.top)/r.height*180)|0));
+    var p=g.getImageData(x,y,1,1).data,c='#'+[p[0],p[1],p[2]].map(function(n){return ('0'+n.toString(16)).slice(-2)}).join('');
+    pv.style.background=c;cb(c);
+  }
+  var down=false;
+  cv.addEventListener('pointerdown',function(e){down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
+  cv.addEventListener('pointermove',function(e){if(down)pick(e)});
+  cv.addEventListener('pointerup',function(){down=false});
+  q('button',s).addEventListener('click',function(){s.classList.remove('on');setTimeout(function(){s.remove()},250)});
+}
+
+/* dock */
+function buildDock(){
+  if(!dock){dock=el('div','dr-dock');pill.appendChild(dock)}
+  dock.innerHTML='';
+  var row=el('div','dr-row');
+  PAL[0].slice(0,4).forEach(function(c){row.appendChild(mkSw(c,c===DR.c))});
+  var gb=el('button','dr-grab','<svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg>');gb.type='button';gb.dataset.a='grab';gb.setAttribute('aria-label',tr('المزيد من الألوان','More colors'));row.appendChild(gb);
+  var pn=el('div','dr-pn');
+  var hd=el('div','dr-hd');
+  var sp=el('button','dr-tl','<i class="dr-wheel"></i>');sp.type='button';sp.dataset.a='spec';sp.setAttribute('aria-label',tr('اختيار لون من الطيف','Pick a color from the spectrum'));
+  var mk=el('button','dr-tl'+(DR.mk?' on':''),'<svg viewBox="0 0 24 24"><path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/></svg>');mk.type='button';mk.dataset.a='mk';mk.setAttribute('aria-label',tr('قلم تمييز','Highlighter'));
+  var er=el('button','dr-tl'+(DR.er?' on':''),'<svg viewBox="0 0 24 24"><path d="M13 4 4 13a2 2 0 0 0 0 3l4 4a2 2 0 0 0 3 0l9-9zM8.5 8.5l7 7M3 22h18"/></svg>');er.type='button';er.dataset.a='er';er.setAttribute('aria-label',tr('الممحاة','Eraser'));
+  var un=el('button','dr-tl','<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>');un.type='button';un.dataset.a='undo';un.setAttribute('aria-label',tr('تراجع عن آخر رسمة','Undo last drawing'));
+  var cl=el('button','dr-tl','<svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg>');cl.type='button';cl.dataset.a='shut';cl.setAttribute('aria-label',tr('طيّ','Collapse'));
+  hd.appendChild(sp);hd.appendChild(mk);hd.appendChild(er);hd.appendChild(un);hd.appendChild(el('span','gap'));hd.appendChild(cl);
+  var pgs=el('div','dr-pgs');pgs.dir='ltr';
+  PAL.forEach(function(p){var d=el('div','dr-p');p.forEach(function(c){d.appendChild(mkSw(c,c===DR.c))});pgs.appendChild(d)});
+  var dots=el('div','dr-dots','<i class="on"></i><i></i><i></i>');
+  pgs.addEventListener('scroll',function(){var i=Math.round(Math.abs(pgs.scrollLeft)/Math.max(1,pgs.clientWidth));qq('i',dots).forEach(function(x,k){x.classList.toggle('on',k===i)})});
+  var sr=el('div','dr-sr','<span class="dr-pv"><i></i></span>');
+  var sl=mkSlider((DR.w-2)/28,function(r){DR.w=Math.round(2+r*28);syncSw()});sr.appendChild(sl.el);
+  pn.appendChild(hd);pn.appendChild(pgs);pn.appendChild(dots);pn.appendChild(sr);
+  dock.appendChild(row);dock.appendChild(pn);
+  syncSw();
+  dock.onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('dr-sw')){setColor(b.dataset.c);return}
+    var a=b.dataset.a;
+    if(a==='grab')setOpen(true);
+    else if(a==='shut')setOpen(false);
+    else if(a==='spec')openSpec(pn,function(c){setColor(c)});
+    else if(a==='mk'){if(DR.er)erOff();DR.mk=!DR.mk;b.classList.toggle('on',DR.mk)}
+    else if(a==='er'){DR.er=!DR.er;b.classList.toggle('on',DR.er);if(!DR.er)erCursor(null,0)}
+    else if(a==='undo'){var id=DR.sess.pop(),n=curNote();
+      if(!n)return;
+      if(id&&typeof id==='object'&&id.snap){n.draw=id.snap;DR.last=null;touch();render();return}
+      if(id){n.draw=(n.draw||[]).filter(function(x){return x.id!==id});DR.last=null;touch();render()}}
+  };
+  var y0=null;
+  dock.onpointerdown=function(e){y0=e.target.closest('.dr-pgs,.dr-sl,.dr-spec')?null:e.clientY};
+  dock.onpointermove=function(e){
+    if(y0==null)return;var dy=e.clientY-y0;
+    if(!DR.open&&dy<-14){setOpen(true);y0=null}
+    else if(DR.open&&dy>26){setOpen(false);y0=null}
+  };
+  dock.onpointerup=dock.onpointercancel=function(){y0=null};
+}
+function setOpen(o){
+  DR.open=o;pill.classList.toggle('dr-open',o);
+  if(!o){var s=q('.dr-spec',dock);if(s)s.remove()}
+  if(o)showHint();
+}
+function showHint(){
+  try{if(localStorage.getItem('inote95-drhint'))return;localStorage.setItem('inote95-drhint','1')}catch(e){return}
+  var h=el('div','dr-hint','<i class="dr-fing"></i><span>'+tr('اسحب يمينًا أو يسارًا لألوان أكثر','Swipe left or right for more colors')+'</span>');
+  q('.dr-pn',dock).appendChild(h);setTimeout(function(){h.remove()},3800);
+}
+function startDraw(){
+  var n=curNote();if(!n)return;setup();if(!svg)return;
+  try{var a=D.activeElement;if(a&&a.blur)a.blur()}catch(e){}
+  var r=D.getElementById('formatRibbon');if(r&&!r.classList.contains('is-hidden'))D.getElementById('nFormat').click();
+  dmClose();stopEdit();DR.on=true;DR.sess=[];DR.last=null;
+  buildDock();pg.classList.add('drawmode');pill.classList.add('dr-on');layout();
+}
+function stopDraw(){
+  if(!DR.on)return;DR.on=false;DR.open=false;cancelStroke();ptrs={};erOff();
+  if(pg)pg.classList.remove('drawmode');if(pill)pill.classList.remove('dr-on','dr-open');
+}
+/* edit */
+function startEdit(id){
+  var d=find(id);if(!d)return;stopDraw();DR.edit=id;pg.classList.add('dr-editing');
+  try{var a=D.activeElement;if(a&&a.blur)a.blur()}catch(e){}
+  var old=q('.dr-edit',pg);if(old)old.remove();
+  var b=el('div','dr-edit'),cs=el('div','dr-ecs');
+  PAL[0].forEach(function(c){cs.appendChild(mkSw(c,c===d.c))});
+  var wb=el('button','dr-tl','<i class="dr-wheel"></i>');wb.type='button';wb.dataset.a='spec';wb.setAttribute('aria-label',tr('اختيار لون من الطيف','Pick a color from the spectrum'));cs.appendChild(wb);
+  b.appendChild(cs);
+  function row(lbl,val,cb){var r=el('div','dr-er','<span>'+lbl+'</span>');r.appendChild(mkSlider(val,cb,true).el);b.appendChild(r)}
+  row(tr('عرض الخط','Thickness'),((d.wm||1)-.4)/4.6,function(r){d.wm=.4+r*4.6;render()});
+  row(tr('الحجم','Size'),((d.k||1)-.3)/2.7,function(r){d.k=.3+r*2.7;render()});
+  row(tr('الدوران','Rotate'),((d.r||0)+180)/360,function(r){d.r=Math.round(r*360-180);render()});
+  var eb=el('div','dr-eb','<button type="button" class="dr-tl dg" data-a="del" aria-label="'+tr('حذف','Delete')+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button><button type="button" class="t" data-a="done">'+tr('تم','Done')+'</button>');
+  b.appendChild(eb);pg.appendChild(b);
+  b.addEventListener('click',function(e){
+    var x=e.target.closest('button');if(!x)return;
+    if(x.classList.contains('dr-sw')){setColor(x.dataset.c);return}
+    var a=x.dataset.a;
+    if(a==='spec')openSpec(b,function(c){setColor(c)});
+    else if(a==='done')stopEdit();
+    else if(a==='del'){var n=curNote();n.draw=n.draw.filter(function(z){return z.id!==DR.edit});stopEdit()}
+  });
+  requestAnimationFrame(function(){b.classList.add('on')});
+  render();
+}
+function stopEdit(){
+  if(!DR.edit)return;DR.edit=null;if(pg)pg.classList.remove('dr-editing');
+  var b=q('.dr-edit',pg);if(b){b.classList.remove('on');setTimeout(function(){b.remove()},520)}
+  touch();render();
+}
+
+/* ribbon pen button */
+if(typeof formatItems==='function'&&typeof renderFormatRibbon==='function'){
+  var _fi=formatItems;
+  formatItems=function(){var a=_fi();a.splice(5,0,{label:tr('رسم','Draw'),svg:PEN,act:function(){startDraw()}});return a};
+  try{renderFormatRibbon()}catch(e){}
+}
+/* done / back */
+var nd=D.getElementById('nDone');
+if(nd)nd.addEventListener('click',function(e){
+  if(DR.edit){e.stopImmediatePropagation();stopEdit();return}
+  if(DR.on){e.stopImmediatePropagation();stopDraw()}
+},true);
+if(typeof leaveNote==='function'){var _ln=leaveNote;leaveNote=function(){try{stopDraw();stopEdit();dmClose();ptrs={}}catch(e){}var r=_ln.apply(this,arguments);setTimeout(function(){try{if(svg&&!S.open)svg.innerHTML=''}catch(e){}},1100);return r}}
+if(typeof openNote==='function'){var _on=openNote;openNote=function(){var r=_on.apply(this,arguments);try{setup();DR.sess=[];DR.last=null;render();[120,500].forEach(function(t){setTimeout(function(){render();cbUpdate()},t)})}catch(e){console.error(e)}return r}}
+
+/* ---------------- code block copy + share ---------------- */
+var CP='<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+var SH='<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+function cbUpdate(){
+  if(!sc)return;var lay=q('.cb-layer',sc);if(!lay){lay=el('div','cb-layer');sc.appendChild(lay);bindCb(lay)}
+  lay.innerHTML='';
+  var sr=sc.getBoundingClientRect(),rtl=getComputedStyle(ED()).direction==='rtl';
+  qq('pre',ED()).forEach(function(pre){
+    var r=pre.getBoundingClientRect();if(r.width<10)return;
+    var a=el('div','cb-act','<button type="button" data-a="copy" aria-label="'+tr('نسخ الكود','Copy code')+'" title="'+tr('نسخ','Copy')+'">'+CP+'</button><button type="button" data-a="share" aria-label="'+tr('مشاركة الكود','Share code')+'" title="'+tr('مشاركة','Share')+'">'+SH+'</button>');
+    a.style.top=(r.top-sr.top+sc.scrollTop+7)+'px';
+    if(rtl)a.style.left=(r.left-sr.left+9)+'px';else a.style.right=(sr.right-r.right+9)+'px';
+    a._pre=pre;lay.appendChild(a);
+  });
+}
+function copyText(t){
+  try{return navigator.clipboard.writeText(t).then(function(){toast(tr('تم نسخ الكود','Code copied'))},function(){fb()})}catch(e){fb()}
+  function fb(){var x=el('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';D.body.appendChild(x);x.select();var ok=false;try{ok=D.execCommand('copy')}catch(e){}x.remove();toast(ok?tr('تم نسخ الكود','Code copied'):tr('تعذّر النسخ','Could not copy'))}
+}
+function bindCb(lay){
+  lay.addEventListener('pointerdown',function(e){e.preventDefault()});
+  lay.addEventListener('click',function(e){
+    var b=e.target.closest('button'),a=b&&b.closest('.cb-act');if(!a||!a._pre)return;
+    var t=a._pre.innerText.replace(/\n$/,'');
+    if(b.dataset.a==='copy')copyText(t);
+    else if(navigator.share)navigator.share({text:t}).catch(function(){});else copyText(t);
+  });
+}
+
+/* ---------------- centering fix ---------------- */
+function ensureAlign(k){
+  var want={center:'center',right:'right',left:'left',full:'justify'}[k];
+  if(!want||typeof isAlign!=='function'||!isAlign(k))return;
+  var ed=ED(),sl=getSelection();if(!sl.rangeCount)return;
+  var r=sl.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer))return;
+  qq('div,p,li,h1,h2,h3,blockquote,pre',ed).forEach(function(b){
+    if(b.querySelector('div,p,li,h1,h2,h3,blockquote,pre'))return;
+    if(b.closest('.att-blk,.n-hr,.task'))return;
+    var hit=false;try{hit=r.intersectsNode(b)}catch(e){}
+    if(!hit)return;
+    if(getComputedStyle(b).textAlign!==want)b.style.setProperty('text-align',want,'important');
+  });
+}
+if(typeof alignCmd==='function'){var _ac=alignCmd;alignCmd=function(k){var r=_ac.apply(this,arguments);try{ensureAlign(k)}catch(e){}return r}}
+
+/* ---------------- slower, softer note exit ---------------- */
+if(typeof fadeOut==='function'){
+  var _fo=fadeOut;
+  fadeOut=function(p,below){
+    if(!p||p.id!=='pNote')return _fo(p,below);
+    p._liquidFrom=null;p._liquidSource=null;try{inoteLiquid.stop(p)}catch(e){}
+    var rtl=getComputedStyle(D.documentElement).direction==='rtl',sx=rtl?-1:1,bb=null,g=null;
+    try{bb=p.querySelector('#nBack');
+      if(bb&&bb.animate){var r=bb.getBoundingClientRect();g=bb.cloneNode(true);g.removeAttribute('id');
+        g.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:9999;pointer-events:none;transform:none;';
+        D.body.appendChild(g);bb.style.visibility='hidden';
+        g.animate([{opacity:1},{opacity:0}],{duration:620,easing:'ease-out',fill:'forwards'}).onfinish=function(){g.remove()};
+        setTimeout(function(){if(g)g.remove()},760)}
+    }catch(e){}
+    if(below){below.classList.remove('under','recede');below.style.transform='';below.style.transition='';
+      if(below.animate)below.animate([{transform:'translateX('+(sx*-22)+'%)',opacity:.7},{transform:'none',opacity:1}],{duration:820,easing:'cubic-bezier(.22,.8,.2,1)'})}
+    p.style.pointerEvents='none';
+    var st=(p.style.transform&&p.style.transform!=='none')?p.style.transform:'none';
+    var a=p.animate([{transform:st,opacity:1},{transform:'translateX('+(sx*100)+'%)',opacity:.92}],{duration:820,easing:'cubic-bezier(.22,.8,.2,1)',fill:'forwards'});
+    var done=false;
+    p._finish=function(){
+      if(done)return;done=true;p._finish=null;p.style.transition='none';try{a.cancel()}catch(e){}
+      if(bb)bb.style.visibility='';
+      p.classList.remove('show');p.style.display='none';p.style.pointerEvents='';p.style.transform='';void p.offsetWidth;p.style.transition='';
+    };
+    a.onfinish=p._finish;setTimeout(function(){if(p._finish)p._finish()},980);
+    setTimeout(function(){var b=tabsEl&&tabsEl.querySelector('.tab.on');if(b&&stack.indexOf($('pRoot'))>-1)lensTo(b,true)},640);
+  };
+}
+
+/* ---------------- liquid glass warm-up ---------------- */
+function prime(){try{if(W.LGX&&LGX.active&&LGX.sync)LGX.sync()}catch(e){}}
+[250,800,1800].forEach(function(t){setTimeout(prime,t)});
+D.addEventListener('pointerdown',function f(){prime();setTimeout(prime,100);D.removeEventListener('pointerdown',f,true)},true);
+
+/* ---------------- multi-select ---------------- */
+function host(){var f=D.getElementById('pFolder');return (f&&stack[stack.length-1]===f)?'#fList':'#sNotes'}
+function items(){return qq(host()+' [data-open]')}
+function syncAll(){
+  var b=q('#selbar .sw');if(!b||!SEL)return;var it=items();
+  b.setAttribute('aria-checked',String(it.length>0&&it.every(function(x){return SEL[x.dataset.open]})));
+  try{if(b._c)b._c.kick()}catch(e){}
+}
+function pick(id,e2,on){
+  if(!SEL)return;
+  if(on===undefined)on=!SEL[id];
+  if(on){SEL[id]=1;if(e2)e2.classList.add('picked')}else{delete SEL[id];if(e2)e2.classList.remove('picked')}
+}
+function selAll(on){
+  items().forEach(function(x){pick(x.dataset.open,x,on)});selBar();
+}
+selBar=function(){
+  var b=D.getElementById('selbar');
+  if(!b){
+    b=el('div');b.id='selbar';D.getElementById('app').appendChild(b);
+    b.addEventListener('click',selClick);
+    b.innerHTML='<div class="sa-top"><span class="sc"></span><label class="sa-all"><span>'+tr('تحديد الكل','Select all')+'</span><button class="sw" type="button" role="switch" aria-checked="false" data-s="all" aria-label="'+tr('تحديد الكل','Select all')+'"></button></label></div><div class="sa-btns"><button data-s="x">'+ico('x')+tr('إلغاء','Cancel')+'</button><button data-s="mv">'+ico('folder')+tr('نقل','Move')+'</button><button data-s="arc">'+ico('archive')+tr('أرشفة','Archive')+'</button><button data-s="del" class="dg">'+ico('trash')+tr('حذف','Delete')+'</button></div>';
+  }
+  /* نحدّث النص وحالة المفتاح فقط — بدون إعادة بناء، ليبقى المفتاح حيًا ويتحرك بنابضه */
+  var n=Object.keys(SEL||{}).length,sc=q('.sc',b);
+  if(sc)sc.textContent=n?(tr('محددة: ','Selected: ')+n):tr('اضغط على الملاحظات لتحديدها','Tap notes to select them');
+  syncAll();
+};
+function selDone(){selOff();renderAll()}
+function selClick(e){
+  var k=e.target.closest('button');if(!k||!SEL)return;var v=k.dataset.s;
+  if(v==='x'){selOff();return}
+  if(v==='all'){selAll(k.getAttribute('aria-checked')!=='true');return}
+  var ids=Object.keys(SEL);
+  if(!ids.length){toast(tr('حدّد ملاحظة أولًا','Select a note first'));return}
+  if(v==='del'){
+    askDialog({title:tr('حذف الملاحظات؟','Delete notes?'),msg:tr(ids.length+' ملاحظة ستنتقل إلى المحذوفة مؤخرًا.',ids.length+' note(s) will move to Recently Deleted.'),ok:tr('حذف','Delete'),danger:true},function(){
+      ids.forEach(function(id){var n=byId(id);if(!n)return;if(n.quick){qClear(id)}else trash.unshift(Object.assign({},n,{del:now()}));notes=notes.filter(function(x){return x.id!==id})});
+      save();toast(tr('نُقلت إلى المحذوفة مؤخرًا','Moved to Recently Deleted'));selDone();
+    });
+  }else if(v==='arc'){
+    var all=ids.every(function(id){var n=byId(id);return n&&n.archived});
+    ids.forEach(function(id){var n=byId(id);if(!n||n.quick)return;if(all){delete n.archived;delete n.arch}else{n.archived=true;n.arch=now()}});
+    save();toast(all?tr('أُعيدت إلى الملاحظات','Restored to Notes'):tr('نُقلت إلى الأرشيفات','Moved to Archives'));selDone();
+  }else if(v==='mv'){
+    var its=FOLDERS.map(function(f){return {icon:'folder',label:f.name,act:function(){ids.forEach(function(id){var n=byId(id);if(n)n.folder=f.id});save();toast(tr('نُقلت إلى ','Moved to ')+f.name);selDone()}}});
+    its.push({icon:'plus',label:tr('مجلد جديد…','New folder…'),act:function(){
+      askDialog({title:tr('مجلد جديد','New folder'),msg:tr('اختر اسمًا للمجلد','Choose a name for the folder'),input:{ph:tr('اسم المجلد','Folder name'),max:30},ok:tr('إنشاء','Create')},function(nm){
+        nm=String(nm||'').trim().slice(0,30);if(!nm)return;
+        var f={id:'c'+now(),name:nm};FOLDERS.push(f);saveF();ids.forEach(function(id){var n=byId(id);if(n)n.folder=f.id});save();toast(tr('تم إنشاء المجلد','Folder created'));selDone();
+      });
+    }});
+    openMenu(k,its);
+  }
+}
+W.addEventListener('click',function(e){
+  if(!SEL)return;var c=e.target.closest&&e.target.closest('#sNotes [data-open],#fList [data-open]');if(!c)return;
+  e.stopImmediatePropagation();e.preventDefault();pick(c.dataset.open,c);selBar();
+},true);
+W.__v95sel=function(id){
+  try{selOn();var c=q('#sNotes [data-open="'+id+'"],#fList [data-open="'+id+'"]');pick(id,c,true);selBar()}catch(e){}
+};
+
+setup();
+})();
+
 window.__inoteGlassBridge={glass:glass,bo:bo};window.__inoteMotionBridge={reducedMotion:reducedMotion,srcColor:srcColor,cssVar:cssVar,closeMenu:closeMenu,closeWr:closeWr};
 })();
 </script>
@@ -6038,7 +6636,7 @@ button,.row,.tab,.mi{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .scroll{overscroll-behavior-y:contain}
 .selmode .picked{box-shadow:0 0 0 3px var(--acc)}
 .selmode .picked::after{content:"✓";position:absolute;top:8px;inset-inline-start:8px;z-index:4;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-accent);font:700 14px/1 var(--font)}
-#selbar{position:absolute;z-index:120;inset-inline:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:30px;background:var(--glass-strong);-webkit-backdrop-filter:blur(calc(24px*var(--gk,1))) saturate(1.6);backdrop-filter:blur(calc(24px*var(--gk,1))) saturate(1.6);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateY(120%);opacity:0;pointer-events:none;transition:transform .55s var(--sp),opacity .3s ease}
+#selbar{position:absolute;z-index:120;inset-inline:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:30px;background:var(--glass-strong);-webkit-backdrop-filter:blur(calc(24px*var(--gk,1))) saturate(1.6);backdrop-filter:blur(calc(24px*var(--gk,1))) saturate(1.6);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateY(120%);opacity:0;pointer-events:none;transition:transform .55s var(--sp),opacity .3s ease}
 #selbar.on{transform:none;opacity:1;pointer-events:auto}
 #selbar .sc{flex:1;font-size:14px;color:var(--fg2)}
 #selbar button{display:flex;align-items:center;gap:5px;border:0;background:rgba(127,127,127,.16);color:var(--fg);height:40px;padding:0 14px;border-radius:99px;font:600 15px var(--font)}
@@ -6939,14 +7537,14 @@ html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 
 <script id="inote-apk-notice-script">
 (function(){
-  var KEY='inote-whatsnew-v94000';
-  var AR=['<b>الألوان والثيمات</b> صارت قسمًا بصفحة خاصة مع معاينة حيّة.','<b>Liquid Glass سلس</b> (تجريبي) لأجهزة Android 10 وما فوق.','أنميشنات <b>Hero</b> إضافية وانتقالات أنعم.','زر الرجوع: تلاشٍ مع <b>ضبابية</b> على طريقة iOS 27.','<b>فقاعة المؤشر</b> أسلس وتحريك أدق للحرف.','إصلاح <b>التوسيط</b> ومسافة بين الصورة والنص.','اختصارات لوحة المفاتيح وتحسينات على الإنجليزية.'];
-  var EN=['<b>Colors &amp; Themes</b> now has its own page with a live preview.','<b>Smooth Liquid Glass</b> (experimental) for Android 10 and above.','More <b>hero</b> animations and smoother transitions.','Back button: a <b>blur</b> fade-out, iOS 27 style.','A smoother <b>caret bubble</b> and more precise caret moves.','<b>Centering</b> fixed, plus spacing between an image and its text.','Keyboard shortcuts and better English.'];
+  var KEY='inote-whatsnew-v95000';
+  var AR=['نظام <b>الرسم</b> بالقلم: 4 ألوان سريعة، وقائمة بـ16 لونًا بالسحب، وطيف كامل للألوان.','تعليق على أي رسمة لـ<b>تعديلها</b> (لون، عرض الخط، حجم، دوران، تحريك) أو حذفها أو تكرارها.','<b>تحديد متعدد</b> للملاحظات مع زر «تحديد الكل» وشريط للنقل والأرشفة والحذف.','خروج أبطأ وأنعم من الملاحظة، وتهيئة مسبقة لـ<b>Liquid Glass</b> السلس.','إصلاح <b>التوسيط</b>، وزرا <b>نسخ ومشاركة</b> أعلى مربع الكود.','تحسين تخطيط الشاشة على <b>التابلت والكمبيوتر</b>، وتحسينات على الإنجليزية.'];
+  var EN=['A <b>drawing</b> system: 4 quick colors, a 16-color panel you pull up, and a full spectrum picker.','Tap any drawing to <b>edit</b> it (color, thickness, size, rotation, move), delete it or duplicate it.','<b>Multi-select</b> for notes with a Select all switch and a bar for move, archive and delete.','A slower, softer exit from a note, and a warm-up for smooth <b>Liquid Glass</b>.','<b>Centering</b> fixed, plus <b>copy and share</b> buttons on code blocks.','Better layout on <b>tablets and desktops</b>, and improved English.'];
   function close(){try{localStorage.setItem(KEY,'1')}catch(e){}var m=document.getElementById('inote-apk-notice');if(m)m.classList.remove('on')}
   function show(){
     var en=document.documentElement.lang==='en',li=(en?EN:AR).map(function(x){return '<li>'+x+'</li>'}).join('');
     var modal=document.createElement('div');modal.id='inote-apk-notice';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','ian-title');
-    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.400.00':'تعديلات 9.400.00')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
+    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.500.00':'تعديلات 9.500.00')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.ian-btn').addEventListener('click',close);
     modal.addEventListener('click',function(e){if(e.target===modal)close()});
@@ -8296,5 +8894,130 @@ html.lgz *,html.lgz *::before,html.lgz *::after{-webkit-backdrop-filter:none!imp
 /* press feedback */
 .row.act:active,.card .row.st[data-act]:active{transform:scale(.985)}
 .row.act,.card .row.st[data-act]{transition:transform .35s cubic-bezier(.22,1,.36,1),background .2s ease}
+</style>
+<style id="v95-css">
+/* ===== 9.500.00 ===== */
+/* drawing layer */
+#pNote .dr-svg{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:5;overflow:visible}
+.dr-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dr-svg .dr-hit{stroke:transparent;pointer-events:stroke}
+.dr-svg .dr-ink{pointer-events:none}
+.drawmode .dr-svg .dr-hit,.dr-editing .dr-svg .dr-hit{pointer-events:none}
+.dr-svg .dr-box{fill:transparent;stroke:var(--acc);stroke-width:1.6;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;pointer-events:all;cursor:move}
+.dr-cap{position:absolute;left:0;top:0;width:100%;height:0;z-index:6;touch-action:none;display:none}
+.drawmode .dr-cap{display:block;cursor:crosshair}
+.drawmode .scroll{touch-action:none}
+.drawmode .n-body{user-select:none;-webkit-user-select:none;caret-color:transparent}
+/* pill becomes the colour dock */
+#pNote .pill.dr-on{width:218px;padding:0;overflow:hidden;position:relative;transition:width .55s var(--sp),height .6s var(--sp),border-radius .6s var(--sp)}
+/* اللوحة المفتوحة = سطح القائمة نفسه: نفس الزاوية (30) والخلفية والظل، مع زجاج Liquid Glass الأصلي (انكسار بمحرك التطبيق) */
+#pNote .pill.dr-on.dr-open{width:min(294px,calc(100vw - 118px));height:352px;border-radius:30px;
+  background:var(--glass-strong)!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.16),inset 0 0 0 .5px rgba(0,0,0,.09)}
+#pNote .pill.dr-on>button{display:none}
+.dr-dock{display:none}
+.pill.dr-on .dr-dock{display:block;position:absolute;inset:0;touch-action:none}
+.dr-row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;transition:opacity .25s ease,transform .5s var(--sp)}
+.dr-open .dr-row{opacity:0;pointer-events:none;transform:translateY(-16px) scale(.94)}
+.dr-pn{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 12px 12px;opacity:0;pointer-events:none;transform:translateY(18px);transition:opacity .3s ease .1s,transform .55s var(--sp) .05s}
+.dr-open .dr-pn{opacity:1;pointer-events:auto;transform:none}
+.dr-sw{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--c);flex:none;position:relative;box-shadow:inset 0 0 0 1px rgba(127,127,127,.38);transition:transform .35s var(--sp),box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
+.dr-sw.on{transform:scale(1.1);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.dr-grab{width:30px;height:34px;border:0;background:none;color:var(--fg2);display:grid;place-items:center;padding:0}
+.dr-grab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* إصلاح جوهري: قواعد ‎.pill button‎ العامة كانت تلغي شكل أدوات الرسم
+   (ألوان بلا لون، وحجم 56×46 لكل زر) — نعيدها هنا بأولوية أعلى */
+#pNote .dr-dock .dr-sw{width:34px;height:34px;border-radius:50%;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(127,127,127,.38);transition:transform .35s var(--sp),box-shadow .3s ease}
+#pNote .dr-dock .dr-sw.on{transform:scale(1.1);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+#pNote .dr-dock .dr-sw:active{background:var(--c);transform:scale(.94)}
+#pNote .dr-dock .dr-grab{width:30px;height:34px;border-radius:0;background:none;display:grid;place-items:center;padding:0}
+#pNote .dr-dock .dr-grab:active{background:none;transform:scale(.88)}
+#pNote .dr-dock .dr-tl{width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(127,127,127,.18);color:var(--fg)}
+#pNote .dr-dock .dr-tl.on{background:var(--acc);color:var(--on-accent,#fff)}
+#pNote .dr-dock .dr-tl.dg{color:#FF453A}
+#pNote .dr-dock .dr-tl:active{background:rgba(127,127,127,.28);transform:scale(.9)}
+#pNote .dr-dock .dr-tl.on:active{background:var(--acc)}
+.dr-hd{display:flex;align-items:center;gap:8px;height:40px;flex:none}
+.dr-hd .gap{flex:1}
+.dr-tl{width:34px;height:34px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(127,127,127,.18);color:var(--fg);font:600 13px var(--font)}
+.dr-tl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dr-tl.on{background:var(--acc);color:var(--on-accent,#fff)}
+.dr-tl.dg{color:#FF453A}
+.dr-wheel{width:28px;height:28px;border-radius:50%;background:conic-gradient(#f33,#ff0,#3f3,#0ff,#33f,#f3f,#f33);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 0 0 1px rgba(127,127,127,.4)}
+.dr-pgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:none;margin-top:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.dr-pgs::-webkit-scrollbar{display:none}
+.dr-p{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:46px;justify-items:center;align-items:center}
+.dr-dots{display:flex;justify-content:center;gap:6px;height:16px;align-items:center;flex:none}
+.dr-dots i{width:6px;height:6px;border-radius:50%;background:rgba(127,127,127,.4);transition:transform .3s var(--sp),background .3s}
+.dr-dots i.on{background:var(--fg);transform:scale(1.35)}
+.dr-sr{display:flex;align-items:center;gap:10px;margin-top:auto;flex:none}
+.dr-pv{width:30px;height:30px;display:grid;place-items:center;flex:none}
+.dr-pv i{display:block;border-radius:50%;background:var(--fg);transition:width .15s,height .15s}
+/* منزلق الرسم: المقبض = مقبض مفتاح الإعدادات نفسه (‎.swt‎ زجاجي 58×37 يرتفع عند اللمس) لكنه يُسحب بنابض فقاعي */
+.dr-sl{position:relative;flex:1;height:38px;touch-action:none;--p:.3;--k:58px;--kw:calc(100% - var(--k))}
+.dr-sl .dr-trk{position:absolute;left:0;right:0;top:5px;height:28px;border-radius:99px;background:var(--glass-strong);overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 0 0 1px rgba(127,127,127,.15),inset 0 1px 3px rgba(0,0,0,.08)}
+.dr-sl .dr-trk b{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*var(--kw) + 48px);background:#20C95A;border-radius:99px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18)}
+#pNote .dr-sl .swt{left:0;top:50%;margin-top:-18.5px;border-radius:19px;z-index:2;box-shadow:none;will-change:transform,background-color,left;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* مؤشر الممحاة */
+.dr-erc{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:60;transform:translate(-50%,-50%);opacity:0;transition:opacity .16s ease,width .12s ease,height .12s ease;border:1.5px solid rgba(127,127,127,.9);box-shadow:0 0 0 1px rgba(255,255,255,.6),inset 0 0 10px rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.dr-erc.on{opacity:1}
+/* لمسات الرسم: استجابة نابضة لأدوات الدوك وألوانه */
+.dr-tl{transition:transform .34s var(--sp),background-color .25s ease,color .25s ease}
+.dr-tl:active{transform:scale(.9)}
+.dr-grab{transition:transform .34s var(--sp);border-radius:50%}
+.dr-grab:active{transform:scale(.88)}
+.dr-sw:active{transform:scale(.94)}
+.dr-spec{position:absolute;z-index:5;inset:8px;border-radius:20px;background:var(--glass-strong);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);padding:10px;display:flex;flex-direction:column;gap:8px;opacity:0;transform:scale(.95);transition:opacity .25s ease,transform .45s var(--sp)}
+.dr-spec.on{opacity:1;transform:none}
+.dr-spec canvas{width:100%;flex:1;min-height:0;border-radius:18px;touch-action:none;display:block}
+.dr-spec-act{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dr-spec-act .pv{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.4)}
+.dr-spec-act button,.dr-eb button.t{border:0;border-radius:99px;height:34px;padding:0 16px;background:var(--acc);color:var(--on-accent,#fff);font:600 14px var(--font)}
+.dr-hint{position:absolute;inset-inline:22px;top:128px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:24px;background:rgba(0,0,0,.66);color:#fff;font:600 14px var(--font);text-align:center;pointer-events:none;animation:drHi .45s var(--sp),drHo .45s ease 3.2s forwards}
+.dr-fing{display:block;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);animation:drF 1.6s ease-in-out 2}
+@keyframes drF{0%,100%{transform:translateX(-50px)}50%{transform:translateX(50px)}}
+@keyframes drHi{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes drHo{to{opacity:0;transform:scale(.96)}}
+/* tap menu + edit bar */
+.dr-menu{position:absolute;z-index:90;display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--glass-strong);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.24);opacity:0;transform:scale(.88);transform-origin:50% 100%;transition:opacity .2s,transform .45s var(--sp)}
+.dr-menu.on{opacity:1;transform:none}
+.dr-menu button{border:0;background:none;color:var(--fg);height:38px;padding:0 14px;border-radius:99px;font:600 15px var(--font)}
+.dr-menu button:active{background:rgba(127,127,127,.2)}
+.dr-menu button.dg{color:#FF453A}
+.dr-edit{position:absolute;z-index:80;inset-inline:14px 84px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:12px 14px;border-radius:26px;background:var(--glass-strong);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 10px 34px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:6px;transform:translateY(130%);opacity:0;transition:transform .6s var(--sp),opacity .3s ease}
+.dr-edit.on{transform:none;opacity:1}
+.dr-ecs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;align-items:center}
+.dr-ecs::-webkit-scrollbar{display:none}
+.dr-er{display:flex;align-items:center;gap:10px}
+.dr-er>span{width:62px;font-size:13px;color:var(--fg2);flex:none}
+.dr-eb{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.dr-editing .nbar .pill{opacity:0;pointer-events:none}
+/* code block actions */
+.n-body pre{padding-top:44px!important}
+.cb-layer{position:absolute;left:0;top:0;width:100%;height:0;z-index:7}
+.cb-act{position:absolute;display:flex;gap:6px}
+.cb-act button{width:32px;height:32px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--glass-strong);color:var(--fg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 6px rgba(0,0,0,.18);transition:transform .3s var(--sp)}
+.cb-act button:active{transform:scale(.88)}
+.cb-act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* selection bar */
+#selbar{flex-direction:column;align-items:stretch;gap:10px;padding:12px;border-radius:30px}
+#selbar .sa-top{display:flex;align-items:center;gap:10px}
+#selbar .sa-all{display:flex;align-items:center;gap:10px;font:600 15px var(--font);color:var(--fg)}
+#selbar .sa-btns{display:flex;gap:8px}
+#selbar .sa-btns button{flex:1;justify-content:center;padding:0 8px}
+/* التوجل داخل شريط التحديد = نفس مفتاح الإعدادات بالضبط (64×28، مقبض .swt بنابض) */
+#selbar button.sw{display:block;flex:none;width:64px;height:28px;padding:0;gap:0;border-radius:99px;
+  background:var(--glass-strong);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 1px 2px rgba(0,0,0,.06);transition:background .22s ease}
+#selbar button.sw[aria-checked="true"]{background:#20C95A}
+#selbar button.sw:active{transform:none;background-color:var(--glass-strong)}
+#selbar button.sw[aria-checked="true"]:active{background-color:#20C95A}
+/* wide screens: tablet and desktop */
+@media (min-width:900px){
+  #app{max-width:780px;margin-inline:auto;box-shadow:0 0 0 1px rgba(127,127,127,.2),0 0 70px rgba(0,0,0,.16)}
+}
+@media (min-width:600px) and (max-width:899px){
+  #app{max-width:640px;margin-inline:auto}
+}
+
 </style>
 </body></html>

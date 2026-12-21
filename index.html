@@ -291,8 +291,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 /* Optional iOS-inspired soft central gray specular bloom, fading smoothly toward the edges. */
 .glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(var(--acc-rgb),.16) 0%,rgba(var(--acc-rgb),.09) 32%,rgba(var(--acc-rgb),.03) 58%,transparent 78%);transition:opacity .35s ease}
 .liquid-ios27 .glass::before{opacity:1}
-.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:.3px;pointer-events:none;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--rim) 42%,transparent) 0,transparent min(20px,36%),transparent max(calc(100% - 20px),64%),color-mix(in srgb,var(--rim2) 42%,transparent) 100%);
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:.55px;pointer-events:none;
+  background:var(--lg27-ring),linear-gradient(180deg,color-mix(in srgb,var(--rim) 48%,transparent) 0,transparent min(20px,36%),transparent max(calc(100% - 20px),64%),color-mix(in srgb,var(--rim2) 48%,transparent) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .btn{touch-action:manipulation}
 .btn:active, .glass:active {
@@ -433,7 +433,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 
 /* لمعان الحواف: شعرة رفيعة جدًا (ما عدا أزرار الملاحظة الجديدة) + شيل التلاشي السفلي */
 .glass:where(:not(#compose):not(#fCompose)){box-shadow:0 10px 32px var(--shadow),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 .3px var(--hair)}
-.glass:where(:not(#compose):not(#fCompose))::after{padding:.3px;background:linear-gradient(180deg,rgba(222,222,222,.42) 0,rgba(222,222,222,.24) min(5px,10%),rgba(222,222,222,.08) min(11px,22%),transparent min(20px,36%),transparent max(calc(100% - 20px),64%),rgba(222,222,222,.08) max(calc(100% - 11px),78%),rgba(222,222,222,.24) max(calc(100% - 5px),90%),rgba(222,222,222,.42) 100%)}
+.glass:where(:not(#compose):not(#fCompose))::after{padding:.55px;background:var(--lg27-ring),linear-gradient(180deg,rgba(222,222,222,.42) 0,rgba(222,222,222,.24) min(5px,10%),rgba(222,222,222,.08) min(11px,22%),transparent min(20px,36%),transparent max(calc(100% - 20px),64%),rgba(222,222,222,.08) max(calc(100% - 11px),78%),rgba(222,222,222,.24) max(calc(100% - 5px),90%),rgba(222,222,222,.42) 100%)}
 .tabs .lens{--pg:0;box-shadow:0 calc(3px + 5px*var(--pg)) calc(12px + 10px*var(--pg)) rgba(0,0,0,calc(.13 + .02*var(--pg))),inset 0 0 0 .3px var(--hair),0 0 calc(10px*var(--pg)) rgba(255,255,255,calc(.05*var(--pg)))}
 .edge-bottom{display:none}
 /* ===== iNote motion system (iOS 26 style: calm fades, fluid springs) ===== */
@@ -1345,7 +1345,7 @@ var AUTO=[
 function lensOn(el){var t=el.closest&&el.closest('.tabs');return el.classList.contains('lift')||el.classList.contains('mv')||(t&&t.classList.contains('press'))}
 function defOpts(el){
   var o=el._lgo||(H&&H.bo?H.bo({}):{});
-  if(el.classList.contains('lens')){o=H&&H.bo?H.bo({bz:.24,disp:.2,blur:0}):o;o.when=lensOn;o.inc=true}
+  if(el.classList.contains('lens')){o=H&&H.bo?H.bo({bz:.31,disp:.36}):o;o.when=lensOn;o.inc=true}
   return o;
 }
 function mkSurf(el,o){
@@ -1658,7 +1658,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.500.00';
+var INOTE_VER='9.500.50';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -1685,6 +1685,21 @@ function sorted(list){var l=list.slice(),k=S.sort;
   else l.sort(function(a,b){return b.ts-a.ts});return l}
 function taskInfo(n){var h=n.body||'';return {t:(h.match(/type="checkbox"/g)||[]).length,d:(h.match(/type="checkbox"[^>]*checked/g)||[]).length}}
 function textOf(h){var d=document.createElement('div');d.innerHTML=String(h||'');qa('.att-blk',d).forEach(function(e){e.remove()});function walk(n){if(n.nodeType===3)return n.nodeValue||'';if(n.nodeType!==1)return '';var tag=n.tagName.toLowerCase(),block=/^(div|p|li|h[1-6]|blockquote|pre|ul|ol)$/.test(tag),out='';if(tag==='br')return '\n';for(var c=n.firstChild;c;c=c.nextSibling)out+=walk(c);if(block)out+='\n';return out}return walk(d).replace(/\u200b/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+/* نسخ النص كما هو معروضًا بالضبط: يُعرض المحتوى بمقاس حقيقي ثم يُقرأ كنص
+   حتى لا تلتصق الكلمات التي تفصلها عناصر HTML (div/p/li) ببعضها. */
+function plainCopy(h){
+  var w=document.createElement('div');
+  w.setAttribute('aria-hidden','true');w.className='n-body';
+  w.style.cssText='position:fixed;top:0;left:-20000px;width:360px;max-width:360px;pointer-events:none;font-size:16px;line-height:1.55;opacity:0';
+  w.innerHTML=String(h||'');
+  qa('.att-blk,.rs-ui,.att-ghost',w).forEach(function(e){e.remove()});
+  document.body.appendChild(w);
+  var t='';
+  try{t=w.innerText||''}catch(_){t=''}
+  if(!t)t=w.textContent||'';
+  w.remove();
+  return t.replace(/\u200b/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
 function wordsOf(n){var t=plainBody(n.body);return t?t.split(' ').length:0}
 function inF(n,id){if(id==='archive')return !!n.archived;if(n.archived||n.parent)return false;return id==='all'||(id==='pinned'?n.pinned:id==='tasks'?taskInfo(n).t>0:n.folder===id)}
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;$('app').appendChild(t);setTimeout(function(){t.classList.add('in')},12);setTimeout(function(){t.classList.remove('in');setTimeout(function(){t.remove()},500)},1900)}
@@ -1778,17 +1793,23 @@ function renderAtts(){
   }catch(err){console.error('iNote attachment reconciliation failed:',err)}
   try{hydrate()}catch(err){console.error('iNote attachment hydration failed:',err)}
 }
-function insertAtt(a){
+function attFrag(a,gap){
+  var block=document.createElement('div');block.className='att-line';block.appendChild(attEl(a));
+  var after=document.createElement('div');after.setAttribute('data-after-attachment','1');after.appendChild(document.createElement('br'));
+  var frag=document.createDocumentFragment();frag.appendChild(block);
+  if(gap){var g=document.createElement('div');g.className='att-gap';g.setAttribute('data-att-gap','1');g.appendChild(document.createElement('br'));frag.appendChild(g)}
+  frag.appendChild(after);
+  return {frag:frag,after:after};
+}
+function insertAtt(a){var p=attFrag(a);insertAttNode(p.frag,p.after)}
+function insertAtts(list){var frag=document.createDocumentFragment(),after=null;list.forEach(function(a,i){var p=attFrag(a,i<list.length-1);frag.appendChild(p.frag);after=p.after});insertAttNode(frag,after)}
+function insertAttNode(frag,after){
   var ed=ED(),r=curRange();
   if(!r||!ed.contains(r.startContainer)){
     if(savedRange&&ed.contains(savedRange.startContainer)&&ed.contains(savedRange.endContainer)){
       try{var sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange);r=curRange()}catch(_){r=null}
     }
   }
-  var block=document.createElement('div');block.className='att-line';
-  block.appendChild(attEl(a));
-  var after=document.createElement('div');after.setAttribute('data-after-attachment','1');after.appendChild(document.createElement('br'));
-  var frag=document.createDocumentFragment();frag.appendChild(block);frag.appendChild(after);
   if(r&&ed.contains(r.startContainer)){
     try{
       var node=r.startContainer,offset=r.startOffset;
@@ -1922,7 +1943,52 @@ function addFiles(files){
   var list=Array.prototype.slice.call(files).filter(function(f){return f&&typeof f.size==='number'});
   if(!list.length)return;
   if(!window.indexedDB){toast('تعذّر استخدام تخزين الملفات في هذا السياق؛ جرّب تحديث الصفحة.');return}
-  toast('جارٍ جمع '+list.length+' ملفًا في ZIP…');
+  /* ملف واحد يُرفق كما هو؛ وأكثر من ملف يخيّر المستخدم بين ZIP وملفات منفصلة */
+  if(list.length<2){attachFilesSeparate(list);return}
+  var anchor=(window.__attAnchor&&document.body.contains(window.__attAnchor))?window.__attAnchor:($('nFormat')||$('app'));
+  /* ننزل الكيبورد قبل ما تطلع القائمة، ونحفظ موضع المؤشر قبلها */
+  try{if(typeof saveRange==='function')saveRange()}catch(_){}
+  try{if(document.activeElement&&document.activeElement.blur&&document.activeElement!==document.body)document.activeElement.blur()}catch(_){}
+  var rib=$('formatRibbon');if(rib&&rib.classList.contains('is-hidden'))rib=null;
+  openMenu(anchor,[
+    {icon:'file',label:ftr('ملف ZIP واحد','One ZIP file'),act:function(){attachFilesZip(list)}},
+    {icon:'copy',label:ftr('ملفات منفصلة','Separate files'),act:function(){attachFilesSeparate(list)}}
+  ],rib||$('nFormat'));
+}
+/* إرفاق كل ملف كمرفق مستقل، مع سطر فاصل بين كل مرفق والذي يليه */
+function attachFilesSeparate(list){
+  var n=byId(S.open);if(!n||!list||!list.length)return;n.atts=n.atts||[];
+  toast(ftr('جارٍ إرفاق الملفات…','Attaching files…'));
+  var persist=Promise.resolve();try{if(navigator.storage&&navigator.storage.persist)persist=navigator.storage.persist().catch(function(){return false})}catch(_){}
+  var added=[],failed=[];
+  persist.then(function(){
+    var chain=Promise.resolve();
+    list.forEach(function(file,index){chain=chain.then(function(){
+      var id='file_'+Date.now().toString(36)+'_'+index+'_'+Math.random().toString(36).slice(2,10);
+      return fput(id,file).then(function(ok){
+        if(!ok)throw new Error(FILE_ERROR||'فشل حفظ الملف');
+        var a={id:id,name:file.name||('ملف-'+(index+1)),type:file.type||'application/octet-stream',size:file.size||0};
+        n.atts.push(a);added.push(a);
+      }).catch(function(err){failed.push({name:file.name||'',message:(err&&err.message)||FILE_ERROR||'فشل حفظ الملف'});console.error('iNote file attachment failed:',err)});
+    })});
+    return chain;
+  }).then(function(){
+    if(!added.length){toast(ftr('تعذّر إرفاق الملفات','Could not attach the files')+': '+((failed[0]&&failed[0].message)||FILE_ERROR||''));return}
+    try{
+      if(S.open===n.id){restoreRange();insertAtts(added);afterFmt();hydrate()}
+      else{n.body=String(n.body||'');added.forEach(function(a){var tmp=document.createElement('div');tmp.appendChild(attEl(a));n.body+=tmp.innerHTML+'<div><br></div>'})}
+    }catch(e){
+      console.error('iNote file insertion failed:',e);
+      if(S.open===n.id){added.forEach(function(a){if(!ED().querySelector('[data-fid="'+a.id+'"]'))ED().appendChild(attEl(a))});touchNote();hydrate()}
+    }
+    try{if(S.open===n.id)touchNote();else save()}catch(e){n.body=serialize();save()}
+    n.ts=Date.now();save();flushNow();stats();
+    if(failed.length)toast(ftr('تعذّر إرفاق بعض الملفات','Some files could not be attached'));
+  }).catch(function(err){FILE_ERROR=(err&&err.message)||FILE_ERROR||'خطأ غير معروف';console.error('iNote file pipeline failed:',err);toast(ftr('تعذّر إرفاق الملفات','Could not attach the files')+': '+FILE_ERROR)});
+}
+function attachFilesZip(list){
+  var n=byId(S.open);if(!n)return;n.atts=n.atts||[];
+  toast(ftr('جارٍ جمع الملفات في ZIP…','Packing the files into a ZIP…'));
   var persist=Promise.resolve();try{if(navigator.storage&&navigator.storage.persist)persist=navigator.storage.persist().catch(function(){return false})}catch(_){}
   persist.then(function(){return makeZip(list)}).then(function(zip){
     var id='zip_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10),name='مرفقات-'+new Date().toISOString().slice(0,10)+'.zip';
@@ -2018,9 +2084,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.500.00';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.50</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.50</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.500.50';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -2462,8 +2528,8 @@ function paintLens(){
   var btn=tabBtns()[0];
   var w=Math.max(48,btn.offsetWidth),h=Math.min(62,tabsEl.clientHeight-4);
   lensEl.style.width=w+'px';lensEl.style.height=h+'px';
-  var speed=Math.abs(lvx),sx=(1+press*.12)*(1+Math.min(speed*.005,.12));
-  var sy=(1+press*.22)*(1-Math.min(speed*.0025,.06));
+  var speed=Math.abs(lvx),sx=(1+press*.19)*(1+Math.min(speed*.005,.13));
+  var sy=(1+press*.25)*(1-Math.min(speed*.0025,.06));
   lensEl.style.transform='translate3d('+lx+'px,'+ly+'px,0) scale('+sx+','+sy+')';
   var mvNow=Math.abs(ltx-lx)>.8||Math.abs(lvx)>.4;if(mvNow!==!!lensEl._mv){lensEl._mv=mvNow;lensEl.classList.toggle('mv',mvNow)}
   lensEl.style.setProperty('--pg',Math.max(0,Math.min(1,press)).toFixed(3));   /* the glow follows the same spring as the lens, so it never leads it */
@@ -2530,7 +2596,7 @@ $('cancelBtn').addEventListener('click',function(){qEl.value='';S.q='';qEl.blur(
 
 /* ---------- menu ---------- */
 var menu=$('menu'),scrim=$('scrim'),menuG=null,menuActs=[],menuItems=[];
-function openMenu(anchor,items){
+function openMenu(anchor,items,aboveEl){
   menuActs=items.map(function(i){return i.act});menuItems=items;
   menu.innerHTML='<div class="mscroll">'+items.map(function(i,k){return '<button class="mi" data-m="'+k+'" style="--k:'+k+'">'+(i.dot?'<span class="dot" style="background:'+i.dot+'"></span>':ic(i.icon))+'<span>'+i.label+'</span>'+(i.on?ic('check','ck'):'')+'</button>'}).join('')+'</div>';
   menu.style.display='block';scrim.style.display='block';scrim.classList.add('open');menuFit(items.length);
@@ -2541,6 +2607,11 @@ function openMenu(anchor,items){
   // Menus launched from the bottom note toolbar must open upward, not off-screen.
   if(roomBelow>=Math.min(h,220)) top=r.bottom+10;
   else top=Math.max(12,r.top-h-10);
+  /* لا تغطّي القائمة شريط التنسيقات: تنفتح فوقه دائمًا */
+  if(aboveEl&&aboveEl.getBoundingClientRect){
+    var ar=aboveEl.getBoundingClientRect();
+    if(ar.height&&top+h>ar.top-6)top=Math.max(12,ar.top-h-12);
+  }
   top=Math.max(12,Math.min(window.innerHeight-h-12,top));
   menu.style.left=left+'px';menu.style.top=top+'px';
   menu.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
@@ -3065,37 +3136,38 @@ document.addEventListener('selectionchange',function(){
   if(r&&inEd(r.startContainer)){saveRange();updateFmt()}
 });
 function qst(cmd){try{return document.queryCommandState(cmd)}catch(_){return false}}
+/* ترجمة آمنة أثناء التهيئة الأولى (قبل تعريف tr) */
+function ftr(a,b){try{if(typeof tr==='function')return tr(a,b)}catch(_){}var l=String((document.documentElement.getAttribute('lang')||'ar')).toLowerCase();return l.indexOf('en')===0?b:a}
 function formatItems(){return [
-  {label:'تراجع',svg:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',act:function(){restoreRange();document.execCommand('undo');afterFmt()}},
-  {label:'إعادة',svg:'<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',act:function(){restoreRange();document.execCommand('redo');afterFmt()}},
-  {label:'إدراج التاريخ',svg:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',act:function(){restoreRange();exec('insertText',fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'},Date.now())+' ');afterFmt()}},
- {label:'إرفاق صورة',svg:'<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',act:function(){saveRange();var p=$('fImg');try{p.click()}catch(e){try{if(p.showPicker)p.showPicker()}catch(_){toast('تعذّر فتح اختيار الصور؛ اضغط إرفاق صورة مرة أخرى')}}}},
- {label:'إرفاق ملف',svg:'<path d="m19 11.5-7 7a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.5 7.5a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8"/>',act:function(){saveRange();var p=$('fAny');try{if(p.showPicker)p.showPicker();else p.click()}catch(e){try{p.click()}catch(_){toast('تعذّر فتح اختيار الملفات؛ حدّث الصفحة وجرب مرة أخرى')}}}},
- {label:'عريض',svg:'<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',act:function(){richCmd('bold')},chk:function(){return qst('bold')}},
- {label:'مائل',svg:'<path d="M14 4h6M4 20h6M15 4 9 20"/>',act:function(){richCmd('italic')},chk:function(){return qst('italic')}},
- {label:'تسطير',svg:'<path d="M7 4v6a5 5 0 0 0 10 0V4M5 20h14"/>',act:function(){richCmd('underline')},chk:function(){return qst('underline')}},
- {label:'شطب',svg:'<path d="M4 12h16M8 7c.5-2 7.5-3 8.5.5M8 17c1 2.5 8 2.5 8.5-.5"/>',act:function(){richCmd('strikeThrough')},chk:function(){return qst('strikeThrough')}},
- {label:'نقاط',svg:'<circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/><path d="M10 6h9M10 12h9M10 18h9"/>',act:function(){richCmd('insertUnorderedList')},chk:function(){return qst('insertUnorderedList')}},
- {label:'ترقيم',svg:'<path d="M10 6h9M10 12h9M10 18h9M4 5h2v3M4 11h2l-2 2h2M4 17h2l-2 2h2"/>',act:function(){richCmd('insertOrderedList')},chk:function(){return qst('insertOrderedList')}},
- {label:'مهمة',svg:'<rect x="3" y="3" width="7" height="7" rx="2"/><path d="m4.5 6.5 1.5 1.5 3-3M13 6h8M13 17h8M3 14h7v7H3z"/>',act:toggleTask,chk:function(){return !!closestIn('.task')}},
- {label:'دائرة',svg:'<circle cx="6" cy="12" r="3"/><path d="M13 12h8"/>',act:function(){restoreRange();exec('insertText','○ ');afterFmt()}},
- {label:'عنوان',svg:'<path d="M4 5v14M14 5v14M4 12h10M19 9v6M17.5 9H20M17 15h3"/>',act:toggleH2,chk:function(){return !!closestIn('h2')}},
- {label:'اقتباس',svg:'<path d="M4 11h6v7H3v-6c0-4 2-6 5-7M14 11h6v7h-7v-6c0-4 2-6 5-7"/>',act:toggleQuote,chk:function(){return !!closestIn('blockquote')}},
- {label:'خط فاصل',svg:'<path d="M3 12h18M8 6.5h8M8 17.5h8"/>',act:insertDivider},
- {label:'تمييز أصفر',svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#ffe66d',act:function(){toggleColor('back','#ffe66d')}},
- {label:'صندوق نص',svg:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7M7 17h9"/>',act:toggleBox,chk:function(){return !!closestIn('.note-box')}},
- {label:'أحمر',svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#e5484d',act:function(){toggleColor('fore','#e5484d')}},
- {label:'أزرق',svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#2878e8',act:function(){toggleColor('fore','#2878e8')}},
- {label:'أخضر',svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#16845b',act:function(){toggleColor('fore','#16845b')}},
- {label:'بنفسجي',svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#8757d5',act:function(){toggleColor('fore','#8757d5')}},
- {label:'خلفية زرقاء',svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#d9ecff',act:function(){toggleColor('back','#d9ecff')}},
- {label:'خلفية وردية',svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#ffe0e7',act:function(){toggleColor('back','#ffe0e7')}},
- {label:'خط صغير',svg:'<path d="M4 17 9 6l5 11M6 13h6M15 13h5M17.5 11v9"/>',act:function(){toggleSize('2')}},
- {label:'خط كبير',svg:'<path d="M2 18 8 5l6 13M4.5 13h7M15 11h7M18.5 8v12"/>',act:function(){toggleSize('5')}},
- {label:'محاذاة يمين',svg:'<path d="M4 6h16M9 10h11M4 14h16M9 18h11"/>',act:function(){alignCmd('right')},chk:function(){return isAlign('right')}},
- {label:'توسيط',svg:'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',act:function(){alignCmd('center')},chk:function(){return isAlign('center')}},
- {label:'مسح التنسيق',svg:'<path d="m5 5 14 14M19 5 5 19M4 12h16"/>',act:clearAll}
-]}
+  {label:ftr('تراجع','Undo'),svg:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',act:function(){restoreRange();document.execCommand('undo');afterFmt()}},
+  {label:ftr('إعادة','Redo'),svg:'<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',act:function(){restoreRange();document.execCommand('redo');afterFmt()}},
+  {label:ftr('إدراج التاريخ','Insert date'),svg:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',act:function(){restoreRange();exec('insertText',fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'},Date.now())+' ');afterFmt()}},
+ {label:ftr('إرفاق صورة','Attach image'),svg:'<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',act:function(){saveRange();var p=$('fImg');try{p.click()}catch(e){try{if(p.showPicker)p.showPicker()}catch(_){toast('تعذّر فتح اختيار الصور؛ اضغط إرفاق صورة مرة أخرى')}}}},
+ {label:ftr('إرفاق ملف','Attach file'),svg:'<path d="m19 11.5-7 7a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.5 7.5a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8"/>',act:function(){saveRange();var p=$('fAny');try{if(p.showPicker)p.showPicker();else p.click()}catch(e){try{p.click()}catch(_){toast('تعذّر فتح اختيار الملفات؛ حدّث الصفحة وجرب مرة أخرى')}}}},
+ {label:ftr('عريض','Bold'),svg:'<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7z"/><path d="M7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',act:function(){richCmd('bold')},chk:function(){return qst('bold')}},
+ {label:ftr('مائل','Italic'),svg:'<path d="M14 4h6M4 20h6M15 4 9 20"/>',act:function(){richCmd('italic')},chk:function(){return qst('italic')}},
+ {label:ftr('تسطير','Underline'),svg:'<path d="M7 4v6a5 5 0 0 0 10 0V4M5 20h14"/>',act:function(){richCmd('underline')},chk:function(){return qst('underline')}},
+ {label:ftr('شطب','Strikethrough'),svg:'<path d="M4 12h16M8 7c.5-2 7.5-3 8.5.5M8 17c1 2.5 8 2.5 8.5-.5"/>',act:function(){richCmd('strikeThrough')},chk:function(){return qst('strikeThrough')}},
+ {label:ftr('نقاط','Bulleted list'),svg:'<circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/><path d="M10 6h9M10 12h9M10 18h9"/>',act:function(){richCmd('insertUnorderedList')},chk:function(){return qst('insertUnorderedList')}},
+ {label:ftr('ترقيم','Numbered list'),svg:'<path d="M10 6h9M10 12h9M10 18h9M4 5h2v3M4 11h2l-2 2h2M4 17h2l-2 2h2"/>',act:function(){richCmd('insertOrderedList')},chk:function(){return qst('insertOrderedList')}},
+ {label:ftr('مهمة','Task'),svg:'<rect x="3" y="3" width="7" height="7" rx="2"/><path d="m4.5 6.5 1.5 1.5 3-3M13 6h8M13 17h8M3 14h7v7H3z"/>',act:toggleTask,chk:function(){return !!closestIn('.task')}},
+ {label:ftr('دائرة','Bullet'),svg:'<circle cx="6" cy="12" r="3"/><path d="M13 12h8"/>',act:function(){restoreRange();exec('insertText','○ ');afterFmt()}},
+ {label:ftr('عنوان','Heading'),svg:'<path d="M4 5v14M14 5v14M4 12h10M19 9v6M17.5 9H20M17 15h3"/>',act:toggleH2,chk:function(){return !!closestIn('h2')}},
+ {label:ftr('اقتباس','Quote'),svg:'<path d="M4 11h6v7H3v-6c0-4 2-6 5-7M14 11h6v7h-7v-6c0-4 2-6 5-7"/>',act:toggleQuote,chk:function(){return !!closestIn('blockquote')}},
+ {label:ftr('خط فاصل','Divider'),svg:'<path d="M3 12h18M8 6.5h8M8 17.5h8"/>',act:insertDivider},
+ {label:ftr('تمييز أصفر','Yellow highlight'),svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#ffe66d',act:function(){toggleColor('back','#ffe66d')}},
+ {label:ftr('صندوق نص','Text box'),svg:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7M7 17h9"/>',act:toggleBox,chk:function(){return !!closestIn('.note-box')}},
+ {label:ftr('أحمر','Red'),svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#e5484d',act:function(){toggleColor('fore','#e5484d')}},
+ {label:ftr('أزرق','Blue'),svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#2878e8',act:function(){toggleColor('fore','#2878e8')}},
+ {label:ftr('أخضر','Green'),svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#16845b',act:function(){toggleColor('fore','#16845b')}},
+ {label:ftr('بنفسجي','Purple'),svg:'<circle cx="12" cy="12" r="8"/><path d="M7 15 10 9l2 4 2-3 3 5"/>',kind:'color',color:'#8757d5',act:function(){toggleColor('fore','#8757d5')}},
+ {label:ftr('خلفية زرقاء','Blue background'),svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#d9ecff',act:function(){toggleColor('back','#d9ecff')}},
+ {label:ftr('خلفية وردية','Pink background'),svg:'<path d="m4 16 9-9 5 5-9 9H4zM12 8l5 5M3 22h18"/>',kind:'color',color:'#ffe0e7',act:function(){toggleColor('back','#ffe0e7')}},
+ {label:ftr('خط صغير','Small text'),svg:'<path d="M4 17 9 6l5 11M6 13h6M15 13h5M17.5 11v9"/>',act:function(){toggleSize('2')}},
+ {label:ftr('خط كبير','Large text'),svg:'<path d="M2 18 8 5l6 13M4.5 13h7M15 11h7M18.5 8v12"/>',act:function(){toggleSize('5')}},
+ {label:ftr('محاذاة يمين','Align right'),svg:'<path d="M4 6h16M9 10h11M4 14h16M9 18h11"/>',act:function(){alignCmd('right')},chk:function(){return isAlign('right')}},
+ {label:ftr('توسيط','Center'),svg:'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',act:function(){alignCmd('center')},chk:function(){return isAlign('center')}},
+ {label:ftr('مسح التنسيق','Clear formatting'),svg:'<path d="m5 5 14 14M19 5 5 19M4 12h16"/>',act:clearAll},]}
 function updateFmt(){
   var rb=$('formatRibbon');if(!rb||rb.classList.contains('is-hidden'))return;
   var r=curRange();if(!r||!inEd(r.startContainer))return;
@@ -3112,7 +3184,7 @@ function renderFormatRibbon(){
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+item.svg+'</svg>';
     b.addEventListener('pointerdown',function(e){saveRange();if(e.pointerType&&e.pointerType!=='mouse'){try{e.preventDefault()}catch(_){}}});
     b.addEventListener('mousedown',function(e){e.preventDefault()});
-    b.addEventListener('click',function(e){e.preventDefault();item.act()});
+    b.addEventListener('click',function(e){e.preventDefault();window.__attAnchor=b;item.act()});
     item.btn=b;bar.appendChild(b);
     var sep=document.createElement('span');sep.className='fmt-sep';sep.setAttribute('aria-hidden','true');bar.appendChild(sep);
   });
@@ -3244,7 +3316,7 @@ function dupNote(){
 }
 $('nMore').addEventListener('click',function(){
   var n=byId(S.open);if(!n)return;try{saveRange()}catch(e){}
-  var txt=function(){return (n.title?n.title+'\n\n':'')+textOf(n.body)};
+  var txt=function(){return (n.title?n.title+'\n\n':'')+plainCopy(n.body)};
   if(n.quick){openMenu($('nMore'),[{icon:'share',label:'مشاركة',act:function(){if(navigator.share)navigator.share({text:txt()}).catch(function(){});else copyTxt(txt())}},{icon:'copy',label:'نسخ النص',act:function(){copyTxt(txt())}},{icon:'trash',label:'إغلاق وحذف',act:function(){closeQuick(n.id);S.open=null;pop()}}]);return}
   openMenu($('nMore'),[
     {icon:'check',label:L('تحديد','Select'),act:function(){var sid=n.id;leaveNote();setTimeout(function(){if(window.__v95sel)window.__v95sel(sid)},700)}},
@@ -3521,9 +3593,9 @@ qa('.glass').forEach(function(el){
   var g=glass(el,(el.id==='bgSheet'||el.matches('#pNote .pill'))?bo({r:30}):(keepSearchGlass&&el.id!=='search')?bo({fixed:true,fw:48,fh:48}):bo());
   if(el.classList.contains('lens'))lensG=g;
 });
-/* زر البار (العدسة) وقت اللمس: ضبابية صفر + انكسار عند الحافة فقط */
+/* زر البار (العدسة) وقت اللمس: انكسار عند الحافة مع نفس ضبابية الزجاج */
 if(lensG){
-  var edgeG=glass(lensEl,bo({bz:.24,disp:.2,blur:0}));
+  var edgeG=glass(lensEl,bo({bz:.31,disp:.36}));
   edgeG.apply=function(){};
   /* 7.200: the bar button is plain translucency at rest; the liquid-glass layer (a pseudo-element
      fed by --lbf) fades in only while it is touched or moving. */
@@ -4331,8 +4403,13 @@ GD.en.body=GD.en.body.replace('version <code>9.300.00</code>','version <code>9.4
 /* ===== 9.500.00: update the built-in guide ===== */
 GD.ar.body=GD.ar.body.replace('الإصدار <code>9.400.00</code>','الإصدار <code>9.500.00</code>').replace('<h2>الجديد في 9.400.00</h2>','<h2>الجديد في 9.500.00</h2><ul><li>نظام <b>الرسم</b> بالقلم: 4 ألوان سريعة، وقائمة بـ16 لونًا بالسحب، وطيف كامل للألوان.</li><li>تعليق على أي رسمة لـ<b>تعديلها</b> (لون، عرض الخط، حجم، دوران، تحريك) أو حذفها أو تكرارها.</li><li><b>تحديد متعدد</b> للملاحظات مع زر «تحديد الكل» وشريط للنقل والأرشفة والحذف.</li><li>خروج أبطأ وأنعم من الملاحظة، وتهيئة مسبقة لـ<b>Liquid Glass</b> السلس.</li><li>إصلاح <b>التوسيط</b>، وزرا <b>نسخ ومشاركة</b> أعلى مربع الكود.</li><li>تحسين تخطيط الشاشة على <b>التابلت والكمبيوتر</b>، وتحسينات على الإنجليزية.</li></ul><h2>الجديد في 9.400.00</h2>');
 GD.en.body=GD.en.body.replace('version <code>9.400.00</code>','version <code>9.500.00</code>').replace('<h2>New in 9.400.00</h2>','<h2>New in 9.500.00</h2><ul><li>A <b>drawing</b> system: 4 quick colors, a 16-color panel you pull up, and a full spectrum picker.</li><li>Tap any drawing to <b>edit</b> it (color, thickness, size, rotation, move), delete it or duplicate it.</li><li><b>Multi-select</b> for notes with a Select all switch and a bar for move, archive and delete.</li><li>A slower, softer exit from a note, and a warm-up for smooth <b>Liquid Glass</b>.</li><li><b>Centering</b> fixed, plus <b>copy and share</b> buttons on code blocks.</li><li>Better layout on <b>tablets and desktops</b>, and improved English.</li></ul><h2>New in 9.400.00</h2>');
+/* ===== 9.500.50: أحدث ما الجديد في أعلى دليل iNote + تحديث رقم الإصدار ===== */
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.00</code>','الإصدار <code>9.500.50</code>')
+  .replace('<h2>الجديد في 9.500.00</h2>','<h2>الجديد في 9.500.50</h2><ul><li>حافة <b>iOS 27</b> الزجاجية: خط داكن حاد وخفيف على جانبي كل عنصر زجاجي — الأزرار والأشرطة والقوائم والبار.</li><li>زر «<b>تحديد الكل</b>» مع خيارات النسخ واللصق عند تحديد النص.</li><li>زر البار بانكسار أقوى عند الحافة، ويكبر ويتّسع قليلًا عند لمسه.</li><li>إرفاق الملفات: الملف الواحد يُرفق كما هو، وأكثر من ملف يخيّرك بين <b>ZIP</b> أو ملفات منفصلة بسطر فاصل بينها، والقائمة تنفتح فوق شريط التنسيقات.</li><li>نسخ النص <b>كما هو بالضبط</b> دون التصاق الكلمات أو انشباكها.</li><li>تحسينات على <b>اللغة الإنجليزية</b> في الواجهة كلها.</li><li>تم إصلاح <b>أخطاء Bugs</b> وتحسين الأداء.</li></ul><h2>الجديد في 9.500.00</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.500.00</code>','version <code>9.500.50</code>')
+  .replace('<h2>New in 9.500.00</h2>','<h2>New in 9.500.50</h2><ul><li>The <b>iOS 27</b> glass edge: a sharp, light dark line along both sides of every glass element — buttons, bars, menus and the tab bar.</li><li>A <b>Select all</b> button alongside Copy and Paste when you select text.</li><li>The tab-bar button now has stronger edge refraction, and grows slightly wider when touched.</li><li>Attachments: one file attaches as is; several files let you choose <b>ZIP</b> or separate files with a blank line between each.</li><li>Copying text now matches <b>exactly</b> what you see, with no merged or stuck words.</li><li><b>English</b> polish across the whole interface.</li><li><b>Bugs fixed</b> and performance improved.</li></ul><h2>New in 9.500.00</h2>');
 (function(){
-  if(store.get('lg-intro-v95000',0))return;store.set('lg-intro-v95000',1);
+  if(store.get('lg-intro-v950051',0))return;store.set('lg-intro-v950051',1);
   var ch=false;
   notes.forEach(function(n){
     if(!n||n.lock||typeof n.body!=='string')return;
@@ -4400,7 +4477,7 @@ function lpMenu(c){
   openMenu(c,(n.quick?[]:[{icon:'archive',label:n.archived?'إلغاء الأرشفة':'أرشفة',act:function(){var on=!n.archived;if(on){n.archived=true;n.arch=Date.now()}else{delete n.archived;delete n.arch}save();renderAll();toast(on?'نُقلت إلى الأرشيفات':'أُعيدت إلى الملاحظات')}}]).concat([
     {icon:'trash',label:'حذف',act:function(){if(n.quick){closeQuick(n.id);return}trash.unshift(Object.assign({},n,{del:Date.now()}));notes=notes.filter(function(x){return x.id!==n.id});save();renderAll();toast('نُقلت إلى المحذوفة مؤخرًا')}},
     {icon:'lock',label:n.lock?'إزالة القفل':'قفل الملاحظة',act:function(){if(n.lock)removeLock(n);else setLock(n)}},
-    {icon:'copy',label:'نسخ النص',act:function(){if(n.lock){toast('الملاحظة مقفلة');return}copyTxt((n.title?n.title+'\n\n':'')+textOf(n.body))}}
+    {icon:'copy',label:'نسخ النص',act:function(){if(n.lock){toast('الملاحظة مقفلة');return}copyTxt((n.title?n.title+'\n\n':'')+plainCopy(n.body))}}
   ]));
 }
 (function(){var t=0,x0=0,y0=0,fired=0,app=$('app');
@@ -7537,14 +7614,14 @@ html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 
 <script id="inote-apk-notice-script">
 (function(){
-  var KEY='inote-whatsnew-v95000';
-  var AR=['نظام <b>الرسم</b> بالقلم: 4 ألوان سريعة، وقائمة بـ16 لونًا بالسحب، وطيف كامل للألوان.','تعليق على أي رسمة لـ<b>تعديلها</b> (لون، عرض الخط، حجم، دوران، تحريك) أو حذفها أو تكرارها.','<b>تحديد متعدد</b> للملاحظات مع زر «تحديد الكل» وشريط للنقل والأرشفة والحذف.','خروج أبطأ وأنعم من الملاحظة، وتهيئة مسبقة لـ<b>Liquid Glass</b> السلس.','إصلاح <b>التوسيط</b>، وزرا <b>نسخ ومشاركة</b> أعلى مربع الكود.','تحسين تخطيط الشاشة على <b>التابلت والكمبيوتر</b>، وتحسينات على الإنجليزية.'];
-  var EN=['A <b>drawing</b> system: 4 quick colors, a 16-color panel you pull up, and a full spectrum picker.','Tap any drawing to <b>edit</b> it (color, thickness, size, rotation, move), delete it or duplicate it.','<b>Multi-select</b> for notes with a Select all switch and a bar for move, archive and delete.','A slower, softer exit from a note, and a warm-up for smooth <b>Liquid Glass</b>.','<b>Centering</b> fixed, plus <b>copy and share</b> buttons on code blocks.','Better layout on <b>tablets and desktops</b>, and improved English.'];
+  var KEY='inote-whatsnew-v950051';
+  var AR=['حافة <b>iOS 27</b> الزجاجية: خط داكن حاد وخفيف على جانبي كل عنصر زجاجي — الأزرار والأشرطة والقوائم والبار.','زر «<b>تحديد الكل</b>» مع خيارات النسخ واللصق عند تحديد النص.','زر البار بانكسار أقوى عند الحافة، ويكبر ويتّسع قليلًا عند لمسه.','إرفاق الملفات: الملف الواحد يُرفق كما هو، وأكثر من ملف يخيّرك بين <b>ZIP</b> أو ملفات منفصلة بسطر فاصل بينها، والقائمة تنفتح فوق شريط التنسيقات.','نسخ النص <b>كما هو بالضبط</b> دون التصاق الكلمات أو انشباكها.','تحسينات على <b>اللغة الإنجليزية</b> في الواجهة كلها.','تم إصلاح <b>أخطاء Bugs</b> وتحسين الأداء.'];
+  var EN=['The <b>iOS 27</b> glass edge: a sharp, light dark line along both sides of every glass element — buttons, bars, menus and the tab bar.','A <b>Select all</b> button alongside Copy and Paste when you select text.','The tab-bar button now has stronger edge refraction, and grows slightly wider when touched.','Attachments: one file attaches as is; several files let you choose <b>ZIP</b> or separate files with a blank line between each.','Copying text now matches <b>exactly</b> what you see, with no merged or stuck words.','<b>English</b> polish across the whole interface.','<b>Bugs fixed</b> and performance improved.'];
   function close(){try{localStorage.setItem(KEY,'1')}catch(e){}var m=document.getElementById('inote-apk-notice');if(m)m.classList.remove('on')}
   function show(){
     var en=document.documentElement.lang==='en',li=(en?EN:AR).map(function(x){return '<li>'+x+'</li>'}).join('');
     var modal=document.createElement('div');modal.id='inote-apk-notice';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','ian-title');
-    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.500.00':'تعديلات 9.500.00')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
+    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.500.50':'تعديلات 9.500.50')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.ian-btn').addEventListener('click',close);
     modal.addEventListener('click',function(e){if(e.target===modal)close()});
@@ -7668,8 +7745,8 @@ html.plain .plainonly{display:block}
 .lga::-moz-range-thumb{width:52px;height:32px;border-radius:99px;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 html.plain .lgar.rf{opacity:.4;pointer-events:none}
 /* لمعان الحواف (يتفعّل فقط عند تغيير القيمة عن الافتراضي) */
-html.lgrim .glass::after{padding:calc(.3px*var(--lg-rk,1));background:linear-gradient(180deg,color-mix(in srgb,var(--rim) calc(42%*var(--lg-rk,1)),transparent) 0,transparent min(20px,36%),transparent max(calc(100% - 20px),64%),color-mix(in srgb,var(--rim2) calc(42%*var(--lg-rk,1)),transparent) 100%)}
-html.lgrim .glass:where(:not(#compose):not(#fCompose))::after{padding:calc(.3px*var(--lg-rk,1));background:linear-gradient(180deg,rgba(222,222,222,calc(.42*var(--lg-rk,1))) 0,rgba(222,222,222,calc(.24*var(--lg-rk,1))) min(5px,10%),rgba(222,222,222,calc(.08*var(--lg-rk,1))) min(11px,22%),transparent min(20px,36%),transparent max(calc(100% - 20px),64%),rgba(222,222,222,calc(.08*var(--lg-rk,1))) max(calc(100% - 11px),78%),rgba(222,222,222,calc(.24*var(--lg-rk,1))) max(calc(100% - 5px),90%),rgba(222,222,222,calc(.42*var(--lg-rk,1))) 100%)}
+html.lgrim .glass::after{padding:calc(.55px*var(--lg-rk,1));background:var(--lg27-ring),linear-gradient(180deg,color-mix(in srgb,var(--rim) calc(48%*var(--lg-rk,1)),transparent) 0,transparent min(20px,36%),transparent max(calc(100% - 20px),64%),color-mix(in srgb,var(--rim2) calc(42%*var(--lg-rk,1)),transparent) 100%)}
+html.lgrim .glass:where(:not(#compose):not(#fCompose))::after{padding:calc(.55px*var(--lg-rk,1));background:var(--lg27-ring),linear-gradient(180deg,rgba(222,222,222,calc(.48*var(--lg-rk,1))) 0,rgba(222,222,222,calc(.24*var(--lg-rk,1))) min(5px,10%),rgba(222,222,222,calc(.08*var(--lg-rk,1))) min(11px,22%),transparent min(20px,36%),transparent max(calc(100% - 20px),64%),rgba(222,222,222,calc(.08*var(--lg-rk,1))) max(calc(100% - 11px),78%),rgba(222,222,222,calc(.24*var(--lg-rk,1))) max(calc(100% - 5px),90%),rgba(222,222,222,calc(.42*var(--lg-rk,1))) 100%)}
 /* تلوين الزجاج بلون التطبيق */
 html.lgtint .glass:not(.tint){background-image:linear-gradient(rgba(var(--acc-rgb),calc(var(--lg-tint,0)*.0025)),rgba(var(--acc-rgb),calc(var(--lg-tint,0)*.0025)))}
 /* ===== Transparency mode (Liquid Glass off): plain translucency, no rim light, no spring/bubble ===== */
@@ -8199,7 +8276,7 @@ var V={};
 function svg(p,cl){return '<svg class="'+(cl||'')+'" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'}
 var CH='M9 6l6 6-6 6';
 bar.innerHTML=
- '<div class="v a" data-v="m"><button class="fmt-tool" data-a="copy">نسخ</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="paste">لصق</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="cut">قص</button><span class="fmt-sep"></span><button class="fmt-tool link-only" data-a="markLink" style="display:none">تعليم على الرابط</button><button class="fmt-tool link-only" data-a="openLink" style="display:none">دخول الرابط</button><span class="fmt-sep link-only" style="display:none"></span><button class="fmt-tool" data-a="more">اخرى'+svg(CH,'fl')+'</button></div>'+
+ '<div class="v a" data-v="m"><button class="fmt-tool" data-a="copy">نسخ</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="paste">لصق</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="cut">قص</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="selectAll">تحديد الكل</button><span class="fmt-sep"></span><button class="fmt-tool link-only" data-a="markLink" style="display:none">تعليم على الرابط</button><button class="fmt-tool link-only" data-a="openLink" style="display:none">دخول الرابط</button><span class="fmt-sep link-only" style="display:none"></span><button class="fmt-tool" data-a="more">اخرى'+svg(CH,'fl')+'</button></div>'+
  '<div class="v" data-v="o"><button class="fmt-tool" data-a="back" aria-label="رجوع">'+svg(CH,'bk')+'</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="google">بحث في قوقل</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="quote">اقتباس</button><span class="fmt-sep"></span><button class="fmt-tool" data-a="color">تلوين</button></div>'+
  '<div class="v" data-v="c"><button class="fmt-tool" data-a="back2" aria-label="رجوع">'+svg(CH,'bk')+'</button><span class="fmt-sep"></span>'+
  ['#FFE66D','#A8E6A1','#8FD3FF','#FFB3C7','#D7B8FF','#FFC999'].map(function(c){return '<button class="fmt-tool cd" data-a="hl" data-c="'+c+'"><i style="background:'+c+'"></i></button>'}).join('')+
@@ -8268,11 +8345,20 @@ function enterSel(r){
   if(!pr)pr=requestAnimationFrame(follow);
 }
 var pr=0;
+var allSel=false,kbEl=null;
+function kbHold(){
+  if(!kbEl){kbEl=document.createElement('textarea');kbEl.setAttribute('aria-hidden','true');kbEl.setAttribute('autocomplete','off');kbEl.setAttribute('autocorrect','off');kbEl.setAttribute('autocapitalize','off');kbEl.setAttribute('spellcheck','false');
+    kbEl.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;border:0;padding:0';
+    kbEl.addEventListener('input',function(){kbEl.value=''});document.body.appendChild(kbEl)}
+  try{kbEl.focus({preventScroll:true})}catch(_){}
+}
 function exitSel(){
   if(!inSel)return;inSel=false;sel=null;unpaint();
+  var hadKb=allSel&&kbEl&&document.activeElement===kbEl;allSel=false;
   ED.setAttribute('contenteditable','true');ED.style.removeProperty('-webkit-user-select');ED.style.removeProperty('user-select');
   barOut();hand.forEach(function(h){h.classList.remove('pop');setTimeout(function(){if(!inSel)h.style.display='none'},300)});
   lensHide(0);
+  if(hadKb){try{ED.focus({preventScroll:true})}catch(_){}}
 }
 function realSel(){
   busy=true;ED.setAttribute('contenteditable','true');ED.style.removeProperty('-webkit-user-select');ED.style.removeProperty('user-select');
@@ -8285,8 +8371,13 @@ function place(){
   if(!q.length)return;
   var er=ED.getBoundingClientRect();
   if(er.width===0||er.bottom<0||er.top>innerHeight){exitSel();return}
-  var first=q[0],last=q[q.length-1],w=BW,left=clamp(u.left+u.width/2-w/2,8,innerWidth-w-8);
+  /* نتمسّك بأول وآخر سطر ظاهر: تحديد كامل النص يمتد خارج الشاشة */
+  var first=q[0],last=q[q.length-1],i;
+  for(i=0;i<q.length;i++){if(q[i].bottom>0){first=q[i];break}}
+  for(i=q.length-1;i>=0;i--){if(q[i].top<innerHeight){last=q[i];break}}
+  var w=BW,left=clamp(u.left+u.width/2-w/2,8,innerWidth-w-8);
   var top=first.top-48-14;if(top<8)top=Math.min(last.bottom+40,innerHeight-60);
+  if(allSel){var vh=(window.visualViewport?visualViewport.height:innerHeight),vt=(window.visualViewport?visualViewport.offsetTop:0);top=vt+vh/2-24;left=clamp(innerWidth/2-w/2,8,innerWidth-w-8)}
   bar.style.left=left+'px';bar.style.top=top+'px';
   var a=crect(sel.startContainer,sel.startOffset),b=crect(sel.endContainer,sel.endOffset);
   if(a)pos(hand[0],a,true);if(b)pos(hand[1],b,false);
@@ -8298,8 +8389,8 @@ function pos(h,c,st){
 }
 function follow(){
   pr=0;if(!inSel)return;
-  var q=sel.getClientRects();
-  var vis=q.length&&q[0].bottom>0&&q[q.length-1].top<innerHeight;
+  var q=sel.getClientRects(),vis=false;
+  for(var i=0;i<q.length;i++){if(q[i].bottom>0&&q[i].top<innerHeight){vis=true;break}}
   hand.forEach(function(h){h.style.visibility=vis?'visible':'hidden'});bar.style.visibility=vis?'visible':'hidden';
   place();pr=requestAnimationFrame(follow);
 }
@@ -8316,7 +8407,7 @@ hand.forEach(function(h,idx){
     var f=document.createRange();f.setStart(fx.n,fx.o);f.collapse(true);var r=document.createRange();
     if(f.comparePoint(p.startContainer,p.startOffset)<0){r.setStart(p.startContainer,p.startOffset);r.setEnd(fx.n,fx.o)}
     else{r.setStart(fx.n,fx.o);r.setEnd(p.startContainer,p.startOffset)}
-    if(r.collapsed)return;sel=r;paint();lensShow(p.startContainer,p.startOffset);
+    if(r.collapsed)return;sel=r;allSel=false;paint();lensShow(p.startContainer,p.startOffset);
   });
   function up(){if(!drag)return;drag=false;h.classList.remove('dg');lensHide(180);bar.style.opacity='';bar.style.pointerEvents='';place()}
   h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
@@ -8334,6 +8425,7 @@ var act={
   copy:function(){clip(sel.toString()).then(function(){msg('تم النسخ')});exitSel()},
   markLink:function(){var info=linkInfoFromSelection();if(!info){msg('حدّد رابطًا أولًا');exitSel();return}var a=info.a||wrapRangeAsLink(info.range,info.url);if(!a){msg('تعذّر تعليم الرابط');exitSel();return}a.classList.add('inote-link-mark');a.style.color='#007AFF';a.style.textDecoration='underline';a.style.textDecorationThickness='1.5px';a.style.textUnderlineOffset='3px';ED.dispatchEvent(new Event('input',{bubbles:true}));msg('تم تعليم الرابط');exitSel()},
   openLink:function(){var info=linkInfoFromSelection();if(!info){msg('الرابط غير متاح');exitSel();return}window.open(info.url,'_blank','noopener,noreferrer');exitSel()},
+  selectAll:function(){var ed=ED;if(!ed){exitSel();return}var r=document.createRange();r.selectNodeContents(ed);try{var s=getSelection();s.removeAllRanges();s.addRange(r)}catch(_){}sel=r.cloneRange();allSel=true;kbHold();paint();place();haptic()},
   cut:function(){var t=sel.toString();clip(t);realSel();document.execCommand('delete');done()},
   paste:function(){
     var go=function(t){if(!t)return;realSel();document.execCommand('insertText',false,t);done()};
@@ -9018,6 +9110,19 @@ html.lgz *,html.lgz *::before,html.lgz *::after{-webkit-backdrop-filter:none!imp
 @media (min-width:600px) and (max-width:899px){
   #app{max-width:640px;margin-inline:auto}
 }
+
+/* ═══ iOS 27 Liquid Glass · حافة داكنة حادة على الجانبين مع لمعة أفتح على الأعلى والأسفل ═══ */
+:root{--lg27-edge:rgba(0,0,0,.66);
+  --lg27-ring:linear-gradient(90deg,var(--lg27-edge) 0,var(--lg27-edge) 1.1px,rgba(0,0,0,0) 3.6px,rgba(0,0,0,0) calc(100% - 3.6px),var(--lg27-edge) calc(100% - 1.1px),var(--lg27-edge) 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lg27-edge:rgba(0,0,0,.62)}}
+:root[data-theme="dark"]{--lg27-edge:rgba(0,0,0,.62)}
+.aichip,#inote-apk-notice .ian-card{position:relative}
+:where(#selbar,.dr-menu,.dr-spec,.dr-edit,.aichip,.qx,.wl,.rs-bar,.rs-fxbar,#inote-apk-notice .ian-card,.inote-liquid-skin,#pNote .pill,.cb-act button,.gl,.lgz-edge)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:.85px;pointer-events:none;z-index:2;
+  background:var(--lg27-ring);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+
 
 </style>
 </body></html>

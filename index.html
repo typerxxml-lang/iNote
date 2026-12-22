@@ -5790,7 +5790,7 @@ try{renderFormatRibbon()}catch(e){console.error(e)}
     /* ---- OneSignal id (Median bridge) ---- */
     function getSid(cb){
       if(sidCache)return cb(sidCache);
-      var done=false;function fin(i){if(done)return;done=true;var id=i&&(i.oneSignalUserId||i.subscriptionId||i.userId||i.id);if(id)sidCache=id;cb(id||null)}
+      var done=false;function fin(i){if(done)return;done=true;var id=i&&((i.subscription&&i.subscription.id)||i.oneSignalUserId||i.subscriptionId||i.userId||i.id);if(id)sidCache=id;cb(id||null)}
       try{if(window.median&&median.onesignal&&typeof median.onesignal.info==='function'){var p=median.onesignal.info();if(p&&p.then){p.then(fin,function(){fin(null)});setTimeout(function(){fin(null)},4000);return}}}catch(e){}
       try{window.median_onesignal_info=window.gonative_onesignal_info=fin;
         if(window.gonative&&gonative.onesignal&&gonative.onesignal.onesignalInfo)gonative.onesignal.onesignalInfo();

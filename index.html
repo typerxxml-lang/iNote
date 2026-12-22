@@ -9315,6 +9315,8 @@ html.ikb-open #app .page .scroll{padding-bottom:calc(var(--kb,0px) + 150px)!impo
 html #ikb{--kh:min(43px,6.2vh);--key:color-mix(in srgb,#fff 78%,transparent);padding:0 3px calc(4px + env(safe-area-inset-bottom,0px))!important;background:color-mix(in srgb,var(--card) 68%,transparent)!important;border-radius:30px 30px 0 0!important}
 :root[data-theme="dark"] #ikb{--key:rgba(255,255,255,.16)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ikb{--key:rgba(255,255,255,.16)}}
+:root[data-theme="light"] #ikb{--key:rgba(233,233,238,.82)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #ikb{--key:rgba(233,233,238,.82)}}
 html #ikb .r{display:flex;gap:6px;margin:11px 0 0!important;justify-content:center}
 html #ikb .sug{display:flex;height:42px;margin-top:4px}
 html #ikb .sug button{flex:1;height:100%;background:none!important;font-size:17px;border-radius:0!important}
@@ -9535,11 +9537,10 @@ function draw(){K.textContent='';K.dataset.v=view;K.dataset.l=lang;sugEl=null;
  if(view==='num'){var g=D.createElement('div');g.className='num';var o=D.createElement('div');o.className='ops';s('. , + -').forEach(function(c){o.appendChild(key(c))});g.appendChild(o);
   s('1 2 3 {bs} 4 5 6 × 7 8 9 / {abc} 0 @ {en}').forEach(function(c){g.appendChild(key(c))});K.appendChild(g);return}
  if(view==='emo'){
-  var EG=[[],[1],[2,3,19],[4,13,15],[5],[6,16,18],[7,17],[8,9,11,12],[14],[10]];
-  var EN=lang==='ar'?['الأخيرة','الوجوه','الأشخاص','الطبيعة','الطعام','الأنشطة','السفر','الأشياء','الرموز','الأعلام']:['Recent','Smileys','People','Nature','Food','Activity','Travel','Objects','Symbols','Flags'];
+  var EG=[[],[1,2,3,19],[4,13,15],[5],[6,16,18],[7,17],[8,9,11,12],[14],[10]];
+  var EN=lang==='ar'?['الأخيرة','الوجوه والأشخاص','الطبيعة','الطعام والشراب','الأنشطة','السفر والأماكن','الأشياء','الرموز','الأعلام']:['Recent','Smileys & People','Animals & Nature','Food & Drink','Activity','Travel & Places','Objects','Symbols','Flags'];
   var EI=['<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3.1 1.9"/>',
   '<circle cx="12" cy="12" r="8.2"/><path d="M8.3 13.7c1.9 2.5 5.5 2.5 7.4 0"/><circle cx="9.4" cy="9.8" r=".95" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.8" r=".95" fill="currentColor" stroke="none"/>',
-  '<circle cx="12" cy="8.3" r="3.3"/><path d="M5.7 19.5c.9-3.3 3.4-5.1 6.3-5.1s5.4 1.8 6.3 5.1"/>',
   '<circle cx="8.1" cy="8.8" r="1.85"/><circle cx="12" cy="7.3" r="1.85"/><circle cx="15.9" cy="8.8" r="1.85"/><path d="M12 12.2c2.4 0 4.3 1.6 4.3 3.9 0 2-1.9 3.2-4.3 3.2s-4.3-1.2-4.3-3.2c0-2.3 1.9-3.9 4.3-3.9z"/>',
   '<path d="M8.2 3.8v7.4a2.1 2.1 0 0 0 4.2 0V3.8M10.3 11.2V20.2"/><path d="M16.6 3.8c-1.5 1.4-2.2 3.2-2.2 5.5 0 1.7.9 2.8 2.2 3.1v7.8"/>',
   '<circle cx="12" cy="12" r="8.2"/><path d="M4.5 8.6c4.7 1.7 10.3 1.7 15 0M4.5 15.4c4.7-1.7 10.3-1.7 15 0M12 3.8v16.4"/>',
@@ -9547,7 +9548,7 @@ function draw(){K.textContent='';K.dataset.v=view;K.dataset.l=lang;sugEl=null;
   '<path d="M9.5 17.9h5M10.3 20.3h3.4"/><path d="M12 3.7a5.9 5.9 0 0 0-3.4 10.7c.4.3.7.9.7 1.4v.1h5.4v-.1c0-.5.3-1.1.7-1.4A5.9 5.9 0 0 0 12 3.7z"/>',
   '<path d="M9.6 4.4 8 19.6M16 4.4l-1.6 15.2M5.2 9.3h14M4.6 14.7h14"/>',
   '<path d="M6.6 20.2V3.9M6.6 4.7h9.9l-1.9 3.4 1.9 3.4H6.6"/>'];
-  if(!(ec>=0&&ec<10))ec=0;
+  if(!(ec>=0&&ec<9))ec=0;
   var e=D.createElement('div');e.className='emg';e.setAttribute('role','group');e.setAttribute('aria-label',EN[ec]);
   var list=[];
   if(ec===0)list=recentEmojis();
@@ -9560,7 +9561,7 @@ function draw(){K.textContent='';K.dataset.v=view;K.dataset.l=lang;sugEl=null;
   }else{var em=D.createElement('div');em.className='ikb-emoji-empty';em.textContent=lang==='ar'?'ستظهر هنا الإيموجيات التي تستخدمها':'Your recently used emoji will appear here';e.appendChild(em)}
   K.appendChild(e);
   var t=D.createElement('div');t.className='cats';t.setAttribute('role','tablist');t.setAttribute('aria-label',lang==='ar'?'فئات الإيموجي':'Emoji categories');
-  for(var gi=0;gi<10;gi++){var cb=D.createElement('button');cb.type='button';cb.className='cat'+(gi===ec?' sel':'');cb.dataset.f='{cat'+gi+'}';cb.setAttribute('role','tab');cb.setAttribute('aria-selected',gi===ec?'true':'false');cb.setAttribute('aria-label',EN[gi]);cb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+EI[gi]+'</svg>';t.appendChild(cb)}
+  for(var gi=0;gi<9;gi++){var cb=D.createElement('button');cb.type='button';cb.className='cat'+(gi===ec?' sel':'');cb.dataset.f='{cat'+gi+'}';cb.setAttribute('role','tab');cb.setAttribute('aria-selected',gi===ec?'true':'false');cb.setAttribute('aria-label',EN[gi]);cb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+EI[gi]+'</svg>';t.appendChild(cb)}
   K.appendChild(t);
   var foot=D.createElement('div');foot.className='emoji-foot';
   var abc=D.createElement('button');abc.type='button';abc.className='emoji-abc';abc.dataset.f='{abc}';abc.textContent=lang==='ar'?'أبج':'ABC';abc.setAttribute('aria-label',lang==='ar'?'العودة إلى لوحة الحروف':'Return to letters');
@@ -9596,7 +9597,7 @@ function run(f){
  else if(f.indexOf('{cat')===0){ec=+f.slice(4,-1);draw()}else{view=f.slice(1,-1);draw()}}
 function rememberEmoji(c){if(!c||!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(c))return;try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');a=a.filter(function(x){return x!==c});a.unshift(c);localStorage.setItem('ikb-recent-emoji',JSON.stringify(a.slice(0,60)))}catch(e){}}
 function recentEmojis(){try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}).slice(0,60):[]}catch(e){return []}}
-function type(c){if(view==='emo')rememberEmoji(c);ins(c);if(sh===1){sh=0;draw()}refresh()}
+function type(c){var we=view==='emo';if(we)rememberEmoji(c);ins(c);if(sh===1){sh=0;draw()}refresh();if(we&&T&&!K.classList.contains('open'))show(T)}
 /* ---- اقتراحات حقيقية + حساب المسائل ---- */
 var sugEl=null,mathEl=null,mtCur=null,refreshT=0,clipTxt='',lastSel='';
 var ARD='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
@@ -9801,12 +9802,12 @@ var base=draw;draw=function(){unpop();base();if(K.classList.contains('open'))syn
 /* ---- اللمس ---- */
 function markEmojiClickSkip(b){if(!b)return;b.dataset.skipEmojiClick='1';setTimeout(function(){if(b.dataset.skipEmojiClick)delete b.dataset.skipEmojiClick},650)}
 function end(id,go){var p=held[id];if(!p)return;delete held[id];clearTimeout(p.t);clearInterval(p.i);p.b.classList.remove('on');unpop();K.classList.remove('kb-drag');
- if(p.emoji){if(!go)return;if(p.alt){type(p.alt);markEmojiClickSkip(p.b)}else if(p.done)markEmojiClickSkip(p.b);return}
+ if(p.emoji){if(!go)return;if(p.alt)type(p.alt);else if(!p.done)type(p.b.dataset.c||p.b.textContent);markEmojiClickSkip(p.b);return}
  if(!go||p.done)return;var d=p.b.dataset;if(p.alt)type(p.alt);else if(d.m)mathGo();else if(d.p){var t=K.dataset.clip||'';delete K.dataset.clip;if(t)ins(t);refresh()}else if(d.w)pickSug(d.w);else if(d.c)type(d.c);else run(d.f)}
 function alts(p){bubble(p.b,'');pop.className='alts';s(p.b.dataset.h).forEach(function(c){var x=D.createElement('span');x.textContent=c;pop.appendChild(x)});
  var r=p.b.getBoundingClientRect(),m=pop.offsetWidth/2+4;pop.style.left=Math.max(m,Math.min(innerWidth-m,r.left+r.width/2))+'px';pick(p,r.left+r.width/2)}
 function pick(p,x){var best,bd=1e9;pop.querySelectorAll('span').forEach(function(n){var r=n.getBoundingClientRect(),d=Math.abs(x-r.left-r.width/2);n.className='';if(d<bd){bd=d;best=n}});best.className='sel';p.alt=best.textContent}
-K.addEventListener('pointerdown',function(e){var scrollArea=e.target.closest&&e.target.closest('.emg,.cats');if(scrollArea){var tb=e.target.closest&&e.target.closest('.cats button');if(tb)e.preventDefault();var eb=e.target.closest&&e.target.closest('.emg button.emoji-key');if(eb){var ep=held[e.pointerId]={b:eb,x:e.clientX,y:e.clientY,done:false,emoji:true};if(eb.dataset.h)ep.t=setTimeout(function(){if(held[e.pointerId]===ep&&!ep.done)alts(ep)},430)}return}e.preventDefault();e.stopPropagation();var b=e.target.closest('button');if(!b)return;
+K.addEventListener('pointerdown',function(e){var scrollArea=e.target.closest&&e.target.closest('.emg,.cats');if(scrollArea){var tb=e.target.closest&&e.target.closest('button');if(tb)e.preventDefault();var eb=e.target.closest&&e.target.closest('.emg button.emoji-key');if(eb){var ep=held[e.pointerId]={b:eb,x:e.clientX,y:e.clientY,done:false,emoji:true};if(eb.dataset.h)ep.t=setTimeout(function(){if(held[e.pointerId]===ep&&!ep.done)alts(ep)},430)}return}e.preventDefault();e.stopPropagation();var b=e.target.closest('button');if(!b)return;
  Object.keys(held).forEach(function(i){end(i,true)});if(!b.isConnected){var n=D.elementFromPoint(e.clientX,e.clientY);b=n&&n.closest('#ikb button');if(!b)return}
  var p=held[e.pointerId]={b:b,x:e.clientX,done:false};b.classList.add('on');if(b.dataset.c&&view!=='emo')bubble(b,b.dataset.c);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
  if(b.dataset.f==='{bs}'){del();p.done=true;p.t=setTimeout(function(){p.i=setInterval(function(){del();refresh()},60)},380)}

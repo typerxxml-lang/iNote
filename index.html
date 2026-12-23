@@ -2192,7 +2192,7 @@ function renderSettings(){
     '<div class="row st"><div class="sl"><span>اسم المجلد</span><small>وعدّاد المهام داخل القائمة</small></div>'+sw('showFolder')+'</div>'+
     '<div class="row st"><div class="sl"><span>تجميع حسب التاريخ</span><small>اليوم، أمس، آخر 7 أيام…</small></div>'+sw('groups')+'</div>'+
   '</div><div class="sec">الكتابة</div><div class="card">'+
-     '<div class="row st"><div class="sl"><span>كيبورد iNote</span><small>عند إيقافه يظهر كيبورد النظام</small></div>'+sw('ikb')+'</div>'+
+     '<div class="row st"><div class="sl"><span>كيبورد iNote <em class="beta-tag">Beta</em></span><small>عند إيقافه يظهر كيبورد النظام</small></div>'+sw('ikb')+'</div>'+
      '<div class="row st"><div class="sl"><span>المدقق الإملائي</span><small>تسطير الكلمات الخاطئة أثناء الكتابة</small></div>'+sw('spell')+'</div>'+
      '<div class="row st"><div class="sl"><span>إحصائيات الملاحظة</span><small>عدد الكلمات والحروف أعلى الملاحظة</small></div>'+sw('showStats')+'</div>'+
      '<div class="row st act mbtn'+(wrOpen?' open':'')+'" id="wrBtn" data-act="wrmore"><span style="flex:1">أخرى</span>'+ic('fwd','mch')+'</div>'+
@@ -2851,7 +2851,10 @@ function newNote(folder,rect,source){
   var n={id:'n'+Date.now(),title:'',body:'',folder:folder||'personal',pinned:false,ts:Date.now(),created:Date.now()};
   notes.unshift(n);save();openNote(n.id,true,rect,source);
 }
-function touchNote(){
+function touchNote(){clearTimeout(window.__tnT);var id=S.open;window.__tnF=function(){window.__tnF=null;clearTimeout(window.__tnT);if(S.open===id)touchNow()};window.__tnT=setTimeout(window.__tnF,350)}
+function tnFlush(){if(window.__tnF)window.__tnF()}
+window.addEventListener('pagehide',tnFlush,true);document.addEventListener('visibilitychange',tnFlush,true);
+function touchNow(){
   var n=byId(S.open);if(!n)return;
   n.title=$('nTitle').value;n.body=serialize();n.ts=Date.now();
   $('nDate').textContent=whenFull(n.ts);stats();save();
@@ -3374,7 +3377,7 @@ function pwAnim(el,kf,o){if(reducedMotion()||!el.animate)return null;try{return 
 function pwMsg(t,bad){pwS.textContent=t||'';pwS.classList.toggle('bad',!!bad)}
 function pwOpen(cfg){
   clearTimeout(PW.t);
-  PW.cfg=cfg;PW.pin='';PW.busy=false;PW.done=false;PW.step=1;PW.first='';PW.on=true;PW.sub=cfg.sub||'';
+  PW.cfg=cfg;PW.tot=0;var fb=document.getElementById('pwForgot');if(fb)fb.remove();PW.pin='';PW.busy=false;PW.done=false;PW.step=1;PW.first='';PW.on=true;PW.sub=cfg.sub||'';
   pwT.textContent=cfg.title||'';pwMsg(PW.sub);
   pwLock.setAttribute('class','pw-lock'+(cfg.mode==='set'?' open':''));
   pwD.className='pw-dots';pwPad.classList.remove('has');
@@ -3441,6 +3444,7 @@ function pwFail(msg,count,after){
   pwAnim(pwLock,[{transform:'scale(1)'},{transform:'scale(.94)',offset:.45},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
   try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
   var locked=false;
+  if(count&&PW.cfg.forgot&&++PW.tot>=5&&!document.getElementById('pwForgot')){var fb=document.createElement('button');fb.type='button';fb.id='pwForgot';fb.textContent=document.documentElement.lang==='en'?'Forgot password?':'هل نسيت كلمة المرور؟';var go=PW.cfg.forgot;fb.onclick=function(){pwClose(null);go()};pwS.after(fb)}
   if(count){PW.fails++;if(PW.fails>=5){PW.fails=0;PW.until=Date.now()+30000;locked=true;pwMsg('محاولات كثيرة، انتظر 30 ثانية',true)}}
   clearTimeout(PW.t);
   PW.t=setTimeout(function(){
@@ -3476,8 +3480,18 @@ function tryOpen(id,rect){
   var n=byId(id);
   if(!n||!n.lock){openNote(id,false,rect);return}
   blurNow();
-  pwOpen({mode:'check',title:'أدخل رمز الملاحظة',sub:n.title||'ملاحظة مقفلة',check:pwCheckFor(n),done:function(ok){if(ok)openNote(id,false,rect)}});
+  pwOpen({mode:'check',title:'أدخل رمز الملاحظة',sub:n.title||'ملاحظة مقفلة',check:pwCheckFor(n),forgot:function(){forgotPin(n,function(){openNote(id,false,rect)})},done:function(ok){if(ok)openNote(id,false,rect)}});
 }
+function forgotPin(n,ok){var en=document.documentElement.lang==='en',m=document.createElement('div');m.id='forgotBox';
+ m.innerHTML='<div><b>'+(en?'Type 3 words from the note':'اذكر ٣ كلمات موجودة بالملاحظة')+'</b><input type="text" autocomplete="off"><p></p><button type="button">'+(en?'Unlock':'تأكيد')+'</button><button type="button">'+(en?'Cancel':'إلغاء')+'</button></div>';
+ document.body.appendChild(m);var inp=m.querySelector('input'),bt=m.querySelectorAll('button');inp.focus();
+ function words(t){return (String(t).toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').match(/[\p{L}\p{N}]{2,}/gu))||[]}
+ bt[1].onclick=function(){m.remove()};
+ bt[0].onclick=function(){var d=document.createElement('template');d.innerHTML=String(n.body||'').replace(/<\/(div|p|li|h\d)>|<br>/g,' $&');var have=new Set(words(d.content.textContent)),title=new Set(words(n.title));
+  var good=new Set(words(inp.value).filter(function(w){return have.has(w)&&!title.has(w)}));
+  if(Date.now()<(n.fgWait||0)){m.querySelector('p').textContent=en?'Wait a minute, then try again':'انتظر دقيقة ثم حاول';return}
+  if(good.size>=3){delete n.lock;delete n.fgWait;delete n.fgN;save();flushNow();renderAll();m.remove();ok()}
+  else{n.fgN=(n.fgN||0)+1;if(n.fgN%3===0)n.fgWait=Date.now()+60000;save();m.querySelector('p').textContent=en?'Those words don\u2019t match':'الكلمات غير صحيحة'}}}
 function setLock(n){
   blurNow();
   pwOpen({mode:'set',title:'أنشئ رمز القفل',sub:'4 أرقام لحماية هذه الملاحظة',done:function(pin){
@@ -4419,8 +4433,10 @@ GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.50</code>','الإصد
   .replace('<h2>الجديد في 9.500.50</h2>','<h2>الجديد في 9.500.70</h2><ul><li><b>كيبورد iOS Beta</b>: إضافة كيبورد iOS تجريبي مع نظام <b>Liquid Glass</b> خاص به.</li><li><b>إصلاح الإشعارات</b>: تحسين عمل الإشعارات ومعالجة مشكلاتها.</li><li><b>نظام الوضع الأفقي</b>: تحسين دعم العرض الأفقي وتكييف الواجهة معه.</li><li><b>إصلاحات وتحسينات التطبيق</b>: معالجة أخطاء متنوعة وتحسين الاستقرار والأداء.</li></ul><h2>الجديد في 9.500.50</h2>');
 GD.en.body=GD.en.body.replace('version <code>9.500.50</code>','version <code>9.500.70</code>')
   .replace('<h2>New in 9.500.50</h2>','<h2>New in 9.500.70</h2><ul><li><b>iOS Beta Keyboard</b>: added an experimental iOS-style keyboard with its own <b>Liquid Glass</b> system.</li><li><b>Notification fixes</b>: improved notification behavior and fixed related issues.</li><li><b>Landscape mode</b>: improved landscape support and adapted the interface to horizontal layouts.</li><li><b>App fixes and improvements</b>: fixed various issues and improved stability and performance.</li></ul><h2>New in 9.500.50</h2>');
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.70</code>','الإصدار <code>9.500.80</code>').replace('<h2>الجديد في 9.500.70</h2>','<h2>الجديد في 9.500.80</h2><ul><li><b>تحسينات الكيبورد</b>: كتابة أسرع، رموز أكثر، وتحديد بالمسافة.</li><li>إصلاح فتح <b>الإيموجي</b> باللغة الإنجليزية وتصميم أجمل لها.</li><li>اقتراحات أذكى مع تصحيح الأخطاء.</li><li><b>هل نسيت كلمة المرور؟</b> للملاحظات المقفلة.</li><li>تحسينات أخرى.</li></ul><h2>الجديد في 9.500.70</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.500.70</code>','version <code>9.500.80</code>').replace('<h2>New in 9.500.70</h2>','<h2>New in 9.500.80</h2><ul><li><b>Keyboard improvements</b>: faster typing, more symbols and Space-bar selection.</li><li>Fixed opening <b>emoji</b> in English, with a nicer design.</li><li>Smarter suggestions with typo fixes.</li><li><b>Forgot password?</b> for locked notes.</li><li>Other improvements.</li></ul><h2>New in 9.500.70</h2>');
 (function(){
-  if(store.get('lg-intro-v950070',0))return;store.set('lg-intro-v950070',1);
+  if(store.get('lg-intro-v950080',0))return;store.set('lg-intro-v950080',1);
   var ch=false;
   notes.forEach(function(n){
     if(!n||n.lock||typeof n.body!=='string')return;
@@ -7637,14 +7653,14 @@ html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 
 <script id="inote-apk-notice-script">
 (function(){
-  var KEY='inote-whatsnew-v950070';
-  var AR=['<b>كيبورد iOS Beta</b> مع نظام <b>Liquid Glass</b> خاص به.','إصلاح وتحسين <b>الإشعارات</b>.','إضافة وتحسين <b>نظام الوضع الأفقي</b>.','<b>إصلاحات وتحسينات</b> عامة على التطبيق.'];
-  var EN=['<b>iOS Beta Keyboard</b> with its own <b>Liquid Glass</b> system.','<b>Notification</b> fixes and improvements.','A new and improved <b>landscape mode</b>.','General <b>app fixes and improvements</b>.'];
+  var KEY='inote-whatsnew-v950080';
+  var AR=['<b>تحسينات الكيبورد</b>: كتابة أسرع، رموز أكثر، وتحديد بالمسافة.', 'إصلاح فتح <b>الإيموجي</b> باللغة الإنجليزية وتصميم أجمل لها.', 'اقتراحات أذكى مع تصحيح الأخطاء.', '<b>هل نسيت كلمة المرور؟</b> للملاحظات المقفلة.', 'تحسينات أخرى.'];
+  var EN=['<b>Keyboard improvements</b>: faster typing, more symbols and Space-bar selection.', 'Fixed opening <b>emoji</b> in English, with a nicer design.', 'Smarter suggestions with typo fixes.', '<b>Forgot password?</b> for locked notes.', 'Other improvements.'];
   function close(){try{localStorage.setItem(KEY,'1')}catch(e){}var m=document.getElementById('inote-apk-notice');if(m)m.classList.remove('on')}
   function show(){
     var en=document.documentElement.lang==='en',li=(en?EN:AR).map(function(x){return '<li>'+x+'</li>'}).join('');
     var modal=document.createElement('div');modal.id='inote-apk-notice';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','ian-title');
-    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.5.7':'تحديث 9.5.7')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
+    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.500.80':'تحديث 9.500.80')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.ian-btn').addEventListener('click',close);
     modal.addEventListener('click',function(e){if(e.target===modal)close()});
@@ -9418,7 +9434,7 @@ try{lang=localStorage.getItem('ikb-lang')||'ar'}catch(e){}
 var K=D.createElement('div');K.id='ikb';K.setAttribute('role','group');K.setAttribute('aria-label','لوحة المفاتيح');D.body.appendChild(K);
 /* زجاج الكيبورد: نسخة حرفية من دالة glass() في التطبيق (نفس الانكسار والسطح) */
 var KBNS='http://www.w3.org/2000/svg',KBXL='http://www.w3.org/1999/xlink',kbg=null;
-var KBBAR={blur:2.2,disp:.42,bz:.47,sat:1.5,br:1.04};
+var KBBAR={blur:3.7,disp:.42,bz:.47,sat:1.5,br:1.04};
 function kbmk(n,a){var e=D.createElementNS(KBNS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
 function kbApply(){var g=kbg;if(!g)return;
  var gk=parseFloat(getComputedStyle(R).getPropertyValue('--gk'))||1,plain=R.classList.contains('plain');
@@ -9527,10 +9543,11 @@ var EM=[
  function emojiToneVariants(c){var b=String(c||'').replace(/\uFE0F/g,'');return TONE_BASES.has(b)?TONE_SET.map(function(t){return b+t}).join(' '):''}
  var ec=0;
 var F={'{bs}':'مسح','{en}':'إدخال','{sh}':'Shift','{s1}':'أرقام ورموز','{s2}':'رموز أكثر','{abc}':'الحروف','{sp}':'مسافة','{lang}':'تغيير اللغة','{emo}':'الإيموجي'};
+var MORE={'.':'… • · ٫ ·','،':', ؛ « »',',':'، ; ‚','؟':'? ¿ ⸮','?':'¿ ؟ ‽','!':'¡ ‼ ⁉','-':'– — ـ • −','_':'‾ ―','/':'\\ ÷ ⁄ |','\\':'/ |','(':'[ { < ﴾ «',')':'] } > ﴿ »','$':'€ £ ¥ ₩ ₽ ¢ ﷼','&':'§ ¶','@':'© ® ™ ℗','"':'“ ” „ « »',"'":'‘ ’ ‚ ` ´','%':'‰ ‱ ٪','+':'± ∑ ＋','=':'≠ ≈ ≤ ≥ ≡ ∞','*':'× ★ ☆ ✦ ∗','#':'№ ♯','^':'↑ ↓ ← → √','~':'≈ ∼','<':'≤ « ‹ ←','>':'≥ » › →','•':'◦ ▪ ▸ ✓ ✗','0':'° ⁰ ∅ ٠','1':'¹ ½ ¼ ١','2':'² ⅔ ٢','3':'³ ¾ ٣',':':'； ∶',';':'؛','€':'$ £ ¥','|':'¦ ‖','[':'【 〔 {',']':'】 〕 }'};
 function key(c){var b=D.createElement('button');b.type='button';b.tabIndex=-1;
  if(F[c]){b.dataset.f=c;b.setAttribute('aria-label',F[c]);b.className='f k-'+c.slice(1,-1)+(c==='{sh}'&&sh?' act':'');
   if(IC[c])b.innerHTML=IC[c];else b.textContent=c==='{s1}'?(lang==='ar'?'١٢٣':'123'):c==='{s2}'?'#+=':c==='{abc}'?(lang==='ar'?'أبج':'ABC'):''}
- else{if(sh&&view==='abc'&&lang==='en'&&/^[a-z]$/.test(c))c=c.toUpperCase();b.dataset.c=c;b.textContent=c;if(ALT[c])b.dataset.h=ALT[c]}
+ else{if(sh&&view==='abc'&&lang==='en'&&/^[a-z]$/.test(c))c=c.toUpperCase();b.dataset.c=c;b.textContent=c;var h=((ALT[c]||'')+' '+(MORE[c]||'')).trim();if(h)b.dataset.h=Array.from(new Set(h.split(/\s+/))).join(' ')}
  return b}
 function row(a,cls){var d=D.createElement('div');d.className='r '+(cls||'');a.forEach(function(c){d.appendChild(key(c))});K.appendChild(d);return d}
 function draw(){K.textContent='';K.dataset.v=view;K.dataset.l=lang;sugEl=null;
@@ -9555,7 +9572,7 @@ function draw(){K.textContent='';K.dataset.v=view;K.dataset.l=lang;sugEl=null;
   else{var seen={};EG[ec].forEach(function(ix){String(EM[ix]||'').split(/\s+/).forEach(function(c){if(c&&!seen[c]){seen[c]=1;list.push(c)}})})}
   if(list.length){
    var at=0;
-   function addEmojiBatch(){var end=Math.min(list.length,at+120),frag=D.createDocumentFragment();for(;at<end;at++){var c=list[at],b=key(c);b.className='emoji-key';b.setAttribute('aria-label',c);var tones=emojiToneVariants(c);if(tones)b.dataset.h=tones;frag.appendChild(b)}e.appendChild(frag)}
+   function addEmojiBatch(){var end=Math.min(list.length,at+60),frag=D.createDocumentFragment();for(;at<end;at++){var c=list[at],b=key(c);b.className='emoji-key';b.setAttribute('aria-label',c);var tones=emojiToneVariants(c);if(tones)b.dataset.h=tones;frag.appendChild(b)}e.appendChild(frag)}
    addEmojiBatch();
    e.addEventListener('scroll',function(){if(e.scrollTop+e.clientHeight>=e.scrollHeight-140&&at<list.length)addEmojiBatch()},{passive:true});
   }else{var em=D.createElement('div');em.className='ikb-emoji-empty';em.textContent=lang==='ar'?'ستظهر هنا الإيموجيات التي تستخدمها':'Your recently used emoji will appear here';e.appendChild(em)}
@@ -9590,12 +9607,26 @@ function enter(){if(!T)return;var e=T,ok=e.dispatchEvent(new KeyboardEvent('keyd
  e.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',keyCode:13,bubbles:true}))}
 function move(left){if(!T)return;if(T.isContentEditable){var q=getSelection();if(q.modify)q.modify('move',left?'left':'right','character');return}
  var p=T.selectionStart;if(p==null)return;var f=(getComputedStyle(T).direction==='rtl')===left;p=Math.max(0,p+(f?1:-1));T.setSelectionRange(p,p)}
+var SA=null,HL=[];
+/* لا ننشئ تحديدًا حقيقيًا أثناء السحب: النظام يقطع اللمسة إذا ظهر */
+function unpaint(){HL.forEach(function(d){d.remove()});HL=[]}
+function paint(){unpaint();var g=D.createRange();g.setStart(SA.an,SA.ao);g.collapse(true);
+ if(g.comparePoint(SA.fn,SA.fo)<0)g.setStart(SA.fn,SA.fo);else g.setEnd(SA.fn,SA.fo);
+ Array.prototype.forEach.call(g.getClientRects(),function(c){if(!c.width)return;var d=D.createElement('div');
+ d.style.cssText='position:fixed;pointer-events:none;z-index:99999;border-radius:3px;background:rgba(10,132,255,.32);left:'+c.left+'px;top:'+c.top+'px;width:'+c.width+'px;height:'+c.height+'px';D.body.appendChild(d);HL.push(d)})}
+function extend(left){if(!T)return;
+ if(T.isContentEditable){var q=getSelection();if(!q.modify||!q.rangeCount)return;if(!SA)SA={an:q.anchorNode,ao:q.anchorOffset,fn:q.focusNode,fo:q.focusOffset};
+  q.collapse(SA.fn,SA.fo);q.modify('move',left?'left':'right','character');if(T.contains(q.focusNode)){SA.fn=q.focusNode;SA.fo=q.focusOffset}else q.collapse(SA.fn,SA.fo);paint();return}
+ if(T.selectionStart==null)return;if(!SA)SA={ao:T.selectionStart,fo:T.selectionEnd};
+ SA.fo=Math.max(0,Math.min(T.value.length,SA.fo+((getComputedStyle(T).direction==='rtl')===left?1:-1)));T.setSelectionRange(SA.fo,SA.fo)}
+function commitSel(){unpaint();var x=SA;SA=null;if(!x||!T)return;
+ if(T.isContentEditable)getSelection().setBaseAndExtent(x.an,x.ao,x.fn,x.fo);else T.setSelectionRange(Math.min(x.ao,x.fo),Math.max(x.ao,x.fo),x.fo<x.ao?'backward':'forward')}
 function run(f){
  if(f==='{en}')enter();else if(f==='{sp}')ins(' ');else if(f==='{tab}')ins('\t');else if(f==='{hide}'){if(T)T.blur();hide()}
  else if(f==='{sh}'){var n=Date.now();sh=sh===2?0:(n-shT<320?2:sh?0:1);shT=n;draw()}
  else if(f==='{lang}'){lang=lang==='ar'?'en':'ar';sh=0;view='abc';try{localStorage.setItem('ikb-lang',lang)}catch(e){}draw()}
  else if(f.indexOf('{cat')===0){ec=+f.slice(4,-1);draw()}else{view=f.slice(1,-1);draw()}}
-function rememberEmoji(c){if(!c||!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(c))return;try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');a=a.filter(function(x){return x!==c});a.unshift(c);localStorage.setItem('ikb-recent-emoji',JSON.stringify(a.slice(0,60)))}catch(e){}}
+function rememberEmoji(c){if(!c||!/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(c))return;try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');a=a.filter(function(x){return x!==c});a.unshift(c);localStorage.setItem('ikb-recent-emoji',JSON.stringify(a.slice(0,60)))}catch(e){}}
 function recentEmojis(){try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}).slice(0,60):[]}catch(e){return []}}
 function type(c){var we=view==='emo';if(we)rememberEmoji(c);ins(c);if(sh===1){sh=0;draw()}refresh();if(we&&T&&!K.classList.contains('open'))show(T)}
 /* ---- اقتراحات حقيقية + حساب المسائل ---- */
@@ -9725,11 +9756,13 @@ var learnSaveT=0,learnSnapshot='',learnBoundary=0;
 function learnText(txt){if(txt.indexOf(learnSnapshot)!==0){learnSnapshot=txt;learnBoundary=Math.max(0,txt.length-500);return}var added=txt.slice(learnSnapshot.length);learnSnapshot=txt;if(!/[\s\n]$/.test(added))return;var chunk=txt.slice(learnBoundary),a=wordTokens(txt),before=wordTokens(txt.slice(0,learnBoundary)),fresh=wordTokens(chunk),z=loadLearned();learnBoundary=txt.length;if(!fresh.length)return;var all=before.slice(-2).concat(fresh),offset=all.length-fresh.length;for(var i=offset;i<all.length;i++){var w=all[i],k=w.toLowerCase();z.freq[k]=Math.min(500,(z.freq[k]||0)+1);if(!z.disp[k])z.disp[k]=w;if(i){var p=all[i-1].toLowerCase(),bk=p+'|'+k;z.bi[bk]=Math.min(100,(z.bi[bk]||0)+1)}if(i>1){var tk=all[i-2].toLowerCase()+'|'+all[i-1].toLowerCase()+'|'+k;z.tri[tk]=Math.min(100,(z.tri[tk]||0)+1)}}clearTimeout(learnSaveT);learnSaveT=setTimeout(function(){try{localStorage.setItem('ikb-learn-'+lang,JSON.stringify(z))}catch(e){}},500)}
 function buildModel(txt){var a=wordTokens(txt).slice(-1400),freq=Object.create(null),disp=Object.create(null),bi=Object.create(null),tri=Object.create(null);for(var i=0;i<a.length;i++){var k=a[i].toLowerCase();freq[k]=(freq[k]||0)+1;if(!disp[k])disp[k]=a[i];if(i){var p=a[i-1].toLowerCase(),b=p+'|'+k;bi[b]=(bi[b]||0)+1}if(i>1){var t=a[i-2].toLowerCase()+'|'+a[i-1].toLowerCase()+'|'+k;tri[t]=(tri[t]||0)+1}}return {freq:freq,disp:disp,bi:bi,tri:tri}}
 function mergeCount(a,b){var o=Object.create(null),k;for(k in a)o[k]=a[k];for(k in b)o[k]=(o[k]||0)+b[k];return o}
+function near(a,b){if(Math.abs(a.length-b.length)>1)return false;var i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))}
+var ENX="the and you that have for not with this but from they will would there their what about which when make can like time just know people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most need today tomorrow meeting note remember please thanks great really should before where why".split(' ');
 function suggest(c){
  var t=c?c.text:'',pre=tailWord(t),base=pre?t.slice(0,t.length-pre.length):t,past=wordTokens(base),pv=past.length?past[past.length-1].toLowerCase():'',pp=past.length>1?past[past.length-2].toLowerCase():'',lp=pre.toLowerCase();
- var local=buildModel(getText()),z=loadLearned(),freq=mergeCount(local.freq,z.freq),bi=mergeCount(local.bi,z.bi),tri=mergeCount(local.tri,z.tri),disp=Object.assign(Object.create(null),z.disp,local.disp),pool=Object.create(null),k;
+ var local=model(),z=loadLearned(),freq=mergeCount(local.freq,z.freq),bi=mergeCount(local.bi,z.bi),tri=mergeCount(local.tri,z.tri),disp=Object.assign(Object.create(null),z.disp,local.disp),pool=Object.create(null),k;
  function add(w,score,kind){if(!w)return;var key=w.toLowerCase(),old=pool[key];if(!old||score>old.score)pool[key]={word:(disp[key]||w),score:score,kind:kind}}
- var common=COMMON[lang]||[];
+ var common=COMMON[lang]||[];if(lang==='en')common=common.concat(ENX);
  if(pre){
   for(k in freq){if(k.indexOf(lp)===0&&k!==lp){var f=freq[k]||0,context=(bi[(pv||'')+'|'+k]||0),triContext=(tri[(pp||'')+'|'+(pv||'')+'|'+k]||0);add(disp[k]||k,7+Math.log(1+f)*2.2+context*4+triContext*7-Math.max(0,k.length-lp.length-7)*.22,'prefix')}}
   for(var i=0;i<common.length;i++){var cw=common[i],ck=cw.toLowerCase();if(ck.indexOf(lp)===0&&ck!==lp)add(cw,3+Math.max(0,5-ck.length)*.08,'common')}
@@ -9738,6 +9771,7 @@ function suggest(c){
   if(pp){for(k in tri){var bits=k.split('|');if(bits.length===3&&bits[0]===pp&&bits[1]===pv)add(disp[bits[2]]||bits[2],6+Math.log(1+tri[k])*4,'trigram')}}
   for(var j=0;j<common.length;j++){var cw2=common[j];if(cw2.toLowerCase()!==pv)add(cw2,1.2+(freq[cw2.toLowerCase()]||0)*.1,'common')}
  }
+ if(lp.length>2&&!freq[lp])common.concat(Object.keys(freq)).forEach(function(w){var l=w.toLowerCase();if(l!==lp&&near(lp,l))add(disp[l]||w,6+Math.log(1+(freq[l]||0)),'fix')});
  var arr=Object.keys(pool).map(function(k){return pool[k]}).sort(function(a,b){return b.score-a.score}),seen=Object.create(null),res=[];
  for(var n=0;n<arr.length&&res.length<3;n++){var w=arr[n].word,lk=w.toLowerCase();if(seen[lk]||lk===lp)continue;if(lang==='en'?!/^[A-Za-z'’]+$/.test(w):!/^[\u0600-\u06FF\u200c]+$/.test(w))continue;seen[lk]=1;res.push(w)}
  return res}
@@ -9779,9 +9813,10 @@ function doRefresh(){
  updSug(c);
  if(window.__ikbH!==K.offsetHeight)sync(K.offsetHeight);
 }
-function refresh(){clearTimeout(refreshT);refreshT=setTimeout(doRefresh,40)}
+function refresh(){clearTimeout(refreshT);refreshT=setTimeout(doRefresh,140)}
 /* ---- تشغيل المحرك ---- */
-D.addEventListener('input',function(){if(T)learnText(getText());refresh()},true);
+D.addEventListener('input',function(){clearTimeout(learnT);learnT=setTimeout(function(){if(T)learnText(getText())},600);refresh()},true);var learnT,mc0=null,mcT=0;
+function model(){var n=Date.now();if(!mc0||mc0.t!==T||n-mcT>2500){mc0=buildModel(getText());mc0.t=T;mcT=n}return mc0}
 D.addEventListener('keyup',function(){refresh()},true);
 D.addEventListener('selectionchange',function(){try{var t=String(window.getSelection());if(t&&t.length)lastSel=t}catch(e){}refresh()});
 D.addEventListener('copy',function(){try{var t=String(window.getSelection())||lastSel;if(t&&t.trim()){K.dataset.clip=t.trim().slice(0,300);refresh()}}catch(e){}},true);
@@ -9801,26 +9836,34 @@ function bubble(b,t){unpop();var r=b.getBoundingClientRect();pop=D.createElement
 var base=draw;draw=function(){unpop();base();if(K.classList.contains('open'))sync(K.offsetHeight)};
 /* ---- اللمس ---- */
 function markEmojiClickSkip(b){if(!b)return;b.dataset.skipEmojiClick='1';setTimeout(function(){if(b.dataset.skipEmojiClick)delete b.dataset.skipEmojiClick},650)}
-function end(id,go){var p=held[id];if(!p)return;delete held[id];clearTimeout(p.t);clearInterval(p.i);p.b.classList.remove('on');unpop();K.classList.remove('kb-drag');
+function end(id,go){var p=held[id];if(!p)return;delete held[id];clearTimeout(p.pt);clearTimeout(p.t);clearInterval(p.i);p.b.classList.remove('on');unpop();K.classList.remove('kb-drag');
  if(p.emoji){if(!go)return;if(p.alt)type(p.alt);else if(!p.done)type(p.b.dataset.c||p.b.textContent);markEmojiClickSkip(p.b);return}
- if(!go||p.done)return;var d=p.b.dataset;if(p.alt)type(p.alt);else if(d.m)mathGo();else if(d.p){var t=K.dataset.clip||'';delete K.dataset.clip;if(t)ins(t);refresh()}else if(d.w)pickSug(d.w);else if(d.c)type(d.c);else run(d.f)}
+ if(p.sel){commitSel();return}if(!go||p.done)return;var d=p.b.dataset;if(p.alt)type(p.alt);else if(d.m)mathGo();else if(d.p){var t=K.dataset.clip||'';delete K.dataset.clip;if(t)ins(t);refresh()}else if(d.w)pickSug(d.w);else if(d.c)type(d.c);else run(d.f)}
 function alts(p){bubble(p.b,'');pop.className='alts';s(p.b.dataset.h).forEach(function(c){var x=D.createElement('span');x.textContent=c;pop.appendChild(x)});
  var r=p.b.getBoundingClientRect(),m=pop.offsetWidth/2+4;pop.style.left=Math.max(m,Math.min(innerWidth-m,r.left+r.width/2))+'px';pick(p,r.left+r.width/2)}
 function pick(p,x){var best,bd=1e9;pop.querySelectorAll('span').forEach(function(n){var r=n.getBoundingClientRect(),d=Math.abs(x-r.left-r.width/2);n.className='';if(d<bd){bd=d;best=n}});best.className='sel';p.alt=best.textContent}
 K.addEventListener('pointerdown',function(e){var scrollArea=e.target.closest&&e.target.closest('.emg,.cats');if(scrollArea){var tb=e.target.closest&&e.target.closest('button');if(tb)e.preventDefault();var eb=e.target.closest&&e.target.closest('.emg button.emoji-key');if(eb){var ep=held[e.pointerId]={b:eb,x:e.clientX,y:e.clientY,done:false,emoji:true};if(eb.dataset.h)ep.t=setTimeout(function(){if(held[e.pointerId]===ep&&!ep.done)alts(ep)},430)}return}e.preventDefault();e.stopPropagation();var b=e.target.closest('button');if(!b)return;
+if(selOn())return;for(var hi in held){var sp=held[hi];if(sp.b.dataset.f==='{sp}'&&b.dataset.f==='{en}'){sp.sel=1;sp.done=true;SA=null;try{sp.b.setPointerCapture(+hi)}catch(x){}K.classList.add('kb-drag');try{navigator.vibrate(12)}catch(x){}return}}
  Object.keys(held).forEach(function(i){end(i,true)});if(!b.isConnected){var n=D.elementFromPoint(e.clientX,e.clientY);b=n&&n.closest('#ikb button');if(!b)return}
- var p=held[e.pointerId]={b:b,x:e.clientX,done:false};b.classList.add('on');if(b.dataset.c&&view!=='emo')bubble(b,b.dataset.c);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
+ var p=held[e.pointerId]={b:b,x:e.clientX,done:false};if(b.dataset.f==='{sp}')try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('on');if(b.dataset.c&&view!=='emo')p.pt=setTimeout(function(){if(held[e.pointerId]===p&&!pop)bubble(b,b.dataset.c)},130);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
  if(b.dataset.f==='{bs}'){del();p.done=true;p.t=setTimeout(function(){p.i=setInterval(function(){del();refresh()},60)},380)}
  else if(b.dataset.h)p.t=setTimeout(function(){alts(p)},380)});
-K.addEventListener('pointermove',function(e){var p=held[e.pointerId];if(p&&p.emoji){if(p.alt&&pop){pick(p,e.clientX);return}if(Math.abs(e.clientX-p.x)>9||Math.abs(e.clientY-p.y)>9){clearTimeout(p.t);p.done=true}return}if(p&&p.alt&&pop){pick(p,e.clientX);return}if(!p||p.b.dataset.f!=='{sp}')return;var dx=e.clientX-p.x;
+K.addEventListener('pointermove',function(e){var p=held[e.pointerId];if(p&&p.emoji){if(p.alt&&pop){pick(p,e.clientX);return}if(Math.abs(e.clientX-p.x)>9||Math.abs(e.clientY-p.y)>9){clearTimeout(p.t);p.done=true}return}if(p&&p.alt&&pop){pick(p,e.clientX);return}if(!p||p.b.dataset.f!=='{sp}')return;p.lx=e.clientX;var dx=e.clientX-p.x;
   if(Math.abs(dx)>=10){var st=Math.trunc(dx/10);p.x+=st*10;p.done=true;
    if(!p.drag){p.drag=1;K.classList.add('kb-drag')}
-   for(var i=0;i<Math.abs(st);i++)move(st<0);return}
+   for(var i=0;i<Math.abs(st);i++)p.sel?extend(st<0):move(st<0);return}
   if(Math.abs(dx)>4&&!p.drag){p.drag=1;K.classList.add('kb-drag')}});
-K.addEventListener('pointerup',function(e){end(e.pointerId,true)});K.addEventListener('pointercancel',function(e){end(e.pointerId,false)});
+K.addEventListener('pointerup',function(e){end(e.pointerId,true)});K.addEventListener('pointercancel',function(e){var p=held[e.pointerId];if(p&&p.sel)return;end(e.pointerId,false)});
+function selOn(){for(var i in held)if(held[i].sel)return held[i]}
+K.addEventListener('touchmove',function(e){for(var i in held)if(held[i].b.dataset.f==='{sp}'){e.preventDefault();return}},{passive:false});
+K.addEventListener('click',function(e){if(selOn()){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* إنهاء التحديد فقط عند رفع كل الأصابع أو إصبع المسافة */
+function selEnd(e){for(var i in held){var p=held[i];if(p.sel&&!e.touches.length)end(i,true)}}
+document.addEventListener('touchend',selEnd,true);
+setInterval(function(){var p=selOn();if(!p||p.lx==null)return;if(p.lx<36)extend(true);else if(p.lx>innerWidth-36)extend(false)},90);
 K.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!K.contains(b))return;if(b.classList.contains('emoji-key')){e.preventDefault();e.stopPropagation();if(b.dataset.skipEmojiClick){delete b.dataset.skipEmojiClick;return}type(b.dataset.c||b.textContent);return}if(b.dataset.f&&b.dataset.f.indexOf('{cat')===0){e.preventDefault();e.stopPropagation();run(b.dataset.f);return}if(b.classList.contains('emoji-abc')){e.preventDefault();e.stopPropagation();view='abc';draw()}},false);
 /* ---- الإظهار ومنع كيبورد الجهاز ---- */
-function sync(h){window.__ikbH=h;R.classList.toggle('ikb-open',h>0);if(window.__kbSoon)window.__kbSoon()}
+function sync(h){window.__ikbH=h;R.style.setProperty('--ikbh',h+'px');R.classList.toggle('ikb-open',h>0);if(window.__kbSoon)window.__kbSoon()}
 function show(e){if(off())return;if(T!==e){T=e;view=(e.type==='number'||e.type==='tel'||e.inputMode==='numeric')?'num':'abc';draw()}else if(!K.firstChild)draw();K.classList.add('open');shape();sync(K.offsetHeight)}
 function hide(){unpop();K.classList.remove('open');sync(0)}
 var Q='input,textarea,[contenteditable]:not([contenteditable="false"])';
@@ -9995,5 +10038,40 @@ html #ikb[data-l="en"] .emoji-foot,html #ikb[data-l="en"] .cats{direction:ltr!im
   html #ikb .emoji-foot .emoji-util{width:36px!important;height:36px!important;flex-basis:36px!important}
   html #ikb .emoji-foot .emoji-abc{height:30px!important;min-height:30px!important}
 }
+</style>
+<style id="v950080">
+html #ikb{border-radius:46px 46px 0 0!important;corner-shape:round!important;-webkit-backdrop-filter:blur(18px) saturate(1.9);backdrop-filter:blur(18px) saturate(1.9)}
+html #ikb:not(.open){transition:translate .34s cubic-bezier(.4,0,.6,1),visibility 0s .34s}
+html #ikb.open{transition:translate .46s cubic-bezier(.22,1,.36,1)}
+html #ikb button[data-c="ر.س"]{font-size:14px!important}
+html #ikb-pop{border-radius:20px!important;corner-shape:squircle;min-width:56px;box-shadow:0 8px 26px rgba(0,0,0,.22)}
+html #ikb .emg button.emoji-key{font-size:31px!important;border-radius:14px!important;corner-shape:squircle}
+html #ikb .emoji-title{font-size:12.5px;font-weight:700;opacity:.55;text-transform:uppercase}
+html #ikb .cats button.cat.sel{border-radius:50%!important}
+#ikb-sel{position:fixed;left:50%;translate:-50% 0;z-index:100002;display:flex;white-space:nowrap;border-radius:18px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+#ikb-sel button{border:0;background:none;color:var(--fg);font:600 14px var(--font);padding:12px 14px}
+.beta-tag{font:700 10px var(--font);font-style:normal;color:var(--acc,#0A84FF);border:1px solid currentColor;border-radius:6px;padding:1px 5px;margin-inline-start:5px}
+#pwForgot{border:0;background:none;color:#0A84FF;font:600 14px var(--font);padding:8px}
+#forgotBox{position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:12vh 20px}
+#forgotBox div{width:100%;max-width:340px;background:var(--card);color:var(--fg);border-radius:26px;padding:18px;text-align:center}
+#forgotBox input{width:100%;box-sizing:border-box;margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--sep);background:none;color:inherit;font:16px var(--font)}
+#forgotBox p{color:#FF453A;font-size:13px;min-height:18px;margin:6px}
+#forgotBox button{border:0;background:none;color:#0A84FF;font:600 15px var(--font);padding:8px 16px}
+html.ikb-open #formatRibbon{position:fixed!important;top:auto!important;bottom:calc(var(--ikbh,300px) + 66px)!important}
+@media (min-width:700px) and (min-height:600px){html #ikb{--kh:min(64px,7vh);padding-inline:max(14px,6vw)!important}html #ikb button{font-size:23px}}
+@media (orientation:landscape) and (max-height:520px){html #ikb{--kh:min(38px,9.4vh);padding-inline:max(56px,env(safe-area-inset-left),env(safe-area-inset-right))!important}html #ikb .r{gap:6px;margin-top:4px}}
+</style>
+<script id="v950080-js">(function(){var K=document.getElementById('ikb');if(!K)return;var sw=0,d=null;
+new MutationObserver(function(){sw=Date.now()}).observe(K,{attributes:true,attributeFilter:['data-v']});
+K.addEventListener('click',function(e){if(Date.now()-sw<450){e.preventDefault();e.stopImmediatePropagation()}},true);
+var G=document.createElement('div');G.className='kb-grab';function grab(){if(G.parentNode!==K)K.appendChild(G)}grab();new MutationObserver(grab).observe(K,{childList:true});
+G.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();d={id:e.pointerId,y:e.clientY,v:0};try{G.setPointerCapture(e.pointerId)}catch(x){}K.style.transition='none'});
+G.addEventListener('pointermove',function(e){if(d&&e.pointerId===d.id){d.v=Math.max(0,e.clientY-d.y);K.style.translate='0 '+d.v+'px'}});
+function up(e){if(!d||e.pointerId!==d.id)return;var v=d.v;d=null;K.style.transition='';if(v>24){var a=document.activeElement;if(a&&a.blur)a.blur();K.classList.remove('open');document.documentElement.classList.remove('ikb-open');window.__ikbH=0;if(window.__kbSoon)window.__kbSoon()}K.style.translate=''}
+G.addEventListener('pointerup',up);G.addEventListener('pointercancel',up)})();</script>
+<style id="v950080b">
+html #ikb .kb-grab{position:absolute;top:0;left:50%;translate:-50% 0;width:140px;height:20px;touch-action:none!important;z-index:5}
+html #ikb .kb-grab::after{content:"";position:absolute;top:6px;left:50%;margin-left:-20px;width:40px;height:5px;border-radius:99px;background:var(--fg);opacity:.16}
+@media (orientation:landscape) and (max-height:520px){html #ikb{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))!important}html #ikb .r{gap:7px}}
 </style>
 </body></html>

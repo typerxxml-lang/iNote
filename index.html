@@ -553,6 +553,9 @@ html.reduce #app *,html.reduce #app *::before,html.reduce #app *::after{transiti
 
 .lb{position:absolute;inset:0;z-index:400;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:14px}.lb.on{display:flex}
 .lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:18px}
+.lb-save{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;min-width:116px;padding:0 20px;border:0;border-radius:999px;background:rgba(58,58,62,.66);color:#fff;font:650 15px var(--font);letter-spacing:.1px;-webkit-backdrop-filter:blur(calc(18px*var(--gk,1))) saturate(1.65);backdrop-filter:blur(calc(18px*var(--gk,1))) saturate(1.65);box-shadow:0 8px 26px rgba(0,0,0,.32),inset 0 .6px 0 rgba(255,255,255,.34),inset 0 0 0 .35px rgba(255,255,255,.18);transform:translateX(-50%);transition:transform .4s var(--sp),background .25s,box-shadow .35s var(--sp);-webkit-tap-highlight-color:transparent}
+.lb-save .ic{width:18px;height:18px;flex:none;stroke-width:2}
+.lb-save:active{transform:translateX(-50%) scale(.92) translateY(2px);background:rgba(82,82,86,.78)}
 .dtxt{font-size:16px;line-height:1.9;padding-bottom:20px;user-select:text}.dtxt h3{margin:24px 0 4px;font-size:18px}.dtxt p{margin:0 0 8px;color:var(--fg2)}
 
 /* ===================== v4 ===================== */
@@ -897,7 +900,7 @@ html.reduce .pw *,html.reduce .pw{animation:none!important;transition-duration:.
     <div class="topbar"><button class="glass btn circle" id="lgBack" aria-label="رجوع"><svg class="ic" style="stroke-width:2.4"><use href="#i-back"/></svg></button></div>
     <div class="swipe"></div>
   </section>
-  <div class="lb" id="lb"><img id="lbImg" alt=""></div>
+  <div class="lb" id="lb"><img id="lbImg" alt=""><button class="glass btn lb-save" id="lbSave" type="button"><svg class="ic" style="width:18px;height:18px"><use href="#i-download"/></svg><span id="lbSaveText">حفظ</span></button></div>
   <input type="file" id="fImg" class="file-picker" accept="image/*" multiple aria-label="اختيار صور">
   <input type="file" id="fBg" class="file-picker" accept="image/*" aria-label="اختيار صورة للخلفية">
   <input type="file" id="fAny" class="file-picker" multiple aria-label="اختيار ملفات">
@@ -2023,7 +2026,7 @@ function openAtt(id){
   var n=byId(S.open),a=n&&(n.atts||[]).filter(function(x){return x.id===id})[0];if(!a)return;
   fget(id).then(function(b){if(!b||b===true)return toast('تعذّر فتح الملف');
     var u=urls[id]||(urls[id]=URL.createObjectURL(b));
-    if(/^image\//.test(a.type)){$('lbImg').src=u;$('lb').classList.add('on');return}
+    if(/^image\//.test(a.type)){window.__lbImageDownload={url:u,name:a.name||'iNote-image',type:a.type||b.type||'image/jpeg'};$('lbSaveText').textContent=L('حفظ','Save');$('lbImg').src=u;$('lb').classList.add('on');return}
     var l=document.createElement('a');l.href=u;l.rel='noopener';if(/pdf|^text|^video|^audio/.test(a.type))l.target='_blank';else l.download=a.name;
     document.body.appendChild(l);l.click();l.remove()});
 }
@@ -3783,7 +3786,21 @@ var _dLG=doAct;doAct=function(a){
   });
   picker.addEventListener('cancel',function(){this.value=''});
 });
-$('lb').addEventListener('click',function(){$('lb').classList.remove('on');$('lbImg').removeAttribute('src')});
+$('lbSave').addEventListener('click',function(e){
+  e.preventDefault();e.stopPropagation();
+  var d=window.__lbImageDownload;if(!d||!d.url){toast(L('تعذّر حفظ الصورة','Could not save image'));return}
+  var name=String(d.name||'iNote-image').replace(/[\\/:*?"<>|]+/g,' ').trim()||'iNote-image';
+  if(!/\.[a-z0-9]{2,5}$/i.test(name)){var ext=(String(d.type||'').split('/')[1]||'jpg').replace('jpeg','jpg').replace(/[^a-z0-9]/gi,'');name+='.'+(ext||'jpg')}
+  try{
+    /* Match iNote's established export/download flow and keep the blob URL alive
+       long enough for Android WebView to process the download. */
+    var a=document.createElement('a');a.href=d.url;a.download=name;a.rel='noopener';a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){try{a.remove()}catch(_){}},1500);
+    toast(L('بدأ حفظ الصورة','Image download started'));
+  }catch(err){console.error('Image download failed:',err);toast(L('تعذّر حفظ الصورة','Could not save image'))}
+},true);
+$('lb').addEventListener('click',function(){$('lb').classList.remove('on');$('lbImg').removeAttribute('src');window.__lbImageDownload=null});
 $('fImp').addEventListener('change',function(){
   var f=this.files&&this.files[0];this.value='';if(!f)return;var r=new FileReader();
   r.onload=function(){

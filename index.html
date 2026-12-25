@@ -1663,7 +1663,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,ikb:true,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.500.70';
+var INOTE_VER='9.600.00';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -1681,7 +1681,7 @@ function whenFull(ts){return fmt({day:'numeric',month:'long',year:'numeric'},ts)
 function groupOf(n){if(n.pinned)return 'المثبتة';var a=ageDays(n.ts);return a<1?'اليوم':a<2?'أمس':a<8?'آخر 7 أيام':a<31?'آخر 30 يومًا':'أقدم'}
 function cnt(n){if(document.documentElement.lang==='en')return n===0?'No notes':n===1?'1 note':n+' notes';return n===0?'لا توجد ملاحظات':n===1?'ملاحظة واحدة':n===2?'ملاحظتان':n<=10?n+' ملاحظات':n+' ملاحظة'}
 function plainBody(html){var d=document.createElement('div');d.innerHTML=html||'';qa('.att-blk',d).forEach(function(e){e.remove()});return textOf(d.innerHTML)}
-function bodyHTML(value){if(/<\/?(?:b|strong|i|em|u|s|strike|del|mark|span|div|p|ul|ol|li|blockquote|hr|br|label|input|font|img|h[1-6])\b/i.test(value||''))return value;return esc(value||'').replace(/\n/g,'<br>')}
+function bodyHTML(value){if(/<\/?(?:b|strong|i|em|u|s|strike|del|mark|span|div|p|ul|ol|li|blockquote|hr|br|label|input|font|img|table|a|audio|h[1-6])\b/i.test(value||''))return value;return esc(value||'').replace(/\n/g,'<br>')}
 function snip(n){var t=plainBody(n.body);if(t)return t;var a=(n.atts||[]).length;return a?(a===1?'مرفق واحد':a+' مرفقات'):'لا يوجد نص إضافي'}
 function sorted(list){var l=list.slice(),k=S.sort;
   if(k==='title')l.sort(function(a,b){return (a.title||'').localeCompare(b.title||'',L('ar','en'))});
@@ -2089,9 +2089,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.70</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 20 ديسمبر 2026 · الإصدار 9.500.70</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.500.70';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 25 ديسمبر 2026 · الإصدار 9.600.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 25 ديسمبر 2026 · الإصدار 9.600.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.600.00';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -2103,14 +2103,14 @@ function aboutDoc(){
     '<h3>'+L('الملاحظات المحذوفة','Deleted notes')+'</h3><p>'+L('تُحذف الملاحظات المحذوفة نهائيًا بعد '+days+' يومًا.','Deleted notes are permanently removed after '+days+' days.')+'</p>'+
     '<p style="margin-top:18px"><a href="https://t.me/+Upul7Z6Cq1M3ZWJk" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:700">'+L('انضم إلينا في تلغرام! سترى كل الجديد','Join us on Telegram! See everything new')+'</a></p>'];
 }
-function openDoc(k){var d=k==='about'?aboutDoc():DOCS[k];if(!d)return;$('dTitle').textContent=d[0];$('dBody').innerHTML=d[1];push($('pDoc'));var sc=$('pDoc').querySelector('.scroll');if(sc)sc.scrollTop=0}
+function openDoc(k,rect){var d=k==='about'?aboutDoc():DOCS[k];if(!d)return;$('dTitle').textContent=d[0];$('dBody').innerHTML=d[1];push($('pDoc'),rect||null);var sc=$('pDoc').querySelector('.scroll');if(sc)sc.scrollTop=0}
 function setPerfSaving(on, enableMotion){
   if(on&&!cfg.perfSaved){cfg.perfSaved={motion:cfg.motion,refract:cfg.refract,gb:cfg.gb,gt:cfg.gt};cfg.motion=false;cfg.refract=false;cfg.gb=0;cfg.gt=0}
   if(!on&&cfg.perfSaved){Object.assign(cfg,cfg.perfSaved);delete cfg.perfSaved}
   if(enableMotion)cfg.motion=true;
   saveCfg();applyCfg();syncSettings(false);
 }
-function doAct(a){
+function doAct(a,rect){
   if(a==='perfSave'){setPerfSaving(!cfg.perfSaved);return}
   if(a==='perfPage'){
     var title=L('الحركة والتأثيرات','Motion and effects'),row=$('perfRow');
@@ -2123,7 +2123,7 @@ function doAct(a){
   else if(a==='install'){if(dip){dip.prompt();dip=null;renderSettings()}}
   else if(a==='newfolder'){askDialog({title:L('مجلد جديد','New folder'),msg:L('اختر اسمًا للمجلد','Choose a name for the folder'),input:{ph:L('اسم المجلد','Folder name'),max:30},ok:L('إنشاء','Create')},function(nm){FOLDERS.push({id:'c'+Date.now(),name:nm.trim().slice(0,30)});saveF();renderAll();toast(L('تم إنشاء المجلد','Folder created'))})}
   else if(a==='emptytrash'){if(trash.length)askDialog({title:L('إفراغ المحذوفة؟','Empty Recently Deleted?'),msg:L('سيتم حذف '+trash.length+' ملاحظة نهائيًا ولا يمكن التراجع.',trash.length+(trash.length===1?' note':' notes')+' will be permanently deleted. This can’t be undone.'),ok:L('حذف نهائيًا','Delete'),danger:true},function(){trash.forEach(purge);trash=[];save();renderAll();toast(L('تم إفراغ المحذوفة','Recently Deleted emptied'))})}
-  else if(a.indexOf('doc-')===0)openDoc(a.slice(4));
+  else if(a.indexOf('doc-')===0)openDoc(a.slice(4),rect);
 }
 /* ---------- render ---------- */
 var ri=0;
@@ -3526,7 +3526,7 @@ $('app').addEventListener('click',function(e){
     return;
   }
   var t=e.target.closest('[data-folder],[data-sw],[data-seg] button,[data-acc],[data-act]');if(!t)return;
-  if(t.dataset.act){doAct(t.dataset.act)}
+  if(t.dataset.act){doAct(t.dataset.act,t.closest&&t.closest('#sSettings')?t.getBoundingClientRect():null)}
   else if(t.dataset.folder){openFolder(t.dataset.folder,t.getBoundingClientRect())}
   else if(t.dataset.acc){setAccent(t.dataset.acc)}
   else if(t.dataset.sw){var k=t.dataset.sw;cfg[k]=!cfg[k];saveCfg();applyCfg();syncSettings(true)}
@@ -3648,10 +3648,10 @@ function thBuild(){
 }
 thBuild();
 $('thBack').addEventListener('click',function(){BT=1;pop()});
-var _dTH=doAct;doAct=function(a){
+var _dTH=doAct;doAct=function(a,rect){
   if(a==='theme'){thBuild();var row=$('thRow');push($('pTH'),row&&row.isConnected?row.getBoundingClientRect():null);try{syncSettings(false)}catch(e){}return}
   if(a==='threset'){setAccent('yellow');var nb=document.querySelector('#pTH [data-inote-bg="none"]');if(nb)nb.click();syncSettings(false);thPulse();return}
-  _dTH(a)
+  _dTH(a,rect)
 };
 function thPulse(){
   if(reducedMotion())return;
@@ -3765,14 +3765,14 @@ function openLG(){
 }
 $('perfBack').addEventListener('click',function(){var row=$('perfRow');pop(row&&row.isConnected?row.getBoundingClientRect():null)});
 $('lgBack').addEventListener('click',function(){var row=$('lgRow');pop(row&&row.isConnected?row.getBoundingClientRect():null)});
-var _dLG=doAct;doAct=function(a){
+var _dLG=doAct;doAct=function(a,rect){
   if(a==='lg'){openLG();return}
   if(a==='lgadv'){var c=$('lgAdv'),o=c.classList.toggle('open'),h=$('lgAdvRow');h.setAttribute('aria-expanded',String(o));if(o)setTimeout(function(){var b=$('lgAdvB');if(b&&c.classList.contains('open'))b.scrollIntoView({behavior:'smooth',block:'nearest'})},520);return}
   if(a==='lgxadv'){var c2=$('lgxAdv'),o2=c2.classList.toggle('open');$('lgxAdvRow').setAttribute('aria-expanded',String(o2));if(o2)setTimeout(function(){var b=c2.querySelector('.lgadvb');if(b&&c2.classList.contains('open'))b.scrollIntoView({behavior:'smooth',block:'nearest'})},520);return}
   if(a==='lgxreset'){cfg.lgx=null;saveCfg();lgxSync();if(window.LGX)LGX.dirtyAll();return}
   if(a==='lgadvreset'){cfg.adv=null;advC();saveCfg();applyCfg();lgAdvSync();lgBev(true);lgSyncDis();return}
   if(a==='lgreset'){cfg.gb=18;cfg.gt=70;cfg.refract=true;cfg.adv=null;cfg.lgx=null;advC();saveCfg();applyCfg();lgxSync();var R=$('lgR');if(R)R.value=18;var T=$('lgT');if(T)T.value=70;lgAdvSync();lgBev(true);syncSettings(false);return}
-  _dLG(a)
+  _dLG(a,rect)
 };
 /* ---------- v3 init ---------- */
 ['fImg','fAny'].forEach(function(id){
@@ -4174,7 +4174,7 @@ function showWelcome(again){
   }
   void w.offsetWidth;w.classList.add('on');
 }
-var _doAct=doAct;doAct=function(a){if(a==='welcome'){showWelcome(true);return}if(a==='account'){if(window.glAccount)window.glAccount();else toast('الحساب غير متاح بدون إنترنت');return}_doAct(a)};
+var _doAct=doAct;doAct=function(a,rect){if(a==='welcome'){showWelcome(true);return}if(a==='account'){if(window.glAccount)window.glAccount();else toast('الحساب غير متاح بدون إنترنت');return}_doAct(a,rect)};
 setTimeout(function(){showWelcome(false)},700);
 /* ===== iNote ext: 11 languages, user guide, welcome note, developer credit, smooth RTL/LTR ===== */
 (function(){
@@ -4279,7 +4279,7 @@ renderSettings=function(){_rs();var s=$('sSettings');if(!s||s.querySelector('.lg
 
   if(cur!=='ar')apply(s);if(typeof sqSoon==='function')sqSoon()};
 $('sSettings').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lchip');if(b&&b.dataset.lg!==cur)setLang(b.dataset.lg,true)});
-var _da=doAct;doAct=function(a){if(a==='doc-guide'){openDoc('guide');return}_da(a)};
+var _da=doAct;doAct=function(a,rect){if(a==='doc-guide'){openDoc('guide',rect);return}_da(a,rect)};
 /* ---- one-time welcome note ---- */
 var GD={"ar":{"title":"دليل iNote الشامل","body":"<div>دليل شامل لتطبيق <b>iNote</b> · الإصدار <code>9.000.05</code></div><blockquote>هذه الملاحظة نفسها مكتوبة بتنسيقات التطبيق: عناوين، قوائم، مهام، اقتباسات، ألوان وتمييز. اقرأها، ثم جرّب كل تنسيق بنفسك من شريط التنسيق.</blockquote><h2>محتويات الدليل</h2><ol><li>ما هو iNote</li><li>البداية السريعة</li><li>الشاشة الرئيسية</li><li>كتابة الملاحظات وتنسيقها</li><li>المهام وقوائم التحقق</li><li>المرفقات: صور وملفات</li><li>قائمة الملاحظة</li><li>المجلدات والمجلدات الذكية</li><li>التثبيت والبحث والأرشفة</li><li>الحذف والاستعادة</li><li>القفل والخصوصية</li><li>تصدير واستيراد ملاحظة واحدة</li><li>النسخ الاحتياطي الكامل</li><li>الإعدادات بالتفصيل</li><li>Liquid Glass والحركة</li><li>اللغة واتجاه الواجهة</li><li>الحساب والمزامنة</li><li>نصائح وحيل</li><li>أسئلة شائعة</li><li>ما الجديد في 8.000.00</li><li>ما الجديد في 8.200.00</li><li>ما الجديد في 8.500.00</li><li>ما الجديد في 9.000.00</li></ol><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>1. ما هو iNote</h2><div><b>iNote</b> تطبيق ملاحظات عربي أنيق يعمل داخل المتصفح وبدون إنترنت. تُحفظ ملاحظاتك تلقائيًا على جهازك، وتقدر اختياريًا تربطه بحساب قوقل لمزامنتها بين أجهزتك.</div><ul><li><b>خفيف وسريع</b>: يفتح فورًا ولا يحتاج تثبيتًا ثقيلًا.</li><li><b>يعمل بدون إنترنت</b>: كل ما تكتبه محفوظ محليًا.</li><li><b>واجهة زجاجية</b>: تصميم Liquid Glass بحركات زنبركية ناعمة.</li><li><b>ثنائي اللغة</b>: عربي (يمين لليسار) وإنجليزي (يسار لليمين).</li><li><b>خاص</b>: الملاحظات على جهازك، والمزامنة تتم فقط إذا سجّلت الدخول.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>2. البداية السريعة</h2><div><b><span style=\"color:#34C759\">خطوات أول ملاحظة</span></b></div><ol><li>اضغط الزر الأصفر <b>+</b> بجانب شريط التبويبات.</li><li>اكتب العنوان في الأعلى ثم النص تحته.</li><li>استخدم شريط التنسيق الذي يظهر أسفل الشاشة أثناء الكتابة.</li><li>اضغط زر الرجوع، وتُحفظ الملاحظة تلقائيًا بلا حاجة لزر حفظ.</li></ol><div><b><span style=\"color:#5AC8FA\">قائمة تجهيز سريعة</span></b></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اكتب أول ملاحظة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>جرّب التنسيقات: غامق، مائل، تسطير، تمييز</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>أنشئ مجلدًا جديدًا ونقل ملاحظة إليه</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>ثبّت ملاحظة مهمة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>جرّب الوضع الداكن من الإعدادات</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>صدّر ملاحظة كملف iNote واستوردها</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>3. الشاشة الرئيسية</h2><div>تظهر في تبويب <b>الملاحظات</b> وتتكون من:</div><ul><li><b>التحية والتاريخ</b>: تتغير حسب الوقت، صباحًا أو مساءً.</li><li><b>بطاقات الإحصاء</b>: عدد الملاحظات، المثبتة، المهام، وملاحظات اليوم.</li><li><b>قسم المثبتة</b>: ملاحظاتك المهمة تبقى في الأعلى دائمًا.</li><li><b>بقية الملاحظات</b>: مجمّعة حسب التاريخ: اليوم، أمس، آخر 7 أيام، وما قبلها.</li><li><b>شريط البحث</b> في الأعلى، وزر الثلاث نقاط للقائمة العامة.</li></ul><div>يمكنك عرض الملاحظات كـ <b>ودجات</b> (بطاقات ملوّنة) أو كـ <b>قائمة</b> من الإعدادات.</div><div><b><span style=\"color:#FF9500\">شريط التبويبات السفلي</span></b></div><div>ثلاثة تبويبات: الملاحظات، المجلدات، الإعدادات. الزر الدائري الشفاف (العدسة) يتحرك خلف التبويب الذي أنت فيه، وعند لمسه أو سحبه يتحول إلى زجاج سائل بتلاشي سريع. الزر الأصفر المنفصل لإنشاء ملاحظة جديدة.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>4. كتابة الملاحظات وتنسيقها</h2><div>كل ملاحظة لها عنوان ومحتوى. المحتوى محرر نصوص غني يدعم التنسيقات التالية:</div><div><b><span style=\"color:#007AFF\">أنواع التنسيق</span></b></div><ul><li><b>نص غامق</b> للتأكيد.</li><li><i>نص مائل</i> للنبرة.</li><li><u>نص تحته خط</u> للانتباه.</li><li><s>نص يتوسطه خط</s> لما أُلغي.</li><li><mark>نص مُميَّز</mark> بتمييز أصفر.</li><li><code>نص برمجي</code> بخط ثابت العرض.</li><li><span style=\"color:#FF3B30\">نص ملوّن</span> بألوان متعددة: <span style=\"color:#FF3B30\">أحمر</span>، <span style=\"color:#FF9500\">برتقالي</span>، <span style=\"color:#34C759\">أخضر</span>، <span style=\"color:#007AFF\">أزرق</span>، <span style=\"color:#AF52DE\">بنفسجي</span>.</li></ul><div><b><span style=\"color:#007AFF\">العناوين والاقتباسات والقوائم</span></b></div><ul><li><b>العنوان</b>: يحوّل السطر إلى عنوان كبير مثل عناوين هذا الدليل.</li><li><b>الاقتباس</b>: كتلة بارزة بخط جانبي ملوّن (مثل الاقتباس أعلاه).</li><li><b>القائمة النقطية</b> لعناصر بلا ترتيب.</li><li><b>القائمة المرقّمة</b> للخطوات المتسلسلة.</li><li><b>الخط الفاصل</b>: يقسم الملاحظة إلى أقسام واضحة.</li></ul><div><b><span style=\"color:#007AFF\">شريط التنسيق</span></b></div><div>يظهر أثناء الكتابة بشكل كبسولة زجاجية. أزرار سريعة: <b>B</b> للغامق، <b>Aa</b> لحجم خط هذه الملاحظة، زر المهام، وزر التثبيت. وفوقه شريط ثانٍ للتراجع والإعادة وإدراج التاريخ والصور والملفات.</div><div><b><span style=\"color:#007AFF\">حجم الخط لكل ملاحظة</span></b></div><div>زر <b>Aa</b> يغيّر حجم نص الملاحظة المفتوحة فقط (صغير، وسط، كبير) ولا يمس بقية الملاحظات. تقدر تجعل ملاحظة صغيرة وأخرى كبيرة، وكل واحدة تبقى على حجمها. ونفس الخيار موجود في «إعدادات الملاحظة». أما الحجم العام فمن الإعدادات.</div><div><b><span style=\"color:#007AFF\">عدّاد الكلمات</span></b></div><div>أعلى الملاحظة يظهر عدد الكلمات والأحرف ووقت القراءة المقدّر وتاريخ الإنشاء. تقدر تخفيه من الإعدادات ← الكتابة ← إحصائيات الملاحظة.</div><div><b><span style=\"color:#007AFF\">مكبّر النص</span></b></div><div>عند تحديد نص أو تحريك المؤشر يظهر مكبّر دقيق يساعدك على اختيار الموضع بالضبط.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><div><b><span style=\"color:#007AFF\">المجلد داخل الملاحظة</span></b></div><div>من شريط التنسيق اختر «مجلد» وسمِّه. يظهر مستطيلًا بالاسم وسهم في آخره. اضغطه فيُفتح كأنه ملاحظة جديدة، ويظهر فوقها المسار: عنوان الملاحظة الأساسية > عنوان المجلد. يمكنك إنشاء مجلد داخل مجلد بعمق غير محدود، والمسار يطول معها، واضغط أي اسم في المسار للرجوع إليه.</div><div><b><span style=\"color:#007AFF\">تنسيقات إضافية</span></b></div><ul><li>عنوان كبير وعنوان صغير</li><li>كود</li><li>صناديق تنبيه ملوّنة: معلومة، تحذير، نجاح، خطر</li><li>نص علوي ونص سفلي</li><li>محاذاة لليسار وضبط الأطراف</li><li>ألوان نص وتمييز إضافية</li></ul><div>كل التنسيقات تُحفظ داخل ملف الملاحظة بصيغة JSON، فتبقى كما هي عند التصدير والاستيراد والنسخ الاحتياطي.</div><h2>5. المهام وقوائم التحقق</h2><div>حوّل أي سطر إلى مهمة بزر المهام في شريط التنسيق. تظهر دائرة صغيرة قبل النص؛ اضغطها فتتحول إلى أصفر مع علامة صح وحركة، ويُشطب النص ويخفت.</div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>مهمة غير منجزة تظهر هكذا</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اضغط الدائرة لإنجازها</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>الملاحظات التي فيها مهام تُجمع في المجلد الذكي «ملاحظات المهام»</span></div><div>وتظهر بطاقة <b>المهام</b> في الشاشة الرئيسية بعدد المهام المنجزة من المجموع.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>6. المرفقات: صور وملفات</h2><ul><li><b>الصور</b>: تُعرض داخل الملاحظة كبطاقات كبيرة بزوايا ناعمة.</li><li><b>الملفات</b>: أي ملف تُرفقه يظهر ببطاقة فيها الاسم والحجم.</li><li><b>التخزين</b>: المرفقات محفوظة على جهازك في قاعدة بيانات المتصفح، وتبقى بدون إنترنت.</li></ul><div>اضغط زر الصور أو الملفات من الشريط العلوي للمحرر ثم اختر من جهازك.</div><div><b><span style=\"color:#007AFF\">تحريك المرفقات</span></b></div><div>اضغط مطولًا على الصورة أو المرفق حتى يرتفع، ثم حرّكه بين النصوص والمرفقات الأخرى. يظهر خط ملوّن يحدد المكان الذي سيستقر فيه، وعند الإفلات ينزل بحركة سلسة. يعمل نفس الشيء مع مستطيل المجلد.</div><div><b><span style=\"color:#007AFF\">تصغير وتكبير المرفقات</span></b></div><div>اضغط على الصورة واختر «تغيير الحجم». تظهر مقابض: الجانبية للعرض، والسفلية للارتفاع، والزاوية للاثنين معًا. وفي الشريط الزجاجي أحجام جاهزة: طويلة، مربعة، عريضة، قصيرة، والأصلي. الحجم يُحفظ مع الملاحظة.</div><div><b><span style=\"color:#007AFF\">محاذاة الصورة والنص جنبها</span></b></div><div>داخل شاشة تغيير الحجم فيه ثلاثة أزرار: «الصورة يمين والنص يسار»، «الصورة يسار والنص يمين»، و«بدون التفاف، بعرض السطر». وتقدر تسحب الصورة نفسها لليمين أو لليسار أو ترجعها للوسط. بعد ما تسكّر الشاشة بزر صح يجيك المؤشر جاهز في الجهة الفاضية، وتكتب على طول والنص يلتف عند حدّ الصورة. ولمس الفراغ اللي جنب الصورة يحط المؤشر هناك كمان.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>7. قائمة الملاحظة</h2><div>من داخل الملاحظة اضغط زر الثلاث خطوط (أو اضغط مطولًا على الملاحظة في القائمة) لتظهر القائمة:</div><ul><li><b>تثبيت / إلغاء التثبيت</b></li><li><b>لون الودجت…</b>: اختر لون بطاقة الملاحظة.</li><li><b>نقل إلى مجلد…</b></li><li><b>مشاركة</b> عبر نظام الجهاز.</li><li><b>نسخ النص</b> إلى الحافظة.</li><li><b>تصدير كملف نصي</b> (.txt).</li><li><b>تصدير الملاحظة (iNote)</b>: ملف كامل بتنسيقاته ومرفقاته، شرحه في قسم 12.</li><li><b>تكرار الملاحظة</b>: نسخة مطابقة.</li><li><b>بحث داخل الملاحظة</b>: يلوّن الكلمات المطابقة.</li><li><b>إدراج التاريخ والوقت</b> في مكان المؤشر.</li><li><b>أرشفة الملاحظة</b></li><li><b>قفل الملاحظة</b> برمز سري.</li><li><b>إعدادات الملاحظة</b>: خط واتجاه وتباعد وحجم خاص بهذه الملاحظة فقط.</li><li><span style=\"color:#FF3B30\">حذف</span>: ينقلها إلى المحذوفة مؤخرًا.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>8. المجلدات والمجلدات الذكية</h2><div>تبويب <b>المجلدات</b> يضم قسمين:</div><div><b><span style=\"color:#34C759\">على جهازي</span></b></div><div>مجلداتك الخاصة. الافتراضية: شخصي، العمل، أفكار، تسوق، دراسة، صحة، سفر، مالية. أنشئ غيرها بزر <b>مجلد جديد</b> فتظهر نافذة زجاجية من التطبيق تطلب الاسم (بدل نافذة النظام).</div><ul><li>افتح المجلد لعرض ملاحظاته.</li><li>من زر الثلاث نقاط داخل المجلد: <b>إعادة تسمية</b> و<b>حذف</b> (ملاحظات المجلد المحذوف تنتقل إلى «شخصي»).</li><li>انقل أي ملاحظة بين المجلدات من قائمتها.</li><li>يظهر أسفل القائمة إجمالي عدد المجلدات والملاحظات.</li></ul><div><b><span style=\"color:#34C759\">المجلدات الذكية</span></b></div><ul><li><b>المثبتة</b>: كل الملاحظات المثبتة.</li><li><b>ملاحظات المهام</b>: التي فيها قوائم مهام.</li><li><b>المحذوفة مؤخرًا</b>: سلة قابلة للاستعادة.</li><li><b>الأرشيفات</b>: الملاحظات المؤرشفة.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>9. التثبيت والبحث والأرشفة</h2><ul><li><b>التثبيت</b>: تبقى الملاحظة في أعلى الشاشة الرئيسية بقسم «المثبتة».</li><li><b>البحث</b>: شريط البحث يفتش في العناوين والمحتوى فور الكتابة.</li><li><b>الأرشفة</b>: تخفي الملاحظة من القوائم دون حذفها، وتجدها في «الأرشيفات». ألغِ الأرشفة متى شئت.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>10. الحذف والاستعادة</h2><div>عند الحذف تنتقل الملاحظة إلى <b>المحذوفة مؤخرًا</b> ولا تُمسح فورًا.</div><ul><li>افتح المجلد الذكي واختر <b>استعادة</b> أو <b>حذف نهائي</b>.</li><li>تُحذف نهائيًا تلقائيًا بعد المدة المحددة: 7 أو 30 أو 90 يومًا (الإعدادات ← عام).</li><li><b>إفراغ المحذوفات</b> من الإعدادات يحذف الجميع دفعة واحدة، وتظهر نافذة تأكيد زجاجية قبل التنفيذ.</li></ul><blockquote>الحذف النهائي لا يمكن التراجع عنه، تأكد قبل الإفراغ.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>11. القفل والخصوصية</h2><ul><li><b>قفل الملاحظة</b>: اختر رمزًا سريًا يُطلب قبل فتحها، وتؤكده بإدخاله مرتين. ولإزالة القفل تحتاج الرمز نفسه.</li><li>الملاحظات تبقى على جهازك ما لم تفعّل المزامنة.</li><li>سياسة الخصوصية وبنود الاستخدام متاحة من الإعدادات ← حول التطبيق.</li></ul><blockquote>انتبه: إذا نسيت رمز القفل فلن تقدر على استرجاع الملاحظة المقفلة.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>12. تصدير واستيراد ملاحظة واحدة</h2><div>لنقل ملاحظة واحدة بين الأجهزة أو مشاركتها مع شخص آخر مع الحفاظ على شكلها الأصلي بالكامل.</div><div><b><span style=\"color:#AF52DE\">ماذا يُحفظ في الملف؟</span></b></div><ul><li>العنوان والمحتوى بكل تنسيقاته: غامق، مائل، ألوان، تمييز، عناوين، قوائم، مهام، اقتباسات.</li><li>المرفقات: الصور والملفات.</li><li>خصائص الملاحظة: التثبيت، لون الودجت، التواريخ.</li><li>نمط الكتابة وقت التصدير: الخط والاتجاه وتباعد الأسطر والحجم، فتظهر الملاحظة بنفس الشكل عند غيرك.</li><li>اسم المجلد، وإن لم يوجد عند المستورد يُنشأ تلقائيًا.</li></ul><div><b><span style=\"color:#AF52DE\">كيف تصدّر؟</span></b></div><ol><li>افتح الملاحظة ← زر القائمة ← <b>تصدير الملاحظة (iNote)</b>.</li><li>أو من الإعدادات ← البيانات ← <b>تصدير ملاحظة</b> ثم اختر الملاحظة من القائمة.</li><li>يُحفظ ملف باسم الملاحظة وامتداده <code>.inote.json</code>.</li></ol><div><b><span style=\"color:#AF52DE\">كيف تستورد؟</span></b></div><ol><li>الإعدادات ← البيانات ← <b>استيراد ملاحظة</b>.</li><li>اختر ملف <code>.inote.json</code>.</li><li>تُضاف كملاحظة جديدة دون أن تمس ملاحظاتك الموجودة.</li></ol><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>13. النسخ الاحتياطي الكامل</h2><ul><li><b>تصدير نسخة احتياطية (JSON)</b>: ملف واحد فيه كل الملاحظات والمجلدات والمحذوفات.</li><li><b>استيراد نسخة احتياطية</b>: يعيد ملاحظات نسخة سابقة ويدمجها.</li><li>الفرق: تصدير الملاحظة لملاحظة واحدة مع مرفقاتها، والنسخة الاحتياطية لكل التطبيق.</li></ul><blockquote>خذ نسخة احتياطية قبل مسح بيانات المتصفح أو تغيير الجهاز.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>14. الإعدادات بالتفصيل</h2><div><b><span style=\"color:#FF9500\">الحساب</span></b></div><div>تسجيل الدخول بقوقل، وإدارة المزامنة (قسم 17).</div><div><b><span style=\"color:#FF9500\">الثيم</span></b></div><ul><li><b>لون التطبيق</b>: أصفر (الافتراضي)، أخضر، أحمر، أزرق، بنفسجي، برتقالي، وأحادي اللون.</li></ul><div><b><span style=\"color:#FF9500\">المظهر</span></b></div><ul><li><b>النمط</b>: تلقائي (حسب الجهاز)، فاتح، داكن.</li><li><b>حجم الخط</b>: صغير، وسط، كبير. هذا هو الحجم الافتراضي للتطبيق، وكل ملاحظة تقدر تغيّره لنفسها.</li></ul><div><b><span style=\"color:#FF9500\">العرض</span></b></div><ul><li><b>شكل الملاحظات</b>: ودجات أو قائمة.</li><li><b>معاينة النص</b>: سطر من الملاحظة تحت العنوان.</li><li><b>اسم المجلد</b> على كل ملاحظة.</li><li><b>تجميع حسب التاريخ</b>: اليوم، أمس، آخر 7 أيام…</li></ul><div><b><span style=\"color:#FF9500\">الكتابة</span></b></div><ul><li><b>المدقق الإملائي</b>: يسطّر الكلمات الخاطئة أثناء الكتابة.</li><li><b>إحصائيات الملاحظة</b>: عدد الكلمات والحروف أعلى الملاحظة.</li><li><b>أخرى</b>: خط الكتابة (Plex، النظام، سيريف)، واتجاه النص، وتباعد الأسطر (مضغوط، عادي، مريح).</li></ul><div><b><span style=\"color:#FF9500\">عام</span></b></div><ul><li><b>الاهتزاز عند اللمس</b>: اهتزاز خفيف على أجهزة أندرويد.</li><li><b>الحذف النهائي بعد</b>: 7 أو 30 أو 90 يومًا.</li></ul><div><b><span style=\"color:#FF9500\">إحصائياتك</span></b></div><div>عدد الملاحظات والمجلدات، إجمالي الكلمات والأحرف، المتوسط، المهام المنجزة، المحذوفة، الأرشيف، أيام الكتابة المتتالية، وأقدم ملاحظة.</div><div><b><span style=\"color:#FF9500\">البيانات</span></b></div><div>تصدير/استيراد النسخة الاحتياطية، وتصدير/استيراد ملاحظة (أقسام 12 و13).</div><div><b><span style=\"color:#FF9500\">اللغة وحول التطبيق</span></b></div><div>اختيار اللغة، دليل الاستخدام (هذه الملاحظة تكمله)، الحساب، الخصوصية، البنود، وتحميل تطبيق أندرويد.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>15. Liquid Glass والحركة</h2><div>كل الأسطح الزجاجية في iNote (الأزرار، القوائم، النوافذ، الشريط) تستخدم تأثير انكسار حقيقي للخلفية.</div><ul><li><b>الإعدادات ← الزجاج ← Liquid Glass</b>: شغّل التأثير أو أوقفه.</li><li>عند الإيقاف يتحول الزجاج إلى شفافية عادية، وتقدر تضبط <b>الضبابية</b> و<b>الشفافية</b>.</li><li>وضع الشفافية لا يدعم الحركة الزنبركية.</li><li><b>الحركة والتأثيرات</b>: تشغّل أو توقف الحركات الزنبركية. الأزرار والقوائم ترتد بنعومة عند لمسها، وشريط التبويبات ثابت بلا ارتداد.</li><li>زر «الرجوع إلى الافتراضي» يعيد كل شيء لوضعه الأصلي.</li></ul><div>النوافذ والقوائم تظهر بزجاج سائل وخلفية ضبابية خفيفة، وزر العدسة في الشريط يتحول إلى زجاج عند لمسه فقط.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>16. اللغة واتجاه الواجهة</h2><ul><li>من الإعدادات ← اللغة اختر <b>العربية</b> أو <b>English</b>.</li><li>تنقلب الواجهة بين اليمين لليسار واليسار لليمين بحركة سلسة، ويتبدل ترتيب التبويبات واتجاه الأسهم ومفاتيح التشغيل.</li><li>التواريخ والأوقات والتحية والإحصائيات تتبع اللغة المختارة.</li><li>في أول تشغيل، شاشة الدخول فيها زر لتغيير اللغة بالأعلى.</li><li>هذه الملاحظة الأساسية تتبدل بين العربية والإنجليزية مع اللغة، ما دمت لم تعدّلها.</li><li>اتجاه الكتابة داخل الملاحظة مستقل: تقدر تجعل ملاحظة إنجليزية يسارية داخل واجهة عربية.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>17. الحساب والمزامنة</h2><ul><li>تسجيل الدخول بحساب قوقل <b>اختياري</b>، وتقدر تستخدم التطبيق بدونه («المتابعة بدون حساب»).</li><li>عند تسجيل الدخول تتزامن الملاحظات والمجلدات والمحذوفات والإعدادات بين أجهزتك.</li><li>من الإعدادات ← الحساب والمزامنة: غيّر اسمك وصورتك، شغّل المزامنة التلقائية أو أوقفها، واضغط <b>مزامنة الآن</b>.</li><li>يمكنك تسجيل الخروج أو حذف الحساب وبياناته في أي وقت.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>18. نصائح وحيل</h2><ul><li>اضغط مطولًا على ملاحظة لفتح قائمتها السريعة دون الدخول إليها.</li><li>استخدم الخط الفاصل والعناوين لتقسيم الملاحظات الطويلة مثل هذا الدليل.</li><li>لوّن ودجات الملاحظات حسب الموضوع: عمل، دراسة، تسوق.</li><li>فعّل الوضع الداكن ليلًا لراحة العين.</li><li>صدّر الملاحظات المهمة كملفات iNote لتشاركها بتنسيقاتها كاملة.</li><li>أنشئ مجلدًا لكل مشروع بدل ملاحظة ضخمة واحدة.</li><li>كبّر حجم الخط لملاحظة القراءة الطويلة وصغّره لملاحظة القوائم، كل ملاحظة تحفظ حجمها.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>19. أسئلة شائعة</h2><div><b><span style=\"color:#34C759\">هل ملاحظاتي آمنة؟</span></b></div><div>نعم، محفوظة على جهازك. لا تُرفع إلا إذا سجلت الدخول وفعّلت المزامنة.</div><div><b><span style=\"color:#34C759\">ماذا يحدث إذا مسحت بيانات المتصفح؟</span></b></div><div>ستفقد الملاحظات المحلية، لذلك خذ نسخة احتياطية أو فعّل المزامنة.</div><div><b><span style=\"color:#34C759\">هل يعمل بدون إنترنت؟</span></b></div><div>نعم بالكامل، عدا تسجيل الدخول والمزامنة.</div><div><b><span style=\"color:#34C759\">كيف أنقل ملاحظاتي لجهاز آخر؟</span></b></div><div>إما بالمزامنة عبر حساب قوقل، أو بتصدير نسخة احتياطية واستيرادها في الجهاز الآخر، أو بتصدير ملاحظة واحدة.</div><div><b><span style=\"color:#34C759\">لماذا لا أرى تأثير الزجاج؟</span></b></div><div>تأكد أن Liquid Glass مفعّل، وأن وضع الحركة والتأثيرات غير مُوقف. بعض الأجهزة الضعيفة تقلّل التأثير تلقائيًا.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>20. ما الجديد في 8.000.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>زر «تم» يرجعك لقائمة الملاحظات مثل أول، بدون وضع عرض</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>خيارات «صورة يمين والنص يسار» و«صورة يسار والنص يمين» انشالت من قائمة المرفق</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>المحاذاة صارت داخل شاشة تغيير الحجم: يمين، يسار، وبدون التفاف</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اسحب الصورة نفسها في شاشة الحجم لليمين أو لليسار أو للوسط وتنتقل فورًا</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>الصورة الطويلة تاخذ طولها كامل والنص يلتف حولها لين آخر سطر</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تقدر تكتب جنب الصورة العائمة: بعد ما تسكّر شاشة الحجم يجيك المؤشر في الجهة الفاضية، ولمس الفراغ جنب الصورة يحط المؤشر هناك</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>حذف الصورة أو الملف صار نهائي، ما ترجع بعد ما تطلع من الملاحظة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>الكتابة جنب الصورة تشتغل حتى لو الصورة أول شي في الملاحظة، بدون أي سطر فوقها</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>مجلد داخل الملاحظة بمسار متعدد المستويات</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تحريك المرفقات بالضغط المطوّل مع خط يحدد المكان</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تصغير وتكبير الصور: طويلة، مربعة، عريضة، قصيرة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تنسيقات إضافية تُحفظ في ملف الملاحظة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تصدير واستيراد ملاحظة واحدة بتنسيقاتها ومرفقاتها</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>حجم الخط لكل ملاحظة على حدة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>إصلاح مشاكل الاتجاه RTL/LTR في الواجهة الإنجليزية</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>نوافذ داخلية زجاجية لإنشاء المجلد وإعادة تسميته وحذفه وإفراغ المحذوفات</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>زر تغيير اللغة في شاشة الدخول</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>ارتداد زنبركي للقوائم والنوافذ</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>زر العدسة شفاف بالوضع العادي وزجاج سائل عند اللمس مع تلاشي سريع</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تمركز العدسة تمامًا على تبويبها</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>21. ما الجديد في 8.200.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>إرشادات للأجهزة الضعيفة: نصائح لتخفيف التأثيرات وتحسين السلاسة على الأجهزة القديمة.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>ألوان هادئة جديدة ومريحة للعين.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تخصيص لون خلفية كل ملاحظة بشكل مستقل.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>استخدام صورة من الجهاز كخلفية للملاحظة مع التحكم في مستوى الضبابية (Blur).</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>22. ما الجديد في 8.500.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>مؤقت الملاحظة (الميزة الأساسية): من قائمة الملاحظة اختر «مؤقت»، ثم حدّد المدة أو وقتًا محددًا من التطبيق نفسه واكتب وصف الإشعار.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>عند انتهاء الوقت يصلك إشعار عنوانه عنوان الملاحظة ونصه الوصف الذي كتبته، حتى لو كان التطبيق مغلقًا.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اختصارات سريعة للمؤقت: 10 دقائق، 30 دقيقة، ساعة، ساعتان، غدًا 9 صباحًا.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تعديل المؤقت أو حذفه في أي وقت من نفس الخيار، ويُلغى تلقائيًا عند حذف الملاحظة.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تحسين ترجمة الواجهة الإنجليزية: أسماء الأزرار والتلميحات وقوائم التحديد.</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>23. الجديد في 8.600.10</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تحديد عدة ملفات دفعة واحدة وتجميعها في مرفق ZIP واحد مع الحفاظ على الملفات الأصلية.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>تصدير الملاحظة بصيغة JSON مع تضمين ملف ZIP ومحتوياته، واستعادته عند استيراد ملف JSON.</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><div><span style=\"color:#FF9500\">شكرًا لاستخدامك iNote</span> · <span style=\"color:#34C759\">خفيف</span> · <span style=\"color:#5AC8FA\">سريع</span> · <span style=\"color:#FF3B30\">آمن</span></div>"},"en":{"title":"iNote complete guide","body":"<div>A complete guide to <b>iNote</b> · version <code>8.500.00</code></div><blockquote>This note is written with the app's own formatting: headings, lists, tasks, quotes, colors and highlights. Read it, then try each format yourself from the formatting bar.</blockquote><h2>Contents</h2><ol><li>What is iNote</li><li>Quick start</li><li>The home screen</li><li>Writing and formatting</li><li>Tasks and checklists</li><li>Attachments: images and files</li><li>The note menu</li><li>Folders and smart folders</li><li>Pinning, search and archive</li><li>Delete and restore</li><li>Lock and privacy</li><li>Export and import one note</li><li>Full backup</li><li>Settings in detail</li><li>Liquid Glass and motion</li><li>Language and direction</li><li>Account and sync</li><li>Tips and tricks</li><li>FAQ</li><li>What is new in 8.000.00</li><li>What is new in 8.200.00</li><li>What is new in 8.500.00</li><li>What is new in 9.000.00</li></ol><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>1. What is iNote</h2><div><b>iNote</b> is an elegant notes app that runs in your browser, even offline. Your notes are saved automatically on your device, and you can optionally link a Google account to sync them across devices.</div><ul><li><b>Light and fast</b>: opens instantly with no heavy install.</li><li><b>Works offline</b>: everything you write is stored locally.</li><li><b>Glass interface</b>: Liquid Glass design with smooth spring motion.</li><li><b>Bilingual</b>: Arabic (right to left) and English (left to right).</li><li><b>Private</b>: notes stay on your device; sync only happens if you sign in.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>2. Quick start</h2><div><b><span style=\"color:#34C759\">Your first note</span></b></div><ol><li>Tap the yellow <b>+</b> button next to the tab bar.</li><li>Type the title at the top, then the text below it.</li><li>Use the formatting bar that appears at the bottom while you write.</li><li>Tap back. The note is saved automatically, with no save button.</li></ol><div><b><span style=\"color:#5AC8FA\">Quick checklist</span></b></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Write your first note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Try the formats: bold, italic, underline, highlight</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Create a folder and move a note into it</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Pin an important note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Try dark mode from Settings</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Export a note as an iNote file and import it back</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>3. The home screen</h2><div>It lives in the <b>Notes</b> tab and contains:</div><ul><li><b>Greeting and date</b>: changes with the time of day.</li><li><b>Stat cards</b>: notes, pinned, tasks and today.</li><li><b>Pinned section</b>: your important notes stay on top.</li><li><b>Other notes</b>: grouped by date: today, yesterday, last 7 days and older.</li><li><b>Search bar</b> at the top, and the three-dot button for the general menu.</li></ul><div>You can show notes as <b>widgets</b> (colored cards) or as a <b>list</b> from Settings.</div><div><b><span style=\"color:#FF9500\">The bottom tab bar</span></b></div><div>Three tabs: Notes, Folders, Settings. The translucent round button (the lens) sits behind the current tab, and turns into liquid glass with a quick fade when you touch or drag it. The separate yellow button creates a new note.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>4. Writing and formatting</h2><div>Every note has a title and content. The content is a rich text editor that supports these formats:</div><div><b><span style=\"color:#007AFF\">Text formats</span></b></div><ul><li><b>Bold text</b> for emphasis.</li><li><i>Italic text</i> for tone.</li><li><u>Underlined text</u> to draw attention.</li><li><s>Strikethrough text</s> for what was dropped.</li><li><mark>Highlighted text</mark> with a yellow marker.</li><li><code>Code text</code> in a monospaced font.</li><li><span style=\"color:#FF3B30\">Colored text</span> in many colors: <span style=\"color:#FF3B30\">red</span>، <span style=\"color:#FF9500\">orange</span>، <span style=\"color:#34C759\">green</span>، <span style=\"color:#007AFF\">blue</span>، <span style=\"color:#AF52DE\">purple</span>.</li></ul><div><b><span style=\"color:#007AFF\">Headings, quotes and lists</span></b></div><ul><li><b>Heading</b>: turns a line into a large heading like the ones in this guide.</li><li><b>Quote</b>: a highlighted block with a colored side line (like the quote above).</li><li><b>Bulleted list</b> for unordered items.</li><li><b>Numbered list</b> for sequential steps.</li><li><b>Divider</b>: splits a note into clear sections.</li></ul><div><b><span style=\"color:#007AFF\">The formatting bar</span></b></div><div>A glass capsule that appears while you write. Quick buttons: <b>B</b> for bold, <b>Aa</b> for this note's text size, the tasks button and the pin button. Above it, a second bar offers undo, redo, and inserting dates, images and files.</div><div><b><span style=\"color:#007AFF\">Text size per note</span></b></div><div>The <b>Aa</b> button changes the text size of the open note only (small, medium, large) and leaves every other note alone. One note can be small and another large, and each keeps its own size. The same option is in Note settings. The global size is set in Settings.</div><div><b><span style=\"color:#007AFF\">Word counter</span></b></div><div>Above the note you see the word and character counts, estimated reading time and creation date. Hide it from Settings, Writing, Note statistics.</div><div><b><span style=\"color:#007AFF\">Text magnifier</span></b></div><div>When you select text or move the cursor, a precise magnifier helps you pick the exact position.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><div><b><span style=\"color:#007AFF\">Folder inside a note</span></b></div><div>From the formatting bar choose “Folder” and name it. It appears as a rectangle with its name and an arrow at the end. Tap it and it opens like a new note, with the path shown above: main note title > folder title. You can nest folders as deep as you like, the path grows with them, and tapping any name in the path takes you back to it.</div><div><b><span style=\"color:#007AFF\">Extra formats</span></b></div><ul><li>Large and small headings</li><li>Code block</li><li>Colored callouts: info, warning, success, danger</li><li>Superscript and subscript</li><li>Align left and justify</li><li>More text colors and highlights</li></ul><div>Every format is stored inside the note's JSON, so it stays intact through export, import and backup.</div><h2>5. Tasks and checklists</h2><div>Turn any line into a task with the tasks button in the formatting bar. A small circle appears before the text; tap it and it turns yellow with a check mark and a little animation, while the text is struck through and dimmed.</div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>An unfinished task looks like this</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Tap the circle to complete it</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Notes that contain tasks are collected in the smart folder Task notes</span></div><div>The <b>Tasks</b> card on the home screen shows completed tasks out of the total.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>6. Attachments: images and files</h2><ul><li><b>Images</b>: shown inside the note as large cards with soft corners.</li><li><b>Files</b>: any file you attach appears as a card with its name and size.</li><li><b>Storage</b>: attachments are kept on your device in the browser database and stay available offline.</li></ul><div>Tap the images or files button on the editor's upper bar, then choose from your device.</div><div><b><span style=\"color:#007AFF\">Moving attachments</span></b></div><div>Press and hold an image or attachment until it lifts, then drag it between texts and other attachments. A colored line marks where it will land, and it settles with a smooth animation. Folder blocks can be moved the same way.</div><div><b><span style=\"color:#007AFF\">Resizing attachments</span></b></div><div>Tap an image and choose “Resize”. Handles appear: the side ones change width, the bottom one height, and the corner both. A glass bar offers presets: tall, square, wide, short and original. The size is saved with the note.</div><div><b><span style=\"color:#007AFF\">Image alignment and text beside it</span></b></div><div>Inside the resize screen there are three buttons: image right with text left, image left with text right, and no wrap at full line width. You can also drag the picture itself to the right, to the left, or back to the middle. When you close the screen with Done the cursor sits in the free side ready to write, and the text wraps at the image edge. Tapping the blank strip beside the picture puts the cursor there too.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>7. The note menu</h2><div>Inside a note, tap the menu button (or long-press a note in the list) to open the menu:</div><ul><li><b>Pin / Unpin</b></li><li><b>Widget color…</b>: pick the note card color.</li><li><b>Move to folder…</b></li><li><b>Share</b> through the device share sheet.</li><li><b>Copy text</b> to the clipboard.</li><li><b>Export as text file</b> (.txt).</li><li><b>Export note (iNote)</b>: a full file with formatting and attachments, explained in section 12.</li><li><b>Duplicate note</b>: an identical copy.</li><li><b>Find in note</b>: highlights matching words.</li><li><b>Insert date and time</b> at the cursor.</li><li><b>Archive note</b></li><li><b>Lock note</b> with a secret code.</li><li><b>Note settings</b>: font, direction, spacing and size for this note only.</li><li><span style=\"color:#FF3B30\">Delete</span>: moves it to Recently deleted.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>8. Folders and smart folders</h2><div>The <b>Folders</b> tab has two sections:</div><div><b><span style=\"color:#34C759\">On my device</span></b></div><div>Your own folders. Defaults: Personal, Work, Ideas, Shopping, Study, Health, Travel, Finance. Create more with <b>New folder</b>, which opens a glass dialog from the app asking for the name (instead of a system prompt).</div><ul><li>Open a folder to see its notes.</li><li>From the three-dot button inside a folder: <b>Rename</b> and <b>Delete</b> (notes of a deleted folder move to Personal).</li><li>Move any note between folders from its menu.</li><li>The total number of folders and notes shows at the bottom.</li></ul><div><b><span style=\"color:#34C759\">Smart folders</span></b></div><ul><li><b>Pinned</b>: all pinned notes.</li><li><b>Task notes</b>: notes that contain task lists.</li><li><b>Recently deleted</b>: a trash you can restore from.</li><li><b>Archives</b>: archived notes.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>9. Pinning, search and archive</h2><ul><li><b>Pinning</b>: the note stays at the top of the home screen in the Pinned section.</li><li><b>Search</b>: the search bar looks through titles and content as you type.</li><li><b>Archive</b>: hides the note from the lists without deleting it; find it in Archives and unarchive any time.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>10. Delete and restore</h2><div>Deleted notes move to <b>Recently deleted</b> and are not erased right away.</div><ul><li>Open the smart folder and choose <b>Restore</b> or <b>Delete permanently</b>.</li><li>They are erased automatically after the period you choose: 7, 30 or 90 days (Settings, General).</li><li><b>Empty trash</b> in Settings removes everything at once, with a glass confirmation dialog first.</li></ul><blockquote>Permanent deletion cannot be undone. Be sure before you empty the trash.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>11. Lock and privacy</h2><ul><li><b>Lock note</b>: choose a secret code that is asked before opening, confirmed by entering it twice. Removing the lock needs the same code.</li><li>Notes stay on your device unless you turn on sync.</li><li>The privacy policy and terms are available in Settings, About.</li></ul><blockquote>Careful: if you forget the lock code you cannot recover the locked note.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>12. Export and import one note</h2><div>Move a single note between devices or share it with someone else while keeping its look exactly as it was.</div><div><b><span style=\"color:#AF52DE\">What is saved in the file?</span></b></div><ul><li>The title and content with all formatting: bold, italic, colors, highlights, headings, lists, tasks, quotes.</li><li>Attachments: images and files.</li><li>Note properties: pin, widget color, dates.</li><li>The writing style at export time: font, direction, line spacing and size, so the note looks the same elsewhere.</li><li>The folder name; if it does not exist on the importing side it is created.</li></ul><div><b><span style=\"color:#AF52DE\">How to export</span></b></div><ol><li>Open the note, then the menu button, then <b>Export note (iNote)</b>.</li><li>Or go to Settings, Data, <b>Export note</b> and pick the note from the list.</li><li>A file is saved with the note name and the extension <code>.inote.json</code>.</li></ol><div><b><span style=\"color:#AF52DE\">How to import</span></b></div><ol><li>Settings, Data, <b>Import note</b>.</li><li>Choose the <code>.inote.json</code> file.</li><li>It is added as a new note without touching your existing notes.</li></ol><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>13. Full backup</h2><ul><li><b>Export backup (JSON)</b>: one file with all notes, folders and deleted items.</li><li><b>Import backup</b>: brings back notes from a previous backup and merges them.</li><li>The difference: note export covers one note with its attachments; a backup covers the whole app.</li></ul><blockquote>Take a backup before clearing browser data or changing device.</blockquote><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>14. Settings in detail</h2><div><b><span style=\"color:#FF9500\">Account</span></b></div><div>Sign in with Google and manage sync (section 17).</div><div><b><span style=\"color:#FF9500\">Theme</span></b></div><ul><li><b>App color</b>: yellow (default), green, red, blue, purple, orange, and monochrome.</li></ul><div><b><span style=\"color:#FF9500\">Appearance</span></b></div><ul><li><b>Style</b>: auto (follows the device), light, dark.</li><li><b>Font size</b>: small, medium, large. This is the app default size, and each note can override it for itself.</li></ul><div><b><span style=\"color:#FF9500\">Display</span></b></div><ul><li><b>Note layout</b>: widgets or list.</li><li><b>Text preview</b>: a line from the note under its title.</li><li><b>Folder name</b> shown on each note.</li><li><b>Group by date</b>: today, yesterday, last 7 days…</li></ul><div><b><span style=\"color:#FF9500\">Writing</span></b></div><ul><li><b>Spell check</b>: underlines misspelled words while typing.</li><li><b>Note statistics</b>: word and character counts above the note.</li><li><b>Other</b>: writing font (Plex, System, Serif), text direction, and line spacing (compact, normal, relaxed).</li></ul><div><b><span style=\"color:#FF9500\">General</span></b></div><ul><li><b>Haptic feedback</b>: gentle vibration on Android devices.</li><li><b>Permanently delete after</b>: 7, 30 or 90 days.</li></ul><div><b><span style=\"color:#FF9500\">Your stats</span></b></div><div>Number of notes and folders, total words and characters, the average, completed tasks, deleted items, archive, writing streak and your oldest note.</div><div><b><span style=\"color:#FF9500\">Data</span></b></div><div>Backup export and import, and note export and import (sections 12 and 13).</div><div><b><span style=\"color:#FF9500\">Language and About</span></b></div><div>Choose the language, the user guide, account, privacy, terms, and the Android app download.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>15. Liquid Glass and motion</h2><div>Every glass surface in iNote (buttons, menus, dialogs, bars) uses a real refraction effect on the background.</div><ul><li><b>Settings, Glass, Liquid Glass</b>: turn the effect on or off.</li><li>When off, glass becomes plain translucency and you can tune <b>blur</b> and <b>transparency</b>.</li><li>Plain translucency mode does not support spring motion.</li><li><b>Motion and effects</b>: turns spring motion on or off. Buttons and menus bounce softly when touched, while the tab bar stays still.</li><li>The Reset to default button restores everything.</li></ul><div>Dialogs and menus appear in liquid glass over a lightly blurred backdrop, and the lens in the bar turns to glass only while touched.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>16. Language and direction</h2><ul><li>In Settings, Language, choose <b>العربية</b> or <b>English</b>.</li><li>The interface flips between right-to-left and left-to-right with a smooth animation; tab order, arrows and switches follow.</li><li>Dates, times, the greeting and the stats follow the chosen language.</li><li>On first launch, the sign-in screen has a language button at the top.</li><li>This main note switches between Arabic and English with the language, as long as you have not edited it.</li><li>Writing direction inside a note is independent: an English left-to-right note can live inside an Arabic interface.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>17. Account and sync</h2><ul><li>Signing in with Google is <b>optional</b>, and you can use the app without it (Continue without an account).</li><li>When signed in, notes, folders, trash and settings sync across your devices.</li><li>In Settings, Account and sync: change your name and photo, turn automatic sync on or off, and tap <b>Sync now</b>.</li><li>You can sign out or delete the account and its data at any time.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>18. Tips and tricks</h2><ul><li>Long-press a note to open its quick menu without entering it.</li><li>Use dividers and headings to split long notes like this guide.</li><li>Color note widgets by topic: work, study, shopping.</li><li>Turn on dark mode at night to rest your eyes.</li><li>Export important notes as iNote files to share them with full formatting.</li><li>Create a folder per project instead of one giant note.</li><li>Enlarge the text for a long reading note and shrink it for a list note; each note remembers its size.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>19. FAQ</h2><div><b><span style=\"color:#34C759\">Are my notes safe?</span></b></div><div>Yes, they are stored on your device. They are only uploaded if you sign in and enable sync.</div><div><b><span style=\"color:#34C759\">What if I clear browser data?</span></b></div><div>You will lose local notes, so take a backup or enable sync.</div><div><b><span style=\"color:#34C759\">Does it work offline?</span></b></div><div>Completely, except signing in and syncing.</div><div><b><span style=\"color:#34C759\">How do I move my notes to another device?</span></b></div><div>Either sync through a Google account, export a backup and import it on the other device, or export a single note.</div><div><b><span style=\"color:#34C759\">Why do I not see the glass effect?</span></b></div><div>Make sure Liquid Glass is on and Motion and effects is not off. Some low-end devices reduce the effect automatically.</div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>20. What is new in 8.000.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Done goes back to the note list again, with no reading view</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>The image-right and image-left options are gone from the attachment menu</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Alignment now lives in the resize screen: right, left and no wrap</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Drag the picture itself in the resize screen to the right, the left or back to the middle</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>A tall image keeps its full height while the text wraps beside it down to its last line</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>You can type beside a floating image: the cursor lands in the free side when the resize screen closes, and tapping the blank strip beside the picture puts it there</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Deleting a picture or a file is now permanent: it no longer comes back after you leave the note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Typing beside an image works even when the image is the first thing in the note, with nothing above it</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Folder blocks inside notes with a multi-level path</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Drag attachments with long-press and a landing line</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Resize images: tall, square, wide, short</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>More formats saved in the note file</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Export and import a single note with its formatting and attachments</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Text size per note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Fixed RTL/LTR issues in the English interface</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>In-app glass dialogs for creating, renaming and deleting folders and emptying the trash</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Language button on the sign-in screen</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Spring bounce for menus and dialogs</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Lens button is plain translucent at rest and liquid glass on touch with a quick fade</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Lens perfectly centered on its tab</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>21. What is new in 8.200.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Low-end device guidance: tips to reduce effects and improve smoothness on older devices.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>New calm, eye-friendly colors.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Set a separate background color for each note.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Use an image from your device as a note background and control its blur level.</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>22. What is new in 8.500.00</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Note timer (main feature): open the note menu and choose Timer, then pick a duration or an exact time inside the app and write the notification text.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>When time is up you get a notification titled with the note title and containing your description, even if the app is closed.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Quick presets: 10 minutes, 30 minutes, 1 hour, 2 hours, tomorrow 9 AM.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Edit or remove the timer any time from the same option; it is cancelled automatically when the note is deleted.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Better English interface: button names, tooltips and selection menus are now translated.</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><h2>23. What is new in 8.600.10</h2><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Select multiple files at once and package them into one ZIP attachment, preserving each original file.</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Export a note as JSON with the ZIP and all its contents embedded; importing the JSON restores the ZIP attachment.</span></div><div class=\"n-hr\" contenteditable=\"false\"><hr></div><div><br></div><div><span style=\"color:#FF9500\">Thank you for using iNote</span> · <span style=\"color:#34C759\">Light</span> · <span style=\"color:#5AC8FA\">Fast</span> · <span style=\"color:#FF3B30\">Safe</span></div>"}};
 /* v9 guide update: append release notes to the built-in guide without overwriting the user's existing guide text. */
@@ -4476,6 +4476,99 @@ GD.en.body=GD.en.body.replace('version <code>9.500.70</code>','version <code>9.5
   if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
 })();
 
+/* ===== 9.600.00: update the built-in guide ===== */
+var NEW_AR='<h2>الجديد في 9.600.00</h2>'+
+'<blockquote>تحديث كبير يضيف الوقت والتنظيم والالتقاط السريع — كل ميزة جديدة تعمل بنفس تصميم iNote وزجاجه، وبياناتك القديمة تبقى كما هي.</blockquote>'+
+'<ul>'+
+'<li><b>تذكيرات متكررة وغفوة</b>: يوميًا، أيام العمل، أسبوعيًا أو شهريًا، مع قائمة «متأخرة» لما فاتك.</li>'+
+'<li><b>مهام أذكى</b>: مهام فرعية بمستويات، تاريخ استحقاق، وأولوية ملوّنة لكل مهمة.</li>'+
+'<li><b>مزامنة بلا فقدان</b>: إذا عُدّلت الملاحظة على جهازين تُحفظ النسختان وتختار بنفسك.</li>'+
+'<li><b>تسجيل صوتي</b> داخل الملاحظة مع تفريغ نصي مباشر متى ما دعمه المتصفح.</li>'+
+'<li><b>وسوم وفلاتر مركّبة</b>: مجلد + وسم + مرفق + مثبتة + مقفلة في نفس الوقت.</li>'+
+'<li><b>روابط بين الملاحظات</b>: اكتب <code>[[</code> واضغط شريط «ربط ملاحظة»، مع قسم «ملاحظات مرتبطة بها».</li>'+
+'<li><b>جداول</b> داخل المحرر، و<b>تصدير Markdown وWord ‏(.docx)</b>.</li>'+
+'<li><b>تقويم</b> يعرض ملاحظاتك ومهامك وتذكيراتك بنقاط ملوّنة.</li>'+
+'<li><b>أغلفة ملاحظات</b> بتدرّجات أو ألوان أو صور، و<b>أيقونة ولون لكل مجلد</b>.</li>'+
+'<li><b>وضع قراءة</b> نظيف، وخيار <b>تباين أعلى</b>.</li>'+
+'<li><b>وضع عرضي أنظف</b> على الجوالات: محتوى أوسع وشريط أرتب.</li></ul>'+
+'<h2>التذكيرات المتكررة والغفوة</h2>'+
+'<div>من قائمة الملاحظة (⋯) اختر <b>تذكير متكرر / غفوة</b>، حدّد الوقت ونوع التكرار: مرة واحدة، يوميًا، أيام العمل (الأحد–الخميس)، أسبوعيًا أو شهريًا. عند وصول الوقت يصلك إشعار، وتقدر تأجّله بـ<b>غفوة</b> ١٠ دقائق أو ساعة أو لليوم التالي.</div>'+
+'<div>التذكيرات التي فاتتك أثناء إغلاق التطبيق لا تضيع: تظهر في قسم <b>متأخرة</b> أعلى الصفحة الرئيسية وفي تبويب المجلدات، ومنها تفتح الملاحظة أو تؤجّل أو تنهي التذكير.</div>'+
+'<blockquote>تنبيه صادق: إشعارات الويب تعمل والتطبيق مفتوح، أو عند أول فتح بعده إذا فات الوقت. على نسخة الجوال المثبتة قد تصلك أيضًا عبر خدمة الإشعارات الحالية.</blockquote>'+
+'<h2>المهام الفرعية والاستحقاق والأولوية</h2>'+
+'<div>اضغط زر <b>⋯</b> بجانب أي مهمة لتحديد <b>أولوية</b> (عالية حمراء، متوسطة برتقالية، منخفضة زرقاء)، و<b>تاريخ استحقاق</b> يظهر كشارة ملوّنة: برتقالية لليوم وحمراء للمتأخرة. القائمة تفتح دائمًا فوق المهمة ولا تُظهر لوحة المفاتيح. ومن نفس القائمة اجعل المهمة <b>فرعية</b> تحت التي قبلها (حتى ٣ مستويات) أو أنشئ مهمة فرعية جديدة تحتها. على لوحة مفاتيح حقيقية: <code>Tab</code> للفرعية و<code>Shift+Tab</code> للإخراج.</div>'+
+'<h2>تعارض المزامنة</h2>'+
+'<div>إذا عدّلت نفس الملاحظة على جهازين قبل أن تتزامن، لن يكتب iNote فوق أي نسخة. تبقى نسختك الحالية، وتُحفظ نسخة الجهاز الآخر كملاحظة منفصلة بعنوان ينتهي بـ«(نسخة متعارضة)»، ثم يظهر لك حوار تختار منه: فتح النسخة الأخرى، الاحتفاظ بالنسختين، أو حذف النسخة المتعارضة (تذهب للمحذوفة مؤخرًا، لا تُحذف نهائيًا).</div>'+
+'<h2>التسجيل الصوتي والتفريغ</h2>'+
+'<div>من شريط التنسيق أو قائمة الملاحظة اختر <b>تسجيل صوتي</b>. يطلب المتصفح إذن الميكروفون أول مرة. أثناء التسجيل يُفرَّغ كلامك نصيًا مباشرة (عربي أو إنجليزي حسب لغة التطبيق) متى ما دعم المتصفح ذلك، وعند الإيقاف يُحفظ الصوت كمشغّل داخل الملاحظة ويُكتب النص المفرَّغ تحته. الحد الأقصى للتسجيل الواحد ١٠ دقائق، والصوت يُزامَن ويُنسخ احتياطيًا كمرفق عادي.</div>'+
+'<h2>الوسوم والفلاتر المركّبة</h2>'+
+'<div>أضف وسومًا لأي ملاحظة من قائمتها (⋯) فقط؛ ومتى ما صار عندها وسوم تظهر كشرائح بين العنوان والنص وعلى البطاقات، وبدون وسوم لا يظهر شيء هناك. أعلى الصفحة الرئيسية شريط فلاتر: اختر مجلدًا ووسمًا و«فيها مرفق» و«مثبتة» و«مقفلة» معًا، وستُصفّى القائمة فورًا. الوسوم تُحفظ مع الملاحظة في النسخ الاحتياطي والمزامنة.</div>'+
+'<h2>روابط الملاحظات</h2>'+
+'<div>اكتب <code>[[</code> داخل أي ملاحظة فيظهر شريط زجاجي صغير «<b>ربط ملاحظة</b>» فوق السطر مباشرة؛ اضغطه لتفتح قائمة الاختيار، أو تجاهله وكمّل كتابة فيختفي، واكتب <code>[[</code> مرة ثانية ليرجع. وتقدر أيضًا تستخدم زر <b>رابط ملاحظة</b> في شريط التنسيق. الرابط يظهر كشارة مميزة، والضغط عليه يفتح الملاحظة المرتبطة. أسفل كل ملاحظة يظهر قسم <b>روابط في هذه الملاحظة</b> و<b>ملاحظات مرتبطة بها</b> (الروابط الراجعة) متى ما وُجدت.</div>'+
+'<h2>الجداول والتصدير</h2>'+
+'<div>زر <b>جدول</b> في شريط التنسيق يدرج جدولًا بصف عناوين. اضغط أي خلية (أو حط المؤشر داخل الجدول) لتظهر أدوات الصفوف والأعمدة والحذف، وتختفي الأدوات متى ما تمرّرت أو طلعت من الجدول. ومن قائمة الملاحظة صدّرها <b>Markdown ‏(.md)</b> بتنسيقاتها ومهامها وجداولها ووسومها، أو <b>Word ‏(.docx)</b> بعناوين وجداول حقيقية واتجاه عربي سليم.</div>'+
+'<h2>التقويم</h2>'+
+'<div>من شريط الفلاتر أو تبويب المجلدات أو الإعدادات افتح <b>التقويم</b>: نقاط زرقاء للملاحظات (إنشاء/تعديل)، برتقالية لاستحقاق المهام، وحمراء للتذكيرات. اضغط أي يوم لعرض عناصره، واضغط العنصر لفتح ملاحظته. التقويم صفحة كاملة مثل بقية صفحات التطبيق: عنوان كبير يصغر مع التمرير وزر إغلاق زجاجي بالزاوية.</div>'+
+'<h2>الأغلفة وأيقونات المجلدات</h2>'+
+'<div>من قائمة الملاحظة اختر <b>غلاف الملاحظة</b>: تدرّج جاهز، لون صلب، أو صورة من ألبومك — يظهر الغلاف أعلى البطاقة وداخل الملاحظة. وللمجلدات: افتح المجلد ثم قائمته (⋯) واختر <b>أيقونة ولون المجلد</b> لتخصيص شكله في قائمة المجلدات.</div>'+
+'<h2>وضع القراءة وإمكانية الوصول</h2>'+
+'<div><b>وضع القراءة</b> من قائمة الملاحظة يخفي كل الأدوات ويوسّع النص بخط أكبر وتباعد أريح؛ اخرج بزر «إنهاء القراءة» أو <code>Esc</code>. وفي الإعدادات خيار <b>تباين أعلى</b> (نصوص وحدود أوضح)، يُحفظ مع إعداداتك ويتزامن.</div>'+
+'<h2>الوضع العرضي على الجوالات</h2>'+
+'<div>عند تدوير الجوال أفقيًا صار التخطيط أنظف: عناوين أصغر، إحصائيات أدمج، بطاقات أوسع، وورقة ملاحظة أعرض — دون أي تغيير على الوضع الطولي أو الشاشات الكبيرة.</div>'+
+'<div class="n-hr" contenteditable="false"><hr></div><div><br></div>';
+var NEW_EN='<h2>New in 9.600.00</h2>'+
+'<blockquote>A big update for time, organisation and quick capture — every new feature speaks iNote’s own design language, and your existing data is untouched.</blockquote>'+
+'<ul>'+
+'<li><b>Recurring reminders &amp; snooze</b>: daily, weekdays, weekly or monthly, with an Overdue list.</li>'+
+'<li><b>Smarter tasks</b>: subtasks, due dates and coloured priorities.</li>'+
+'<li><b>Lossless sync</b>: edit the same note on two devices and both versions are kept for you to choose.</li>'+
+'<li><b>Voice notes</b> inside a note, with live transcription where the browser supports it.</li>'+
+'<li><b>Tags &amp; composite filters</b>: folder + tag + attachment + pinned + locked at once.</li>'+
+'<li><b>Note links</b>: type <code>[[</code> and tap the “Link a note” strip, with a “Linked from” backlinks section.</li>'+
+'<li><b>Tables</b> in the editor, plus <b>Markdown and Word (.docx) export</b>.</li>'+
+'<li><b>Calendar</b> with coloured dots for notes, tasks and reminders.</li>'+
+'<li><b>Note covers</b> (gradients, colours, photos) and <b>folder icon &amp; colour</b>.</li>'+
+'<li><b>Reading mode</b>, plus a <b>Higher contrast</b> option.</li>'+
+'<li><b>Cleaner phone landscape</b>: wider content, tidier bars.</li></ul>'+
+'<h2>Recurring reminders &amp; snooze</h2>'+
+'<div>From the note menu (…) choose <b>Recurring reminder / snooze</b>, set the time and repeat: once, daily, weekdays (Sun–Thu), weekly or monthly. Snooze for 10 minutes, an hour, or tomorrow. Reminders missed while the app was closed collect under <b>Overdue</b> on the home screen and in Folders.</div>'+
+'<blockquote>Honest note: web notifications fire while the app is open, or on next open if the time passed. The installed phone app may also deliver them through the existing push service.</blockquote>'+
+'<h2>Subtasks, due dates &amp; priorities</h2>'+
+'<div>Tap the <b>⋯</b> chip beside any task to set a <b>priority</b> (red high, orange medium, blue low) and a <b>due date</b> shown as a coloured badge. The menu always opens above the task and never pops the keyboard. Make tasks <b>subtasks</b> up to 3 levels, or add a new subtask below. On a hardware keyboard: <code>Tab</code> indents, <code>Shift+Tab</code> outdents.</div>'+
+'<h2>Sync conflicts</h2>'+
+'<div>If the same note is edited on two devices before syncing, iNote never overwrites either version. Your current note stays, the other device’s version is saved as a separate “(conflict copy)” note, and a dialog lets you open it, keep both, or send the copy to Recently Deleted.</div>'+
+'<h2>Voice notes &amp; transcription</h2>'+
+'<div>Choose <b>Voice note</b> from the formatting ribbon or note menu. The browser asks for microphone permission once. Speech is transcribed live (Arabic or English per app language) where supported; stopping saves an audio player in the note with the transcript beneath it. Max 10 minutes per recording; audio syncs and backs up like any attachment.</div>'+
+'<h2>Tags &amp; composite filters</h2>'+
+'<div>Add tags from the note menu (…) only; once a note has tags they appear as chips between the title and the body and on cards — with no tags, nothing shows there. The home filter bar combines folder, tag, has-attachment, pinned and locked at once. Tags travel with the note in backups and sync.</div>'+
+'<h2>Note links</h2>'+
+'<div>Type <code>[[</code> in any note and a small glass <b>Link a note</b> strip appears above the line; tap it to pick a target, or ignore it and keep typing and it disappears — type <code>[[</code> again to bring it back. The <b>Note link</b> ribbon button works too. Links render as highlighted chips; tapping opens the linked note. A <b>Links in this note / Linked from</b> section appears at the bottom when relevant.</div>'+
+'<h2>Tables &amp; export</h2>'+
+'<div>The <b>Table</b> ribbon button inserts a table with a header row; tap any cell (or place the caret in the table) for add/remove row/column tools, which hide as soon as you scroll or leave the table. Export from the note menu as <b>Markdown (.md)</b> or <b>Word (.docx)</b> with real headings and tables.</div>'+
+'<h2>Calendar</h2>'+
+'<div>Open <b>Calendar</b> from the filter bar, Folders or Settings: blue dots for notes, orange for task due dates, red for reminders. Tap a day, then an item, to open its note. The calendar is a full page like the rest of the app: a large title that collapses as you scroll and a glass close button in the corner.</div>'+
+'<h2>Covers &amp; folder icons</h2>'+
+'<div><b>Note cover</b> in the note menu: gradient, solid colour or your own photo, shown on the card and inside the note. For folders, open the folder, tap (…), and choose <b>Folder icon &amp; colour</b>.</div>'+
+'<h2>Reading mode &amp; accessibility</h2>'+
+'<div><b>Reading mode</b> hides all chrome for focused typography; exit with the Done button or <code>Esc</code>. Settings gain <b>Higher contrast</b>, saved and synced with your settings.</div>'+
+'<h2>Phone landscape</h2>'+
+'<div>Rotating your phone now gives a cleaner layout: smaller titles, compact stats, wider cards and a wider note sheet — portrait and large screens are unchanged.</div>'+
+'<div class="n-hr" contenteditable="false"><hr></div><div><br></div>';
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.80</code>','الإصدار <code>9.600.00</code>').replace('<h2>الجديد في 9.500.80</h2>',NEW_AR+'<h2>الجديد في 9.500.80</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.500.80</code>','version <code>9.600.00</code>').replace('<h2>New in 9.500.80</h2>',NEW_EN+'<h2>New in 9.500.80</h2>');
+(function(){
+  if(store.get('lg-intro-v9600',0))return;store.set('lg-intro-v9600',1);
+  var ch=false;
+  notes.forEach(function(n){
+    if(!n||n.lock||typeof n.body!=='string')return;
+    var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+    if(!l||n.body.indexOf('9.600.00')>-1)return;
+    if(n.body.indexOf('9.500.80')>-1||n.body.indexOf('9.500.70')>-1){n.title=GD[l].title;n.body=GD[l].body}
+    else{n.body=(l==='en'?NEW_EN:NEW_AR)+n.body}
+    n.guide=l;gwr(n,l);n.ts=Date.now();ch=true;
+  });
+  if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+})();
 DOCS.guide=guide(cur);
 if(cur!=='ar'){setLang(cur,false)}
 /* Rebuild settings after installing the language and guide controls. */
@@ -4510,9 +4603,9 @@ function ribFade(){var b=document.querySelector('#formatRibbon .fr-scroll');if(!
   b.classList.toggle('fl',rtl?!en:!st);b.classList.toggle('fr2',rtl?!st:!en)}
 $('formatRibbon').addEventListener('scroll',ribFade,true);$('nFormat').addEventListener('click',function(){setTimeout(ribFade,60);setTimeout(ribFade,450)});setTimeout(ribFade,500);
 /* settings: "other" expander */
-var _doAct2=doAct;doAct=function(a){
+var _doAct2=doAct;doAct=function(a,rect){
   if(a==='wrmore'){wrToggle();return}
-  _doAct2(a)};
+  _doAct2(a,rect)};
 /* quick notes */
 function qxBtn(n){return '<button class="qx" type="button" data-qx="'+n.id+'" aria-label="إغلاق الملاحظة">'+ic('x')+'</button>'}
 function quickHTML(){var q=notes.filter(function(n){return n.quick});return q.length?'<div class="sec">'+ic('bolt')+'ملاحظات سريعة</div>'+listHTML(sorted(q),false):''}
@@ -4884,13 +4977,13 @@ $('fImpN').addEventListener('change',function(){
     else toast(L('ملف غير صالح','Invalid file'))};
   r.readAsText(f);
 });
-var _doActN=doAct;doAct=function(a){
+var _doActN=doAct;doAct=function(a,rect){
   if(a==='importnote'){$('fImpN').click();return}
   if(a==='exportnote'){
     var list=sorted(live());if(!list.length){toast(L('لا توجد ملاحظات للتصدير','No notes to export'));return}
     var anchor=document.querySelector('[data-act="exportnote"]')||$('moreBtn');
     openMenu(anchor,list.slice(0,60).map(function(n){return {icon:'note',label:esc(n.title||L('بدون عنوان','Untitled')),act:function(){exportNoteFile(n)}}}));return}
-  _doActN(a)};
+  _doActN(a,rect)};
 
 /* ===== 8.000.00: folder blocks, attachment drag + resize, extra formats ===== */
 function newSubId(){return 'n'+Date.now()+Math.floor(Math.random()*1e7).toString(36)}
@@ -6639,6 +6732,1409 @@ setup();
 })();
 
 window.__inoteGlassBridge={glass:glass,bo:bo};window.__inoteMotionBridge={reducedMotion:reducedMotion,srcColor:srcColor,cssVar:cssVar,closeMenu:closeMenu,closeWr:closeWr};
+
+/* ===================== 9.600.00 =====================
+   Recurring reminders · subtasks/due/priority · sync-conflict copies ·
+   voice notes · tags + composite filtering · note links/backlinks ·
+   tables + Markdown/DOCX export · calendar · covers + folder icon/colour ·
+   reading mode + higher contrast · phone-landscape polish.
+   Additive patch in the app's own style: reuses its globals, menus, dialogs,
+   CSS variables and L() strings. The Liquid Glass refraction engine is NOT touched. */
+(function(){
+'use strict';
+var D=document;
+function en(){return D.documentElement.lang==='en'}
+function T(a,b){return en()?b:a}
+function q(s,r){return (r||D).querySelector(s)}
+function qq(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
+function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc96(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function loc(){return en()?'en-US':'ar-SA-u-ca-gregory-nu-latn'}
+function p2(x){return (x<10?'0':'')+x}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function fmtDT(t){try{return new Intl.DateTimeFormat(loc(),{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(t)}catch(e){return new Date(t).toLocaleString()}}
+function fmtD(t){try{return new Intl.DateTimeFormat(loc(),{day:'numeric',month:'long',year:'numeric'}).format(t)}catch(e){return dayKey(t)}}
+function liveNotes(){return notes.filter(function(n){return n&&!n.archived&&!n.parent})}
+function titleOf(n){return (n&&String(n.title||'').trim())||T('ملاحظة بدون عنوان','Untitled note')}
+
+/* ---------- pure logic (also used by the test harness) ---------- */
+function nextOccurrence(at,repeat,from){
+  var d=new Date(at),guard=0;
+  function step(){
+    if(repeat==='daily')d.setDate(d.getDate()+1);
+    else if(repeat==='weekly')d.setDate(d.getDate()+7);
+    else if(repeat==='monthly')d.setMonth(d.getMonth()+1);
+    else if(repeat==='weekdays'){do{d.setDate(d.getDate()+1)}while(d.getDay()===5||d.getDay()===6)}
+    else return false;
+    return true;
+  }
+  if(!repeat)return at;
+  while(d.getTime()<=from&&guard++<400){if(!step())break}
+  return d.getTime();
+}
+function parseTags(s){
+  var seen={},out=[];
+  String(s||'').split(/[,،\n]/).forEach(function(x){
+    x=x.trim().replace(/^#+/,'').replace(/\s+/g,' ').slice(0,28);
+    if(x&&!seen[x.toLowerCase()]){seen[x.toLowerCase()]=1;out.push(x)}
+  });
+  return out.slice(0,12);
+}
+function allTags(){
+  var m={};
+  liveNotes().forEach(function(n){(n.tags||[]).forEach(function(t){m[t]=(m[t]||0)+1})});
+  return Object.keys(m).sort(function(a,b){return m[b]-m[a]||a.localeCompare(b)}).map(function(t){return {tag:t,count:m[t]}});
+}
+function filterNotes(list,f){
+  return list.filter(function(n){
+    if(f.folder&&f.folder!=='all'&&n.folder!==f.folder)return false;
+    if(f.tag&&(n.tags||[]).indexOf(f.tag)<0)return false;
+    if(f.att&&!(n.atts&&n.atts.length))return false;
+    if(f.lock&&!n.lock)return false;
+    if(f.pin&&!n.pinned)return false;
+    return true;
+  });
+}
+function extractLinks(body){
+  var out=[],seen={},m,re=/data-note="([^"]+)"/g;
+  while((m=re.exec(String(body||'')))){if(!seen[m[1]]){seen[m[1]]=1;out.push(m[1])}}
+  return out;
+}
+function backlinksOf(id){
+  return liveNotes().filter(function(n){return n.id!==id&&extractLinks(n.body).indexOf(id)>-1});
+}
+function taskMetas(body){
+  var out=[],re=/<div class="task"([^>]*)>/g,m;
+  while((m=re.exec(String(body||'')))){
+    var a=m[1],due=(a.match(/data-due="([^"]+)"/)||[])[1]||null,
+        pri=(a.match(/data-pri="([^"]+)"/)||[])[1]||null,
+        lvl=parseInt((a.match(/data-level="(\d+)"/)||[])[1]||'0',10);
+    if(due||pri)out.push({due:due,pri:pri,level:lvl});
+  }
+  return out;
+}
+
+/* ---------- generic sheet (calendar / overdue / picker share it) ---------- */
+var sheet=null;
+function sheetScrollCheck(s){
+  if(!s)return;
+  var h=q('.sh-title',s),tb=q('.topbar',s),ct=q('.ctitle',s);
+  if(!h||!tb||!ct)return;
+  ct.classList.toggle('show',h.getBoundingClientRect().bottom<tb.getBoundingClientRect().bottom-6);
+}
+function openSheet(title,build,rect){
+  closeSheet(true);
+  sheet=el('div','v96-sheet');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
+  sheet.setAttribute('aria-label',title);
+  /* Terms/Privacy (pDoc) pattern: .scroll > h1.big, .edge-top blur/fade,
+     .topbar with the glass X in the corner, collapsed .ctitle opposite it. */
+  sheet.innerHTML='<div class="scroll"><h1 class="big sh-title">'+esc96(title)+'</h1><div class="sh-body"></div></div>'+
+    '<div class="edge-top"></div>'+
+    '<div class="topbar"><button class="glass btn circle sh-x" type="button" aria-label="'+esc96(T('إغلاق','Close'))+'">'+ic('x')+'</button>'+
+    '<span class="grow"></span><div class="ctitle v96-ctitle" aria-hidden="true"><span>'+esc96(title)+'</span></div></div>';
+  $('app').appendChild(sheet);
+  var mine=sheet,sc=q('.scroll',sheet);
+  q('.sh-x',sheet).addEventListener('click',function(){closeSheet()});
+  if(sc)sc.addEventListener('scroll',function(){sheetScrollCheck(mine)},{passive:true});
+  build(q('.sh-body',sheet));
+  /* From Settings (calendar / overdue rows) the sheet enters like every other
+     settings page: heroOpen grows it out of the tapped row. Opened from
+     anywhere else it keeps its previous behaviour. */
+  sheet._v96Anim=!!(rect&&sheet.animate&&!reducedMotion());
+  if(sheet._v96Anim){
+    sheet.style.display='block';sheet.classList.add('on');
+    heroOpen(sheet,stack[stack.length-1],rect);
+    try{motionIn(sc,':scope>h1.big,:scope>.sh-body',120)}catch(e){}
+  }else{
+    void sheet.offsetWidth;sheet.classList.add('on');
+  }
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){sheetScrollCheck(mine)});
+  return sheet;
+}
+function closeSheet(now){
+  if(!sheet)return;var s=sheet;sheet=null;
+  if(!now&&s._v96Anim&&s.animate&&!reducedMotion()){
+    /* usual page exit (fadeOut), same as the pages above in Settings */
+    fadeOut(s,stack[stack.length-1]);
+    setTimeout(function(){s.remove()},640);
+    return;
+  }
+  s.classList.remove('on');
+  if(s._v96Anim){var b=stack[stack.length-1];if(b)b.classList.remove('under','recede')}
+  if(now)s.remove();else setTimeout(function(){s.remove()},380);
+}
+function openNote96(id){
+  closeSheet();
+  var n=byId(id);if(!n)return;
+  if(typeof tryOpen==='function')tryOpen(id);else openNote(id);
+}
+
+/* ================= 1) recurring reminders + snooze + overdue ================= */
+var REPEATS=[['',T('مرة واحدة','Once')],['daily',T('يوميًا','Daily')],['weekdays',T('أيام العمل','Weekdays')],['weekly',T('أسبوعيًا','Weekly')],['monthly',T('شهريًا','Monthly')]];
+function repeatLabel(r){for(var i=0;i<REPEATS.length;i++)if(REPEATS[i][0]===(r||''))return REPEATS[i][1];return r}
+function overdueList(){
+  var now=Date.now();
+  return liveNotes().filter(function(n){
+    var r=n.rem;if(!r||r.ack)return false;
+    return (r.done&&!r.repeat&&r.at<now)||(r.missed>0);
+  }).sort(function(a,b){return a.rem.at-b.rem.at});
+}
+function notify96(n,desc){
+  var ttl='⏰ '+titleOf(n);
+  toast(ttl+(desc?' · '+desc:''));
+  try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
+  try{
+    if(window.Notification&&Notification.permission==='granted'){
+      var o={body:desc||titleOf(n),tag:'inote-rem-'+n.id,dir:en()?'ltr':'rtl'};
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)
+        navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.showNotification)r.showNotification(ttl,o);else new Notification(ttl,o)}).catch(function(){try{new Notification(ttl,o)}catch(e){}});
+      else new Notification(ttl,o);
+    }
+  }catch(e){}
+}
+function reminderTick(){
+  var now=Date.now(),ch=false;
+  notes.forEach(function(n){
+    var r=n&&n.rem;if(!r||!r.at||r.at>now)return;
+    if(r.repeat){
+      if(r._firedAt===r.at)return;
+      var missed=0,t=r.at;
+      while(t<=now&&missed<60){missed++;t=nextOccurrence(t,r.repeat,t)}
+      var late=now-r.at>10*60e3;
+      r._firedAt=r.at;
+      if(late)r.missed=(r.missed||0)+missed; else notify96(n,r.desc);
+      r.at=nextOccurrence(r.at,r.repeat,now);r.done=false;r.nid=null;r.ack=false;ch=true;
+    }else if(!r.done){
+      r.done=true;ch=true;
+      if(now-r.at<=10*60e3)notify96(n,r.desc);
+    }
+  });
+  if(ch){save();paintFilterBar()}
+}
+function snooze(n,ms){
+  if(!n.rem)n.rem={desc:'',done:false};
+  n.rem.at=Date.now()+ms;n.rem.done=false;n.rem.ack=false;n.rem.missed=0;n.rem.nid=null;
+  save();toast('⏰ '+T('غفوة حتى ','Snoozed until ')+fmtDT(n.rem.at));paintFilterBar();
+}
+function reminderDialog(n){
+  var r=n.rem||{},app=$('app'),w=el('div','dlg');
+  w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  var base=r.at&&r.at>Date.now()?r.at:Date.now()+36e5,d=new Date(base);
+  var local=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes());
+  w.innerHTML='<div class="dlg-card glass"><h3 class="dlg-t">'+esc96(T('تذكير متكرر','Recurring reminder'))+'</h3>'+
+    '<p class="dlg-m">'+esc96(titleOf(n))+(r.at?'<br>'+esc96(T('الحالي: ','Current: ')+fmtDT(r.at)+' · '+repeatLabel(r.repeat)):'')+'</p>'+
+    '<label class="v96-fld"><span>'+esc96(T('الوقت','Time'))+'</span><input type="datetime-local" class="v96-when" value="'+local+'"></label>'+
+    '<label class="v96-fld"><span>'+esc96(T('التكرار','Repeat'))+'</span><div class="v96-seg v96-rep">'+
+      REPEATS.map(function(x){return '<button type="button" data-v="'+x[0]+'" class="'+((r.repeat||'')===x[0]?'on':'')+'">'+esc96(x[1])+'</button>'}).join('')+'</div></label>'+
+    '<label class="v96-fld"><span>'+esc96(T('وصف الإشعار (اختياري)','Notification text (optional)'))+'</span>'+
+    '<input type="text" class="v96-desc" dir="auto" maxlength="120" value="'+esc96(r.desc||'')+'"></label>'+
+    '<div class="v96-seg" style="margin-top:14px">'+
+      '<button type="button" data-sn="600000">'+esc96(T('غفوة ١٠د','Snooze 10m'))+'</button>'+
+      '<button type="button" data-sn="3600000">'+esc96(T('غفوة ساعة','Snooze 1h'))+'</button>'+
+      '<button type="button" data-sn="86400000">'+esc96(T('غدًا','Tomorrow'))+'</button></div>'+
+    (n.rem?'<button type="button" class="tm-del v96-del">'+esc96(T('إلغاء التذكير','Remove reminder'))+'</button>':'')+
+    '<div class="dlg-bs"><button type="button" class="dlg-b dlg-no">'+esc96(T('إلغاء','Cancel'))+'</button>'+
+    '<button type="button" class="dlg-b dlg-ok">'+esc96(T('حفظ التذكير','Save reminder'))+'</button></div></div>';
+  app.appendChild(w);
+  var card=w.firstChild,rep=r.repeat||'',done=false,g=null;
+  try{g=glass(card,bo({r:34,fixed:true,fw:Math.min(340,app.offsetWidth-40),fh:card.offsetHeight||520}))}catch(e){}
+  function close(){if(done)return;done=true;w.classList.remove('on');w.classList.add('off');
+    setTimeout(function(){if(g){var i=glasses.indexOf(g);if(i>-1)glasses.splice(i,1);try{g.f.remove()}catch(e){}}w.remove()},320)}
+  qq('.v96-rep button',card).forEach(function(b){b.addEventListener('click',function(){
+    rep=b.dataset.v;qq('.v96-rep button',card).forEach(function(x){x.classList.toggle('on',x===b)})})});
+  qq('[data-sn]',card).forEach(function(b){b.addEventListener('click',function(){close();snooze(n,+b.dataset.sn)})});
+  var del=q('.v96-del',card);
+  if(del)del.addEventListener('click',function(){delete n.rem;save();close();toast(T('أُلغي التذكير','Reminder removed'));paintFilterBar()});
+  q('.dlg-no',card).addEventListener('click',close);
+  q('.dlg-ok',card).addEventListener('click',function(){
+    var v=q('.v96-when',card).value,t=v?new Date(v).getTime():0;
+    if(!t||t<=Date.now()){toast(T('اختر وقتًا في المستقبل','Pick a future time'));return}
+    n.rem={at:t,desc:q('.v96-desc',card).value.trim(),repeat:rep||undefined,done:false,ack:false,missed:0,nid:null,ttl:null};
+    save();close();
+    try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+    toast('⏰ '+T('سيصلك إشعار ','Reminder at ')+fmtDT(t)+(rep?' · '+repeatLabel(rep):''));
+    paintFilterBar();
+  });
+  w.addEventListener('click',function(e){if(e.target===w)close()});
+  void w.offsetWidth;w.classList.add('on');
+}
+function overdueSheet(rect){
+  openSheet(T('التذكيرات المتأخرة','Overdue reminders'),function(body){
+    var list=overdueList();
+    if(!list.length){body.innerHTML='<div class="v96-empty">'+ic('check')+'<div>'+esc96(T('ما فيه تذكيرات متأخرة. كل شي تحت السيطرة.','No overdue reminders. All under control.'))+'</div></div>';return}
+    list.forEach(function(n){
+      var r=n.rem,it=el('div','v96-item');
+      it.innerHTML=ic('clock')+'<div class="grow">'+esc96(titleOf(n))+'<small>'+
+        esc96(fmtDT(r.at)+(r.repeat?' · '+repeatLabel(r.repeat):'')+(r.missed?' · '+T('فاتك '+r.missed,'missed '+r.missed):'')+(r.desc?' · '+r.desc:''))+'</small></div>'+
+        '<button type="button" class="mini" data-a="sn">'+esc96(T('غفوة ساعة','Snooze 1h'))+'</button>'+
+        '<button type="button" class="mini" data-a="ok">'+esc96(T('تم','Done'))+'</button>';
+      it.addEventListener('click',function(e){
+        var b=e.target.closest('[data-a]');
+        if(b){e.stopPropagation();
+          if(b.dataset.a==='sn')snooze(n,36e5);else{r.ack=true;r.missed=0;save()}
+          overdueSheet();paintFilterBar();return}
+        openNote96(n.id);
+      });
+      body.appendChild(it);
+    });
+  },rect);
+}
+
+/* ================= 8) tags + composite filtering ================= */
+var F96={tag:'',folder:'all',att:false,lock:false,pin:false};
+try{Object.assign(F96,JSON.parse(localStorage.getItem('inote-f96')||'{}'))}catch(e){}
+function saveF96(){try{localStorage.setItem('inote-f96',JSON.stringify(F96))}catch(e){}}
+function filtersActive(){return !!(F96.tag||F96.folder!=='all'||F96.att||F96.lock||F96.pin)}
+function paintFilterBar(){
+  var host=$('sNotes');if(!host)return;
+  var old=q('.v96-bar',host);if(old)old.remove();
+  var bar=el('div','v96-bar'),od=overdueList().length;
+  function chip(label,icon,on,fn,badge){
+    var b=el('button','v96-chip'+(on?' on':''),(icon?ic(icon):'')+'<span>'+esc96(label)+'</span>'+(badge?'<span class="bdg">'+badge+'</span>':''));
+    b.type='button';b.addEventListener('click',fn);bar.appendChild(b);return b;
+  }
+  chip(T('التقويم','Calendar'),'clock',false,calendarSheet);
+  if(od)chip(T('متأخرة','Overdue'),'bolt',false,overdueSheet,od);
+  chip(F96.folder==='all'?T('كل المجلدات','All folders'):fname(F96.folder),'folder',F96.folder!=='all',function(){
+    var items=[{icon:'note',label:T('كل المجلدات','All folders'),on:F96.folder==='all',act:function(){F96.folder='all';saveF96();renderNotes()}}]
+      .concat(FOLDERS.map(function(f){return {icon:f.icon||'folder',label:esc96(f.name),on:F96.folder===f.id,
+        act:function(){F96.folder=f.id;saveF96();renderNotes()}}}));
+    openMenu(this,items);
+  });
+  allTags().slice(0,14).forEach(function(x){
+    chip('#'+x.tag,'',F96.tag===x.tag,function(){F96.tag=F96.tag===x.tag?'':x.tag;saveF96();renderNotes()});
+  });
+  chip(T('فيها مرفق','Has attachment'),'clip',F96.att,function(){F96.att=!F96.att;saveF96();renderNotes()});
+  chip(T('مثبتة','Pinned'),'pin',F96.pin,function(){F96.pin=!F96.pin;saveF96();renderNotes()});
+  chip(T('مقفلة','Locked'),'lock',F96.lock,function(){F96.lock=!F96.lock;saveF96();renderNotes()});
+  if(filtersActive())chip(T('مسح الفلاتر','Clear filters'),'x',false,function(){
+    F96={tag:'',folder:'all',att:false,lock:false,pin:false};saveF96();renderNotes()});
+  var anchor=q('.stats',host)||host.firstChild;
+  if(anchor&&anchor.parentNode===host)host.insertBefore(bar,anchor.nextSibling);else host.insertBefore(bar,host.firstChild);
+  applyFilters(host);
+}
+function applyFilters(host){
+  if(!filtersActive())return;
+  var keep={};filterNotes(liveNotes(),F96).forEach(function(n){keep[n.id]=1});
+  qq('[data-open]',host).forEach(function(c){
+    var n=byId(c.dataset.open);
+    if(n&&!n.quick)c.style.display=keep[n.id]?'':'none';
+  });
+  qq('.sec',host).forEach(function(s){
+    var any=false,node=s.nextElementSibling;
+    while(node&&!node.classList.contains('sec')&&!node.classList.contains('count')){
+      if(node.querySelector&&node.querySelector('[data-open]:not([style*="none"])'))any=true;
+      node=node.nextElementSibling;
+    }
+    if(!any&&!s.querySelector('.v96-bar'))s.style.display='none';
+  });
+}
+function tagsDialog(n){
+  var sug=allTags().map(function(x){return x.tag}).filter(function(t){return (n.tags||[]).indexOf(t)<0}).slice(0,8);
+  askDialog({title:T('وسوم الملاحظة','Note tags'),
+    msg:T('افصل بين الوسوم بفاصلة. مثال: عمل، أفكار، عاجل','Separate tags with commas. e.g. work, ideas, urgent')+(sug.length?'\n'+T('وسومك: ','Your tags: ')+sug.join('، '):''),
+    input:{ph:T('وسم، وسم آخر…','tag, another tag…'),max:160,value:(n.tags||[]).join('، ')},
+    ok:T('حفظ','Save')},function(v){
+      n.tags=parseTags(v);if(!n.tags.length)delete n.tags;
+      save();paintTagRow();renderAll();toast(T('حُفظت الوسوم','Tags saved'));
+    });
+}
+function paintTagRow(){
+  /* Tags are managed from the note menu (⋯) only. The chips row between the
+     title and the body appears solely when the note actually has tags. */
+  var row=$('v96TagRow'),n=byId(S.open);
+  if(!row)return;
+  if(!n||!(n.tags&&n.tags.length)){row.className='';row.id='v96TagRow';row.innerHTML='';return}
+  row.className='on';row.id='v96TagRow';
+  row.innerHTML=n.tags.map(function(t){return '<span class="v96-tag">'+esc96(t)+'</span>'}).join('');
+}
+
+/* ================= 11) calendar ================= */
+var calCursor=null;
+function calendarEvents(){
+  var map={};
+  function add(t,kind,n,label){if(!t)return;var k=dayKey(t);(map[k]=map[k]||[]).push({t:t,kind:kind,n:n,label:label})}
+  liveNotes().forEach(function(n){
+    if(n.lock)return;
+    add(n.created||n.ts,'note',n,T('أُنشئت','Created'));
+    if(n.ts&&dayKey(n.ts)!==dayKey(n.created||n.ts))add(n.ts,'note',n,T('عُدّلت','Edited'));
+    if(n.rem&&!n.rem.ack)add(n.rem.at,'rem',n,T('تذكير','Reminder')+(n.rem.repeat?' · '+repeatLabel(n.rem.repeat):''));
+    taskMetas(n.body).forEach(function(m){
+      if(m.due)add(new Date(m.due+'T09:00:00').getTime(),'task',n,T('استحقاق مهمة','Task due')+(m.pri?' · '+priLabel(m.pri):''));
+    });
+  });
+  return map;
+}
+function priLabel(p){return p==='high'?T('أولوية عالية','High priority'):p==='med'?T('أولوية متوسطة','Medium priority'):p==='low'?T('أولوية منخفضة','Low priority'):''}
+function calendarSheet(rect){
+  var now=new Date();
+  if(!calCursor)calCursor=new Date(now.getFullYear(),now.getMonth(),1);
+  var sel=dayKey(now);
+  openSheet(T('التقويم','Calendar'),function(body){drawCal(body,sel)},rect);
+}
+function drawCal(body,sel){
+  var y=calCursor.getFullYear(),mo=calCursor.getMonth(),events=calendarEvents();
+  var first=new Date(y,mo,1),startDow=(first.getDay()+1)%7; /* week starts Saturday */
+  var days=new Date(y,mo+1,0).getDate(),prevDays=new Date(y,mo,0).getDate();
+  var monthName=new Intl.DateTimeFormat(loc(),{month:'long',year:'numeric'}).format(first);
+  var dow=[];for(var i=0;i<7;i++){var dd=new Date(2026,11,26+i);dow.push(new Intl.DateTimeFormat(loc(),{weekday:'narrow'}).format(dd))}
+  var h='<div class="v96-cal-head"><button type="button" data-m="-1" aria-label="prev">'+ic('back')+'</button><b>'+esc96(monthName)+'</b>'+
+        '<button type="button" data-m="1" aria-label="next">'+ic('fwd')+'</button></div><div class="v96-cal">'+
+        dow.map(function(x){return '<div class="dow">'+esc96(x)+'</div>'}).join('');
+  var cells=[];
+  for(var a=startDow-1;a>=0;a--)cells.push({d:prevDays-a,dim:true,off:-1});
+  for(var dnum=1;dnum<=days;dnum++)cells.push({d:dnum,dim:false,off:0});
+  while(cells.length%7)cells.push({d:cells.length-startDow-days+1,dim:true,off:1});
+  var todayK=dayKey(Date.now());
+  cells.forEach(function(c){
+    var dt=new Date(y,mo+c.off,c.d),k=dayKey(dt),ev=events[k]||[];
+    var kinds={};ev.forEach(function(e){kinds[e.kind]=1});
+    h+='<button type="button" class="day'+(c.dim?' dim':'')+(k===todayK?' today':'')+(k===sel?' sel':'')+'" data-k="'+k+'">'+c.d+
+       '<span class="dots">'+(kinds.note?'<i class="dn"></i>':'')+(kinds.task?'<i class="dt"></i>':'')+(kinds.rem?'<i class="dr"></i>':'')+'</span></button>';
+  });
+  h+='</div><div class="v96-legend"><span><i style="background:#0A84FF"></i>'+esc96(T('ملاحظات','Notes'))+'</span>'+
+     '<span><i style="background:#FF9500"></i>'+esc96(T('مهام','Tasks'))+'</span>'+
+     '<span><i style="background:#FF3B30"></i>'+esc96(T('تذكيرات','Reminders'))+'</span></div><div class="v96-daylist"></div>';
+  body.innerHTML=h;
+  qq('[data-m]',body).forEach(function(b){b.addEventListener('click',function(){
+    calCursor=new Date(y,mo+(+b.dataset.m),1);drawCal(body,sel)})});
+  qq('.day',body).forEach(function(b){b.addEventListener('click',function(){drawCal(body,b.dataset.k)})});
+  var list=q('.v96-daylist',body),ev=(events[sel]||[]).slice().sort(function(a,b){return a.t-b.t});
+  list.innerHTML='<div class="sec" style="margin-top:14px">'+esc96(fmtD(new Date(sel+'T12:00:00')))+'</div>';
+  if(!ev.length){list.innerHTML+='<div class="v96-empty">'+esc96(T('لا شيء في هذا اليوم.','Nothing on this day.'))+'</div>';return}
+  ev.forEach(function(e){
+    var it=el('button','v96-item',ic(e.kind==='rem'?'clock':e.kind==='task'?'check':'note')+
+      '<span class="grow">'+esc96(titleOf(e.n))+'<small>'+esc96(e.label+' · '+new Intl.DateTimeFormat(loc(),{hour:'numeric',minute:'2-digit'}).format(e.t))+'</small></span>');
+    it.type='button';it.addEventListener('click',function(){openNote96(e.n.id)});
+    list.appendChild(it);
+  });
+}
+
+/* ================= 15) covers + folder icon/colour ================= */
+var GRADS=[['sunset','linear-gradient(135deg,#FF9A56,#FF3B7A)'],['ocean','linear-gradient(135deg,#0A84FF,#30D5C8)'],
+['grape','linear-gradient(135deg,#7D2AE8,#FF6482)'],['forest','linear-gradient(135deg,#0F9D58,#A8E063)'],
+['gold','linear-gradient(135deg,#F6C453,#FF7A18)'],['night','linear-gradient(135deg,#232946,#7D2AE8)'],
+['rose','linear-gradient(135deg,#FFC8DD,#FF8FA3)'],['sky','linear-gradient(135deg,#8EC5FC,#E0C3FC)'],
+['mono','linear-gradient(135deg,#3A3A3C,#8E8E93)']];
+function gradOf(k){for(var i=0;i<GRADS.length;i++)if(GRADS[i][0]===k)return GRADS[i][1];return GRADS[0][1]}
+var coverUrls={};
+function coverHTML(n){
+  if(!n||!n.cover)return '';
+  if(n.cover.t==='g')return '<div class="v96-cover" style="background:'+gradOf(n.cover.k)+'"></div>';
+  if(n.cover.t==='c')return '<div class="v96-cover" style="background:'+esc96(n.cover.color)+'"></div>';
+  if(n.cover.t==='i')return '<div class="v96-cover" data-cover-id="'+esc96(n.cover.id)+'"></div>';
+  return '';
+}
+function hydrateCovers(rootEl){
+  qq('[data-cover-id]',rootEl||D).forEach(function(d){
+    var id=d.dataset.coverId;
+    function put(u){if(!d.querySelector('img')){var im=el('img');im.alt='';im.src=u;d.appendChild(im)}}
+    if(coverUrls[id])put(coverUrls[id]);
+    else fget(id).then(function(b){if(b&&b!==true&&b.size){coverUrls[id]=URL.createObjectURL(b);put(coverUrls[id])}}).catch(function(){});
+  });
+}
+function decorateCards(){
+  qq('#sNotes [data-open],#fList [data-open]').forEach(function(c){
+    var n=byId(c.dataset.open);if(!n||c.dataset.v96)return;c.dataset.v96='1';
+    if(n.cover&&!n.lock){c.classList.add('has-cover');c.insertAdjacentHTML('afterbegin',coverHTML(n))}
+    if(n.tags&&n.tags.length&&!n.lock){
+      var host=c.classList.contains('wc')?c:(q('.nt',c)||c);
+      host.insertAdjacentHTML('beforeend','<div class="v96-tags">'+n.tags.slice(0,4).map(function(t){
+        return '<span class="v96-tag">'+esc96(t)+'</span>'}).join('')+'</div>');
+    }
+  });
+  hydrateCovers(D);
+}
+function paintCoverHead(){
+  var head=$('v96CoverHead'),n=byId(S.open);
+  if(!head)return;
+  if(!n||!n.cover){head.className='';head.innerHTML='';head.removeAttribute('style');return}
+  head.className='on';head.id='v96CoverHead';
+  if(n.cover.t==='g'){head.style.background=gradOf(n.cover.k);head.innerHTML=''}
+  else if(n.cover.t==='c'){head.style.background=n.cover.color;head.innerHTML=''}
+  else{head.style.background='';head.innerHTML='<div data-cover-id="'+esc96(n.cover.id)+'" style="position:absolute;inset:0"></div>';hydrateCovers(head);
+    var d=q('[data-cover-id]',head);if(d){d.className='';d.style.cssText='position:absolute;inset:0'} }
+}
+var coverFileInput=null;
+function coverDialog(n){
+  var app=$('app'),w=el('div','dlg');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="dlg-card glass"><h3 class="dlg-t">'+esc96(T('غلاف الملاحظة','Note cover'))+'</h3>'+
+    '<label class="v96-fld"><span>'+esc96(T('تدرّجات','Gradients'))+'</span><div class="v96-grads">'+
+    GRADS.map(function(g){return '<button type="button" data-g="'+g[0]+'" style="background:'+g[1]+'" class="'+(n.cover&&n.cover.k===g[0]?'on':'')+'" aria-label="'+g[0]+'"></button>'}).join('')+'</div></label>'+
+    '<label class="v96-fld"><span>'+esc96(T('لون','Colour'))+'</span><div class="v96-swatches">'+
+    ['#FFD60A','#FF9F0A','#FF453A','#BF5AF2','#0A84FF','#32D74B','#FF6482','#5AC8FA','#A2845E','#636366','#1C1C1E','#F2F2F2'].map(function(c){
+      return '<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(n.cover&&n.cover.color===c?'on':'')+'" aria-label="'+c+'"></button>'}).join('')+'</div></label>'+
+    '<div class="dlg-bs col" style="margin-top:16px">'+
+    '<button type="button" class="dlg-b" data-a="img">'+esc96(T('صورة من الألبوم…','Photo from library…'))+'</button>'+
+    (n.cover?'<button type="button" class="dlg-b" data-a="rm">'+esc96(T('إزالة الغلاف','Remove cover'))+'</button>':'')+
+    '<button type="button" class="dlg-b dlg-no">'+esc96(T('إغلاق','Close'))+'</button></div></div>';
+  app.appendChild(w);
+  var card=w.firstChild,done=false,g=null;
+  try{g=glass(card,bo({r:34,fixed:true,fw:Math.min(340,app.offsetWidth-40),fh:card.offsetHeight||520}))}catch(e){}
+  function close(){if(done)return;done=true;w.classList.remove('on');w.classList.add('off');
+    setTimeout(function(){if(g){var i=glasses.indexOf(g);if(i>-1)glasses.splice(i,1);try{g.f.remove()}catch(e){}}w.remove()},320)}
+  function apply(cover){
+    if(n.cover&&n.cover.t==='i'&&(!cover||cover.id!==n.cover.id))try{fdel(n.cover.id)}catch(e){}
+    if(cover)n.cover=cover;else delete n.cover;
+    save();paintCoverHead();renderAll();close();toast(T('حُفظ الغلاف','Cover saved'));
+  }
+  qq('[data-g]',card).forEach(function(b){b.addEventListener('click',function(){apply({t:'g',k:b.dataset.g})})});
+  qq('[data-c]',card).forEach(function(b){b.addEventListener('click',function(){apply({t:'c',color:b.dataset.c})})});
+  qq('[data-a]',card).forEach(function(b){b.addEventListener('click',function(){
+    if(b.dataset.a==='rm'){apply(null);return}
+    if(!coverFileInput){coverFileInput=el('input');coverFileInput.type='file';coverFileInput.accept='image/*';coverFileInput.style.display='none';D.body.appendChild(coverFileInput)}
+    coverFileInput.onchange=function(){
+      var f=coverFileInput.files&&coverFileInput.files[0];coverFileInput.value='';if(!f)return;
+      var prep=(typeof bgPrep==='function')?bgPrep(f):Promise.resolve({blob:f});
+      prep.then(function(p){
+        var id='cov'+n.id+'_'+Date.now().toString(36);
+        return fput(id,p.blob).then(function(){coverUrls[id]=URL.createObjectURL(p.blob);apply({t:'i',id:id})});
+      }).catch(function(){toast(T('تعذّر استخدام هذه الصورة','Could not use this image'))});
+    };
+    close();coverFileInput.click();
+  })});
+  q('.dlg-no',card).addEventListener('click',close);
+  w.addEventListener('click',function(e){if(e.target===w)close()});
+  void w.offsetWidth;w.classList.add('on');
+}
+var FOLDER_ICONS=['folder','note','star','heart','bolt','check','list','image','lock','cloud','spark','pin'];
+function folderStyleDialog(f){
+  var app=$('app'),w=el('div','dlg');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="dlg-card glass"><h3 class="dlg-t">'+esc96(T('أيقونة ولون المجلد','Folder icon & colour'))+'</h3>'+
+    '<p class="dlg-m">'+esc96(f.name)+'</p>'+
+    '<label class="v96-fld"><span>'+esc96(T('الأيقونة','Icon'))+'</span><div class="v96-icons">'+
+    FOLDER_ICONS.map(function(i){return '<button type="button" data-i="'+i+'" class="'+((f.icon||'folder')===i?'on':'')+'">'+ic(i)+'</button>'}).join('')+'</div></label>'+
+    '<label class="v96-fld"><span>'+esc96(T('اللون','Colour'))+'</span><div class="v96-swatches">'+
+    ['#FFD60A','#FF9F0A','#FF453A','#BF5AF2','#0A84FF','#32D74B','#FF6482','#5AC8FA','#A2845E','#636366','#1C1C1E','#F2F2F2'].map(function(c){
+      return '<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(f.color===c?'on':'')+'"></button>'}).join('')+'</div></label>'+
+    '<div class="dlg-bs col" style="margin-top:16px">'+
+    ((f.icon||f.color)?'<button type="button" class="dlg-b" data-a="rm">'+esc96(T('إعادة الافتراضي','Reset to default'))+'</button>':'')+
+    '<button type="button" class="dlg-b dlg-no">'+esc96(T('إغلاق','Close'))+'</button></div></div>';
+  app.appendChild(w);
+  var card=w.firstChild,done=false,g=null;
+  try{g=glass(card,bo({r:34,fixed:true,fw:Math.min(340,app.offsetWidth-40),fh:card.offsetHeight||500}))}catch(e){}
+  function close(){if(done)return;done=true;w.classList.remove('on');w.classList.add('off');
+    setTimeout(function(){if(g){var i=glasses.indexOf(g);if(i>-1)glasses.splice(i,1);try{g.f.remove()}catch(e){}}w.remove()},320)}
+  qq('[data-i]',card).forEach(function(b){b.addEventListener('click',function(){
+    f.icon=b.dataset.i;saveF();renderFolders();close();toast(T('حُفظت أيقونة المجلد','Folder icon saved'))})});
+  qq('[data-c]',card).forEach(function(b){b.addEventListener('click',function(){
+    f.color=b.dataset.c;saveF();renderFolders();close();toast(T('حُفظ لون المجلد','Folder colour saved'))})});
+  var rm=q('[data-a="rm"]',card);
+  if(rm)rm.addEventListener('click',function(){delete f.icon;delete f.color;saveF();renderFolders();close()});
+  q('.dlg-no',card).addEventListener('click',close);
+  w.addEventListener('click',function(e){if(e.target===w)close()});
+  void w.offsetWidth;w.classList.add('on');
+}
+function decorateFolders(){
+  qq('#sFolders .fr[data-folder]').forEach(function(row){
+    var f=FOLDERS.filter(function(x){return x.id===row.dataset.folder})[0];
+    if(!f||row.dataset.v96)return;row.dataset.v96='1';
+    var icon=q('.fi',row);
+    if(icon&&(f.icon||f.color)){
+      if(f.icon){var t=el('span');t.innerHTML=ic(f.icon,'fi v96-fic');icon.replaceWith(t.firstChild);icon=q('.fi',row)}
+      if(f.color&&icon){icon.style.background=f.color+'2e';icon.style.color=f.color;icon.classList.add('v96-fic')}
+    }
+  });
+  var host=$('sFolders');
+  if(host&&!q('.v96-folders-extra',host)){
+    var od=overdueList().length,tags=allTags();
+    var h='<div class="v96-folders-extra"><div class="sec">'+esc96(T('التنظيم والوقت','Time & organization'))+'</div><div class="card">'+
+      '<div class="row fr" data-v96="cal" style="--i:0">'+ic('clock','fi')+'<span class="fn">'+esc96(T('التقويم','Calendar'))+'</span>'+ic('fwd','chev')+'</div>'+
+      '<div class="row fr" data-v96="od" style="--i:1">'+ic('bolt','fi')+'<span class="fn">'+esc96(T('التذكيرات المتأخرة','Overdue reminders'))+'</span><span class="fc">'+od+'</span>'+ic('fwd','chev')+'</div></div>';
+    if(tags.length)h+='<div class="sec">'+esc96(T('الوسوم','Tags'))+'</div><div class="card">'+tags.slice(0,20).map(function(x,i){
+      return '<div class="row fr" data-v96tag="'+esc96(x.tag)+'" style="--i:'+i+'">'+ic('pin','fi')+'<span class="fn">#'+esc96(x.tag)+'</span><span class="fc">'+x.count+'</span>'+ic('fwd','chev')+'</div>'}).join('')+'</div>';
+    h+='</div>';
+    var cnt=q('.count',host);
+    if(cnt)cnt.insertAdjacentHTML('beforebegin',h);else host.insertAdjacentHTML('beforeend',h);
+    qq('[data-v96]',host).forEach(function(r){r.addEventListener('click',function(){
+      if(r.dataset.v96==='cal')calendarSheet();else overdueSheet()})});
+    qq('[data-v96tag]',host).forEach(function(r){r.addEventListener('click',function(){
+      F96.tag=r.dataset.v96tag;saveF96();
+      var tab=q('#tabs .tab');if(tab)tab.click();
+      setTimeout(renderNotes,60);
+    })});
+  }
+}
+
+/* ================= 16) reading mode + accessibility toggles ================= */
+function applyA11y(){
+  /* Reduce transparency was removed in 9.600.00: clear any saved flag so
+     nobody stays stuck with it. Higher contrast remains. */
+  if(cfg.reduceTransp){delete cfg.reduceTransp;try{saveCfg()}catch(e){}}
+  D.documentElement.classList.remove('v96-rt');
+  D.documentElement.classList.toggle('v96-hc',!!cfg.hiContrast);
+}
+function setReading(on){
+  D.documentElement.classList.toggle('v96-reading',!!on);
+  if(on){try{if(D.activeElement&&D.activeElement.blur)D.activeElement.blur()}catch(e){}
+    toast(T('وضع القراءة — اضغط «إنهاء» للخروج','Reading mode — tap Done to exit'))}
+}
+function decorateSettings(){
+  var host=$('sSettings');if(!host||q('.v96-settings',host))return;
+  var wrap=el('div','v96-settings');
+  wrap.innerHTML='<div class="sec">'+esc96(T('القراءة وإمكانية الوصول','Reading & accessibility'))+'</div><div class="card">'+
+    '<div class="row st"><div class="sl"><span>'+esc96(T('تباين أعلى','Higher contrast'))+'</span><small>'+
+      esc96(T('نصوص وحدود أوضح','Clearer text and borders'))+'</small></div>'+
+      '<button class="sw" role="switch" data-v96sw="hiContrast" aria-checked="'+(!!cfg.hiContrast)+'"></button></div>'+
+    '<div class="row st act" data-v96set="cal">'+ic('clock')+'<span style="flex:1;margin-inline-start:2px">'+esc96(T('التقويم','Calendar'))+'</span>'+ic('fwd')+'</div>'+
+    '<div class="row st act" data-v96set="od">'+ic('bolt')+'<span style="flex:1;margin-inline-start:2px">'+esc96(T('التذكيرات المتأخرة','Overdue reminders'))+'</span><span class="val">'+overdueList().length+'</span>'+ic('fwd')+'</div>'+
+    '</div>';
+  var about=null;
+  qq('.sec',host).forEach(function(s){if(/حول|About/.test(s.textContent))about=s});
+  if(about)host.insertBefore(wrap,about);else host.appendChild(wrap);
+  qq('[data-v96sw]',wrap).forEach(function(b){b.addEventListener('click',function(){
+    var k=b.dataset.v96sw;cfg[k]=!cfg[k];saveCfg();applyA11y();
+    b.setAttribute('aria-checked',String(!!cfg[k]));
+  })});
+  qq('[data-v96set]',wrap).forEach(function(r){r.addEventListener('click',function(){
+    if(r.dataset.v96set==='cal')calendarSheet(r.getBoundingClientRect());else overdueSheet(r.getBoundingClientRect())})});
+}
+
+/* ================= 3) subtasks + due date + priority ================= */
+var PRI=[['high','#FF3B30',T('عالية','High')],['med','#FF9500',T('متوسطة','Medium')],['low','#0A84FF',T('منخفضة','Low')]];
+function priColor(p){for(var i=0;i<PRI.length;i++)if(PRI[i][0]===p)return PRI[i][1];return ''}
+function dueLabel(due){
+  var today=dayKey(Date.now()),tm=dayKey(Date.now()+864e5);
+  if(due<today)return T('متأخرة ','Overdue ')+due.slice(5);
+  if(due===today)return T('اليوم','Today');
+  if(due===tm)return T('غدًا','Tomorrow');
+  return due.slice(5);
+}
+function decorateTasks(){
+  qq('#nBody .task').forEach(function(t){
+    var meta=q('.v96-tmeta',t),pri=t.getAttribute('data-pri'),due=t.getAttribute('data-due');
+    if(!meta){
+      meta=el('span','v96-tmeta v96-ui');meta.setAttribute('contenteditable','false');
+      meta.setAttribute('role','button');meta.setAttribute('aria-label',T('خيارات المهمة','Task options'));
+      t.appendChild(meta);
+      /* Pressing ⋯ must not focus the editor or pop the keyboard. */
+      meta.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation()});
+      meta.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation()});
+      meta.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();taskMenu(t,meta)});
+    }
+    var today=dayKey(Date.now());
+    meta.className='v96-tmeta v96-ui'+(due&&due<today?' overdue':due===today?' today':'');
+    meta.innerHTML=(pri?'<span class="pri" style="background:'+priColor(pri)+'"></span>':'')+
+      (due?'<span>'+esc96(dueLabel(due))+'</span>':'<span>⋯</span>');
+  });
+}
+function forceMenuAbove(anchor){
+  /* The task menu ALWAYS opens above its ⋯ button — never below. When space
+     above is tight it shrinks (max-height + its own scroll) instead of flipping. */
+  var m=$('menu');if(!m||!anchor)return;
+  var r=anchor.getBoundingClientRect();
+  var avail=Math.max(96,r.top-24);
+  m.style.maxHeight=avail+'px';
+  m.dataset.v96Above='1';
+  var h=m.offsetHeight||Math.min(avail,320);
+  m.style.top=Math.max(8,r.top-h-10)+'px';
+  var left=parseFloat(m.style.left)||r.left;
+  m.style.transformOrigin=(r.left+r.width/2-left)+'px 100%';
+  m.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
+}
+function taskMenu(t,anchor){
+  var pri=t.getAttribute('data-pri'),due=t.getAttribute('data-due'),lvl=parseInt(t.getAttribute('data-level')||'0',10);
+  function set(k,v){if(v)t.setAttribute(k,v);else t.removeAttribute(k);decorateTasks();touchNote()}
+  var items=PRI.map(function(p){return {dot:p[1],label:T('أولوية ','Priority ')+p[2],on:pri===p[0],
+    act:function(){set('data-pri',pri===p[0]?null:p[0])}}});
+  items.push({icon:'clock',label:T('الاستحقاق اليوم','Due today'),on:due===dayKey(Date.now()),act:function(){set('data-due',dayKey(Date.now()))}});
+  items.push({icon:'clock',label:T('الاستحقاق غدًا','Due tomorrow'),on:due===dayKey(Date.now()+864e5),act:function(){set('data-due',dayKey(Date.now()+864e5))}});
+  items.push({icon:'clock',label:T('اختر تاريخ الاستحقاق…','Pick due date…'),act:function(){
+    askDialog({title:T('تاريخ الاستحقاق','Due date'),msg:T('اكتب التاريخ بصيغة سنة-شهر-يوم','Use YYYY-MM-DD'),
+      input:{ph:'2026-12-31',max:10,value:due||dayKey(Date.now())},ok:T('حفظ','Save')},function(v){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(v.trim()))set('data-due',v.trim());
+        else toast(T('صيغة تاريخ غير صحيحة','Invalid date format'));
+      })}});
+  if(due)items.push({icon:'x',label:T('إزالة الاستحقاق','Remove due date'),act:function(){set('data-due',null)}});
+  if(lvl<3)items.push({icon:'list',label:T('اجعلها مهمة فرعية','Make subtask'),act:function(){set('data-level',String(lvl+1))}});
+  if(lvl>0)items.push({icon:'list',label:T('إخراج من الفرعية','Outdent'),act:function(){set('data-level',lvl-1?String(lvl-1):null)}});
+  items.push({icon:'plus',label:T('مهمة فرعية جديدة تحتها','New subtask below'),act:function(){
+    var nd=el('div','task');nd.setAttribute('data-level',String(Math.min(3,lvl+1)));
+    nd.innerHTML='<input type="checkbox" contenteditable="false"> <span><br></span>';
+    t.parentNode.insertBefore(nd,t.nextSibling);decorateTasks();touchNote();
+    var sp=q('span',nd);if(sp)setCaret(sp,0);
+  }});
+  openMenu(anchor,items,anchor);
+  forceMenuAbove(anchor);
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){forceMenuAbove(anchor)});
+  /* Choosing from the menu shouldn't pop the keyboard either (typing actions
+     like the due-date field still focus their own input as before). */
+  qq('#menu .mi').forEach(function(b){
+    b.addEventListener('pointerdown',function(e){e.preventDefault()});
+  });
+}
+
+/* ================= 10a) tables ================= */
+function insertTable(){
+  restoreRange();
+  var tbl=el('table','n-table');
+  tbl.innerHTML='<tbody><tr><th>'+esc96(T('عنوان','Header'))+'</th><th>'+esc96(T('عنوان','Header'))+'</th><th>'+esc96(T('عنوان','Header'))+'</th></tr>'+
+    '<tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody>';
+  var after=el('div');after.innerHTML='<br>';
+  var frag=D.createDocumentFragment();frag.appendChild(tbl);frag.appendChild(after);
+  if(typeof insertNodeAtLine==='function')insertNodeAtLine(frag);
+  else ED().appendChild(frag);
+  afterFmt();
+  var cell=q('td',tbl);if(cell)setCaret(cell,0);
+  toast(T('أُدرج الجدول — اضغط أي خلية لأدوات الصفوف والأعمدة','Table inserted — tap a cell for row/column tools'));
+}
+var tbar=null,curCell=null;
+function ensureTbar(){
+  if(tbar)return tbar;
+  tbar=el('div');tbar.id='v96Tbar';
+  tbar.innerHTML='<button type="button" data-a="row+">'+esc96(T('+ صف','+ Row'))+'</button>'+
+    '<button type="button" data-a="col+">'+esc96(T('+ عمود','+ Col'))+'</button>'+
+    '<button type="button" data-a="row−">'+esc96(T('− صف','− Row'))+'</button>'+
+    '<button type="button" data-a="col−">'+esc96(T('− عمود','− Col'))+'</button>'+
+    '<button type="button" class="dg" data-a="del">'+esc96(T('حذف','Delete'))+'</button>';
+  $('app').appendChild(tbar);
+  tbar.addEventListener('mousedown',function(e){e.preventDefault()});
+  tbar.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b||!curCell)return;
+    var tbl=curCell.closest('table'),row=curCell.parentNode,idx=Array.prototype.indexOf.call(row.children,curCell);
+    var rows=qq('tr',tbl);
+    if(b.dataset.a==='row+'){
+      var nr=el('tr');for(var i=0;i<row.children.length;i++){var td=el('td');td.innerHTML='<br>';nr.appendChild(td)}
+      row.parentNode.insertBefore(nr,row.nextSibling);
+    }else if(b.dataset.a==='col+'){
+      rows.forEach(function(r){var c=el(r===rows[0]?'th':'td');c.innerHTML=r===rows[0]?esc96(T('عنوان','Header')):'<br>';
+        r.insertBefore(c,r.children[idx+1]||null)});
+    }else if(b.dataset.a==='row−'){
+      if(rows.length>1)row.remove();else toast(T('لازم يبقى صف واحد على الأقل','Keep at least one row'));
+    }else if(b.dataset.a==='col−'){
+      if(row.children.length>1)rows.forEach(function(r){if(r.children[idx])r.children[idx].remove()});
+      else toast(T('لازم يبقى عمود واحد على الأقل','Keep at least one column'));
+    }else if(b.dataset.a==='del'){tbl.remove();hideTbar()}
+    touchNote();placeTbar();
+  });
+  return tbar;
+}
+function placeTbar(){
+  /* Only while the caret/tap is inside the table; anchored just above the
+     table (below it only if there is no room above), never over the cell. */
+  if(!curCell||!D.body.contains(curCell)){hideTbar();return}
+  var tbl=curCell.closest('table');if(!tbl){hideTbar();return}
+  var r=tbl.getBoundingClientRect(),bar=ensureTbar();
+  bar.classList.add('on');
+  var bw=bar.offsetWidth||300,bh=bar.offsetHeight||44;
+  bar.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+(r.width-bw)/2))+'px';
+  var top=r.top-bh-10;
+  if(top<64)top=r.bottom+10;
+  if(top+bh>innerHeight-8)top=Math.max(64,r.top-bh-10);
+  bar.style.top=top+'px';
+}
+function hideTbar(){if(tbar)tbar.classList.remove('on');curCell=null}
+
+/* ================= 9) note links + backlinks ================= */
+function linkPicker(onPick){
+  var list=liveNotes().filter(function(n){return n.id!==S.open&&!n.lock});
+  openSheet(T('رابط إلى ملاحظة','Link to a note'),function(body){
+    var search=el('input');search.type='search';search.placeholder=T('ابحث عن ملاحظة…','Search notes…');
+    search.style.cssText='width:100%;border:0;border-radius:16px;background:var(--press);color:var(--fg);padding:13px 15px;font:600 16px var(--font);outline:none;margin-bottom:6px';
+    body.appendChild(search);
+    var host=el('div');body.appendChild(host);
+    function draw(){
+      var v=search.value.trim().toLowerCase();host.innerHTML='';
+      var res=list.filter(function(n){return !v||titleOf(n).toLowerCase().indexOf(v)>-1}).slice(0,60);
+      if(!res.length){host.innerHTML='<div class="v96-empty">'+esc96(T('لا توجد ملاحظات مطابقة.','No matching notes.'))+'</div>';return}
+      res.forEach(function(n){
+        var it=el('button','v96-item',ic('note')+'<span class="grow">'+esc96(titleOf(n))+
+          '<small>'+esc96(fname(n.folder)+' · '+fmtD(n.ts))+'</small></span>');
+        it.type='button';
+        it.addEventListener('click',function(){closeSheet();onPick(n)});
+        host.appendChild(it);
+      });
+    }
+    search.addEventListener('input',draw);draw();
+    setTimeout(function(){try{search.focus()}catch(e){}},350);
+  });
+}
+function insertNoteLink(n,replaceLen){
+  restoreRange();
+  var r=curRange();
+  if(replaceLen&&r&&r.collapsed&&r.startContainer.nodeType===3&&r.startOffset>=replaceLen){
+    r.setStart(r.startContainer,r.startOffset-replaceLen);r.deleteContents();
+  }
+  var a=el('a','n-link');a.setAttribute('data-note',n.id);a.setAttribute('contenteditable','false');
+  a.textContent='[['+titleOf(n)+']]';
+  var frag=D.createDocumentFragment();frag.appendChild(a);frag.appendChild(D.createTextNode(' '));
+  if(r&&inEd(r.startContainer)){r.insertNode(frag)}
+  else ED().appendChild(frag);
+  afterFmt();toast(T('أُدرج رابط إلى «','Linked to “')+titleOf(n)+'»');
+}
+/* Typing [[ shows a small glass «ربط ملاحظة» strip above the caret line —
+   it never opens the picker by itself. Tap it to pick; keep typing (or move
+   the caret / Esc) and it goes away; typing [[ again brings it back. */
+var linkPill=null,linkCtx=null;
+function ensureLinkPill(){
+  if(linkPill)return linkPill;
+  linkPill=el('button');linkPill.id='v96LinkPill';linkPill.type='button';linkPill.tabIndex=-1;
+  linkPill.setAttribute('aria-label',T('ربط ملاحظة','Link a note'));
+  linkPill.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg><span>'+esc96(T('ربط ملاحظة','Link a note'))+'</span>';
+  linkPill.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation()});
+  linkPill.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation()});
+  linkPill.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    var len=linkCtx?linkCtx.len:2;
+    hideLinkPill();
+    linkPicker(function(x){insertNoteLink(x,len)});
+  });
+  $('app').appendChild(linkPill);
+  return linkPill;
+}
+function showLinkPill(len,range){
+  var pill=ensureLinkPill();
+  linkCtx={len:len,node:range.startContainer,offset:range.startOffset};
+  pill.classList.add('on');
+  var rect=null;
+  try{rect=range.getClientRects&&range.getClientRects()[0]}catch(e){}
+  if(!rect||(!rect.width&&!rect.height&&!rect.top&&!rect.bottom)){
+    try{rect=range.getBoundingClientRect()}catch(e){}
+  }
+  if(!rect)rect={left:innerWidth/2,top:120,bottom:140,width:0};
+  var pw=pill.offsetWidth||150,ph=pill.offsetHeight||40;
+  pill.style.left=Math.max(8,Math.min(innerWidth-pw-8,rect.left+(rect.width||0)/2-pw/2))+'px';
+  var top=rect.top-ph-10;
+  if(top<64)top=(rect.bottom||rect.top)+10;
+  pill.style.top=top+'px';
+}
+function hideLinkPill(){
+  if(linkPill)linkPill.classList.remove('on');
+  linkCtx=null;
+}
+function checkLinkTrigger(){
+  var r=curRange();
+  if(!r||!r.collapsed||r.startContainer.nodeType!==3||!inEd(r.startContainer)){hideLinkPill();return}
+  var before=r.startContainer.nodeValue.slice(0,r.startOffset);
+  if(/\[\[$/.test(before)&&!sheet)showLinkPill(2,r);
+  else hideLinkPill();
+}
+function paintBacklinks(){
+  var host=$('v96Back'),n=byId(S.open);
+  if(!host)return;
+  if(!n){host.className='';host.innerHTML='';return}
+  var bl=backlinksOf(n.id),out=extractLinks(n.body).map(byId).filter(Boolean);
+  if(!bl.length&&!out.length){host.className='';host.innerHTML='';return}
+  host.className='on';host.id='v96Back';
+  var h='';
+  if(out.length)h+='<h4>'+ic('fwd')+esc96(T('روابط في هذه الملاحظة','Links in this note'))+'</h4>'+
+    out.map(function(x){return '<button type="button" class="bl" data-go="'+x.id+'">'+ic('note')+'<span>'+esc96(titleOf(x))+'</span><small>'+esc96(fname(x.folder))+'</small></button>'}).join('');
+  if(bl.length)h+='<h4 style="margin-top:'+(out.length?'16px':'0')+'">'+ic('back')+esc96(T('ملاحظات مرتبطة بها','Linked from'))+'</h4>'+
+    bl.map(function(x){return '<button type="button" class="bl" data-go="'+x.id+'">'+ic('note')+'<span>'+esc96(titleOf(x))+'</span><small>'+esc96(fname(x.folder))+'</small></button>'}).join('');
+  host.innerHTML=h;
+  qq('[data-go]',host).forEach(function(b){b.addEventListener('click',function(){openNote96(b.dataset.go)})});
+}
+
+/* ================= 6) voice recording + transcription ================= */
+function decorateAudio(){
+  qq('#nBody .v96-audio[data-fid]').forEach(function(blk){
+    var id=blk.dataset.fid,audio=q('audio',blk);
+    if(!audio){audio=el('audio');audio.controls=true;audio.preload='metadata';blk.appendChild(audio)}
+    if(audio.dataset.ready)return;
+    fget(id).then(function(b){
+      if(b&&b!==true&&b.size){audio.src=URL.createObjectURL(b);audio.dataset.ready='1'}
+      else blk.querySelector('.at').textContent=T('التسجيل غير موجود على هذا الجهاز','Recording not on this device');
+    }).catch(function(){});
+  });
+}
+function voiceDialog(){
+  var n=byId(S.open);if(!n)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    toast(T('التسجيل الصوتي غير مدعوم في هذا المتصفح','Voice recording is not supported in this browser'));return;
+  }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var app=$('app'),w=el('div','dlg');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="dlg-card glass"><h3 class="dlg-t">'+esc96(T('تسجيل صوتي','Voice note'))+'</h3>'+
+    '<div class="v96-rec"><div class="tm"><span class="dot"></span><span class="clk">0:00</span></div>'+
+    '<div class="tx" dir="auto" style="display:none"></div>'+
+    '<p class="hint">'+esc96(SR?T('يُفرَّغ كلامك نصيًا أثناء التسجيل ويُحفظ مع الصوت داخل الملاحظة.',
+      'Your speech is transcribed live and saved with the audio in the note.')
+      :T('التفريغ النصي غير متاح في هذا المتصفح، لكن الصوت سيُحفظ داخل الملاحظة.',
+      'Transcription is unavailable in this browser, but the audio will be saved in the note.'))+'</p></div>'+
+    '<div class="dlg-bs"><button type="button" class="dlg-b dlg-no">'+esc96(T('إلغاء','Cancel'))+'</button>'+
+    '<button type="button" class="dlg-b dlg-ok">'+esc96(T('إيقاف وحفظ','Stop & save'))+'</button></div></div>';
+  app.appendChild(w);
+  var card=w.firstChild,clk=q('.clk',card),tx=q('.tx',card),done=false,g=null;
+  try{g=glass(card,bo({r:34,fixed:true,fw:Math.min(340,app.offsetWidth-40),fh:card.offsetHeight||420}))}catch(e){}
+  var rec=null,stream=null,chunks=[],t0=Date.now(),timer=0,finalTx='',recog=null,cancelled=false;
+  function close(){if(done)return;done=true;clearInterval(timer);w.classList.remove('on');w.classList.add('off');
+    setTimeout(function(){if(g){var i=glasses.indexOf(g);if(i>-1)glasses.splice(i,1);try{g.f.remove()}catch(e){}}w.remove()},320)}
+  function cleanup(){try{if(recog)recog.stop()}catch(e){}
+    try{if(stream)stream.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    stream=s;
+    var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].filter(function(m){
+      try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0];
+    rec=new MediaRecorder(s,mime?{mimeType:mime}:undefined);
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){
+      cleanup();
+      if(cancelled||!chunks.length){close();return}
+      var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+      var ext=/mp4/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm';
+      var id='aud'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36);
+      var name=T('تسجيل صوتي ','Voice note ')+new Date().toLocaleString(loc())+'.'+ext;
+      fput(id,blob).then(function(){
+        var cur=byId(n.id);if(!cur)return;
+        cur.atts=cur.atts||[];cur.atts.push({id:id,name:name,type:blob.type,size:blob.size});
+        var blk=el('div','att-blk file v96-audio');blk.setAttribute('contenteditable','false');blk.setAttribute('data-fid',id);
+        blk.innerHTML='<div class="at">'+ic('bolt')+'<span>'+esc96(T('تسجيل صوتي','Voice note'))+' · '+esc96(clk.textContent)+'</span></div>';
+        var audio=el('audio');audio.controls=true;audio.src=URL.createObjectURL(blob);audio.dataset.ready='1';
+        blk.appendChild(audio);
+        var frag=D.createDocumentFragment();frag.appendChild(blk);
+        if(finalTx.trim()){var p=el('div');p.textContent=finalTx.trim();frag.appendChild(p)}
+        var after=el('div');after.innerHTML='<br>';frag.appendChild(after);
+        restoreRange();
+        var r=curRange();
+        if(r&&inEd(r.startContainer))r.insertNode(frag);else ED().appendChild(frag);
+        touchNote();save();close();
+        toast(T('حُفظ التسجيل داخل الملاحظة','Recording saved in the note'));
+      }).catch(function(){close();toast(T('تعذّر حفظ التسجيل','Could not save the recording'))});
+    };
+    rec.start(250);t0=Date.now();
+    timer=setInterval(function(){
+      var s=Math.floor((Date.now()-t0)/1000);
+      clk.textContent=Math.floor(s/60)+':'+p2(s%60);
+      if(s>=600&&rec&&rec.state==='recording')rec.stop();
+    },250);
+    if(SR){
+      try{
+        recog=new SR();recog.lang=en()?'en-US':'ar-SA';recog.continuous=true;recog.interimResults=true;
+        recog.onresult=function(e){
+          var interim='';
+          for(var i=e.resultIndex;i<e.results.length;i++){
+            if(e.results[i].isFinal)finalTx+=e.results[i][0].transcript+' ';
+            else interim+=e.results[i][0].transcript;
+          }
+          tx.style.display='block';tx.textContent=(finalTx+interim).trim();
+          tx.scrollTop=tx.scrollHeight;
+        };
+        recog.onerror=function(){};
+        recog.start();
+      }catch(e){recog=null}
+    }
+  }).catch(function(){
+    close();toast(T('تعذّر الوصول للميكروفون — تحقق من إذن المتصفح','Microphone unavailable — check browser permission'));
+  });
+  q('.dlg-ok',card).addEventListener('click',function(){
+    if(rec&&rec.state==='recording')rec.stop();else{cancelled=true;cleanup();close()}
+  });
+  q('.dlg-no',card).addEventListener('click',function(){
+    cancelled=true;
+    if(rec&&rec.state==='recording')rec.stop();else{cleanup();close()}
+    toast(T('أُلغي التسجيل','Recording cancelled'));
+  });
+  void w.offsetWidth;w.classList.add('on');
+}
+
+/* ================= 10b) Markdown + DOCX export ================= */
+function inlineMD(node){
+  var out='';
+  Array.prototype.forEach.call(node.childNodes,function(c){
+    if(c.nodeType===3){out+=c.nodeValue;return}
+    if(c.nodeType!==1)return;
+    var tag=c.tagName.toLowerCase();
+    if(c.classList&&c.classList.contains('v96-ui'))return;
+    if(tag==='br'){out+='\n';return}
+    if(tag==='b'||tag==='strong'){out+='**'+inlineMD(c)+'**';return}
+    if(tag==='i'||tag==='em'){out+='*'+inlineMD(c)+'*';return}
+    if(tag==='s'||tag==='strike'||tag==='del'){out+='~~'+inlineMD(c)+'~~';return}
+    if(tag==='code'){out+='`'+c.textContent+'`';return}
+    if(tag==='a'&&c.classList.contains('n-link')){out+=c.textContent;return}
+    if(tag==='a'){out+='['+inlineMD(c)+']('+(c.getAttribute('href')||'')+')';return}
+    if(tag==='input')return;
+    out+=inlineMD(c);
+  });
+  return out;
+}
+function blockMD(node,depth){
+  var lines=[];
+  Array.prototype.forEach.call(node.childNodes,function(c){
+    if(c.nodeType===3){if(c.nodeValue.trim())lines.push(c.nodeValue.trim());return}
+    if(c.nodeType!==1)return;
+    var tag=c.tagName.toLowerCase();
+    if(c.classList&&(c.classList.contains('v96-ui')))return;
+    if(c.classList&&c.classList.contains('att-blk')){
+      var nm=(q('.an',c)||{}).textContent||T('مرفق','attachment');
+      lines.push('> 📎 '+nm.trim());return;
+    }
+    if(c.classList&&c.classList.contains('task')){
+      var done=!!q('input[checked]',c),lvl=parseInt(c.getAttribute('data-level')||'0',10);
+      var meta=[];if(c.getAttribute('data-due'))meta.push('📅 '+c.getAttribute('data-due'));
+      if(c.getAttribute('data-pri'))meta.push('⚑ '+c.getAttribute('data-pri'));
+      var sp=q('span:not(.v96-tmeta)',c);
+      lines.push(new Array(lvl+1).join('  ')+'- ['+(done?'x':' ')+'] '+(sp?inlineMD(sp):inlineMD(c)).trim()+(meta.length?' ('+meta.join(' · ')+')':''));
+      return;
+    }
+    if(tag==='h1'){lines.push('# '+inlineMD(c).trim());return}
+    if(tag==='h2'){lines.push('## '+inlineMD(c).trim());return}
+    if(tag==='h3'){lines.push('### '+inlineMD(c).trim());return}
+    if(tag==='blockquote'){inlineMD(c).trim().split('\n').forEach(function(l){lines.push('> '+l)});return}
+    if(tag==='pre'){lines.push('```\n'+c.textContent.replace(/\n+$/,'')+'\n```');return}
+    if(tag==='hr'||(c.classList&&c.classList.contains('n-hr'))){lines.push('---');return}
+    if(tag==='ul'||tag==='ol'){
+      qq(':scope > li',c).forEach(function(li,i){
+        lines.push((tag==='ol'?(i+1)+'. ':'- ')+inlineMD(li).trim());
+      });return;
+    }
+    if(tag==='table'){
+      var rows=qq('tr',c).map(function(r){
+        return qq('th,td',r).map(function(cell){return inlineMD(cell).trim().replace(/\|/g,'\\|')||' '});
+      });
+      if(rows.length){
+        lines.push('| '+rows[0].join(' | ')+' |');
+        lines.push('| '+rows[0].map(function(){return '---'}).join(' | ')+' |');
+        rows.slice(1).forEach(function(r){lines.push('| '+r.join(' | ')+' |')});
+      }
+      return;
+    }
+    if(tag==='div'||tag==='p'||tag==='section'||tag==='article'){
+      var inner=blockMD(c,depth+1);
+      if(inner.length)lines=lines.concat(inner);
+      else{var t=inlineMD(c).trim();if(t)lines.push(t)}
+      return;
+    }
+    var t2=inlineMD(c).trim();if(t2)lines.push(t2);
+  });
+  return lines;
+}
+function mdFromHTML(title,bodyHTML,tags){
+  var d=el('div');d.innerHTML=bodyHTML||'';
+  var lines=[];
+  if(title)lines.push('# '+title,'');
+  if(tags&&tags.length)lines.push(tags.map(function(t){return '#'+t.replace(/\s+/g,'_')}).join(' '),'');
+  lines=lines.concat(blockMD(d,0));
+  return lines.join('\n\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+function xmlEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function docxRuns(node){
+  var out='';
+  Array.prototype.forEach.call(node.childNodes,function(c){
+    if(c.nodeType===3){
+      if(c.nodeValue)out+='<w:r><w:t xml:space="preserve">'+xmlEsc(c.nodeValue)+'</w:t></w:r>';
+      return;
+    }
+    if(c.nodeType!==1)return;
+    var tag=c.tagName.toLowerCase();
+    if(c.classList&&c.classList.contains('v96-ui'))return;
+    if(tag==='br'){out+='<w:r><w:br/></w:r>';return}
+    if(tag==='input')return;
+    var rPr='';
+    if(tag==='b'||tag==='strong')rPr+='<w:b/>';
+    if(tag==='i'||tag==='em')rPr+='<w:i/>';
+    if(tag==='u')rPr+='<w:u w:val="single"/>';
+    if(tag==='s'||tag==='strike'||tag==='del')rPr+='<w:strike/>';
+    if(rPr){
+      var inner=docxRuns(c);
+      out+=inner.replace(/<w:r>/g,'<w:r><w:rPr>'+rPr+'</w:rPr>');
+      return;
+    }
+    out+=docxRuns(c);
+  });
+  return out;
+}
+function docxPara(node,style){
+  var rtl=!en();
+  return '<w:p><w:pPr>'+(style?'<w:pStyle w:val="'+style+'"/>':'')+(rtl?'<w:bidi/><w:jc w:val="right"/>':'')+'</w:pPr>'+docxRuns(node)+'</w:p>';
+}
+function docxBody(title,bodyHTML,tags){
+  var d=el('div');d.innerHTML=bodyHTML||'';
+  var out='';
+  if(title){var h=el('div');h.textContent=title;out+=docxPara(h,'Title')}
+  if(tags&&tags.length){var tg=el('div');tg.textContent=tags.map(function(t){return '#'+t}).join('  ');out+=docxPara(tg)}
+  Array.prototype.forEach.call(d.childNodes,function(c){
+    if(c.nodeType===3){if(c.nodeValue.trim()){var p=el('div');p.textContent=c.nodeValue;out+=docxPara(p)}return}
+    if(c.nodeType!==1)return;
+    var tag=c.tagName.toLowerCase();
+    if(c.classList&&c.classList.contains('att-blk')){
+      var nm=(q('.an',c)||{}).textContent||T('مرفق','attachment');
+      var ap=el('div');ap.textContent='📎 '+nm.trim();out+=docxPara(ap);return;
+    }
+    if(c.classList&&c.classList.contains('task')){
+      var done=!!q('input[checked]',c),lvl=parseInt(c.getAttribute('data-level')||'0',10);
+      var sp=q('span:not(.v96-tmeta)',c),tp=el('div');
+      tp.textContent=new Array(lvl+1).join('    ')+(done?'☑ ':'☐ ')+(sp?sp.textContent:c.textContent).trim()+
+        (c.getAttribute('data-due')?'  (📅 '+c.getAttribute('data-due')+')':'');
+      out+=docxPara(tp);return;
+    }
+    if(tag==='h1')out+=docxPara(c,'Heading1');
+    else if(tag==='h2')out+=docxPara(c,'Heading2');
+    else if(tag==='h3')out+=docxPara(c,'Heading3');
+    else if(tag==='table'){
+      out+='<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>'+
+        ['top','left','bottom','right','insideH','insideV'].map(function(b){
+          return '<w:'+b+' w:val="single" w:sz="6" w:color="C7C7CC"/>'}).join('')+'</w:tblBorders></w:tblPr>';
+      qq('tr',c).forEach(function(r){
+        out+='<w:tr>';
+        qq('th,td',r).forEach(function(cell){
+          out+='<w:tc>'+(cell.tagName.toLowerCase()==='th'
+            ?docxPara(cell).replace(/<w:r>/g,'<w:r><w:rPr><w:b/></w:rPr>')
+            :docxPara(cell))+'</w:tc>';
+        });
+        out+='</w:tr>';
+      });
+      out+='</w:tbl>'+docxPara(el('div'));
+    }
+    else if(tag==='ul'||tag==='ol'){
+      qq(':scope > li',c).forEach(function(li,i){
+        var lp=el('div');lp.innerHTML=(tag==='ol'?(i+1)+'. ':'• ')+li.innerHTML;out+=docxPara(lp)});
+    }
+    else if(tag==='pre'){var pp=el('div');pp.textContent=c.textContent;out+=docxPara(pp)}
+    else if(tag==='hr'||(c.classList&&c.classList.contains('n-hr'))){var hp=el('div');hp.textContent='— — —';out+=docxPara(hp)}
+    else out+=docxPara(c);
+  });
+  return out;
+}
+function docxXML(title,bodyHTML,tags){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
+  docxBody(title,bodyHTML,tags)+
+  '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>'+
+  '</w:body></w:document>';
+}
+function downloadBlob(blob,name){
+  var a=el('a');a.href=URL.createObjectURL(blob);a.download=name;
+  D.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function safeName(n){return String(n.title||T('ملاحظة','Note')).replace(/[\\\/:*?"<>|]+/g,' ').trim().slice(0,60)||T('ملاحظة','Note')}
+function exportMD(n){
+  try{if(S.open===n.id)touchNote()}catch(e){}
+  var md=mdFromHTML(n.title,n.body,n.tags);
+  downloadBlob(new Blob(['\ufeff'+md],{type:'text/markdown;charset=utf-8'}),safeName(n)+'.md');
+  toast(T('تم تصدير Markdown','Markdown exported'));
+}
+function exportDOCX(n){
+  try{if(S.open===n.id)touchNote()}catch(e){}
+  var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  var drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>'+
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:sz w:val="52"/><w:szCs w:val="52"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:spacing w:before="300" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="34"/><w:szCs w:val="34"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:pPr><w:spacing w:before="240" w:after="100"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="29"/><w:szCs w:val="29"/></w:rPr></w:style>'+
+    '</w:styles>';
+  function F(name,text){try{return new File([text],name,{type:'application/xml'})}
+    catch(e){var b=new Blob([text],{type:'application/xml'});b.name=name;return b}}
+  var files=[F('[Content_Types].xml',ct),F('_rels/.rels',rels),F('word/document.xml',docxXML(n.title,n.body,n.tags)),
+             F('word/styles.xml',styles),F('word/_rels/document.xml.rels',drels)];
+  makeZip(files).then(function(zip){
+    downloadBlob(new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),safeName(n)+'.docx');
+    toast(T('تم تصدير DOCX','DOCX exported'));
+  }).catch(function(e){console.error(e);toast(T('تعذّر تصدير DOCX','Could not export DOCX'))});
+}
+
+/* ================= integration (app's own patch pattern) ================= */
+/* serialize: strip transient 9.6 UI (task meta chips, audio blob URLs) */
+var _ser96=serialize;
+serialize=function(){
+  var h=_ser96(),d=el('div');d.innerHTML=h;
+  qq('.v96-ui',d).forEach(function(x){x.remove()});
+  qq('.v96-audio audio',d).forEach(function(a){a.removeAttribute('src');a.removeAttribute('data-ready')});
+  return d.innerHTML;
+};
+/* note menu + folder menu additions */
+var _openMenu96=openMenu;
+openMenu=function(anchor,items,aboveEl){
+  try{
+    var mm=$('menu');
+    if(mm&&!(anchor&&anchor.classList&&anchor.classList.contains('v96-tmeta'))){
+      mm.style.maxHeight='';delete mm.dataset.v96Above;
+    }
+    var n=byId(S.open);
+    if(anchor&&anchor.id==='nMore'&&n&&!n.quick){
+      var extra=[
+        {icon:'pin',label:T('الوسوم…','Tags…'),act:function(){tagsDialog(n)}},
+        {icon:'image',label:T('غلاف الملاحظة…','Note cover…'),act:function(){coverDialog(n)}},
+        {icon:'clock',label:T('تذكير متكرر / غفوة…','Recurring reminder / snooze…'),act:function(){reminderDialog(n)}},
+        {icon:'bolt',label:T('تسجيل صوتي…','Voice note…'),act:voiceDialog},
+        {icon:'fwd',label:T('رابط إلى ملاحظة…','Link to a note…'),act:function(){
+          linkPicker(function(x){insertNoteLink(x,0)})}},
+        {icon:'note',label:T('وضع القراءة','Reading mode'),act:function(){setReading(true)}},
+        {icon:'download',label:T('تصدير Markdown (.md)','Export Markdown (.md)'),act:function(){exportMD(n)}},
+        {icon:'download',label:T('تصدير Word (.docx)','Export Word (.docx)'),act:function(){exportDOCX(n)}}
+      ];
+      var at=items.findIndex(function(it){return /حذف|Delete/.test(it.label||'')});
+      items=at>0?items.slice(0,at).concat(extra,items.slice(at)):items.concat(extra);
+    }
+    if(anchor&&anchor.id==='fMore'){
+      var f=FOLDERS.filter(function(x){return x.id===S.folder})[0];
+      if(f)items=items.concat([{icon:'grid',label:T('أيقونة ولون المجلد…','Folder icon & colour…'),
+        act:function(){folderStyleDialog(f)}}]);
+    }
+  }catch(e){console.error('9.6 menu',e)}
+  return _openMenu96(anchor,items,aboveEl);
+};
+/* formatting ribbon additions */
+var _fi96=formatItems;
+formatItems=function(){
+  var a=_fi96();
+  a.splice(Math.max(0,a.length-1),0,
+    {label:T('جدول','Table'),svg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.6h18M9 4v16M15 4v16"/>',
+     act:insertTable,chk:function(){var r=curRange();return !!(r&&r.startContainer.parentNode&&r.startContainer.parentNode.closest&&r.startContainer.parentNode.closest('table.n-table'))}},
+    {label:T('تسجيل صوتي','Voice note'),svg:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+     act:voiceDialog},
+    {label:T('رابط ملاحظة','Note link'),svg:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/>',
+     act:function(){linkPicker(function(x){insertNoteLink(x,0)})}}
+  );
+  return a;
+};
+try{renderFormatRibbon()}catch(e){}
+/* render hooks */
+var _rn96=renderNotes;renderNotes=function(){_rn96();try{paintFilterBar();decorateCards()}catch(e){console.error('9.6 notes',e)}};
+var _rf96=renderFolders;renderFolders=function(){_rf96();try{decorateFolders()}catch(e){console.error('9.6 folders',e)}};
+var _rs96=renderSettings;renderSettings=function(){_rs96();try{decorateSettings()}catch(e){console.error('9.6 settings',e)}};
+var _on96=openNote;
+openNote=function(id,focusNew,rect,source){
+  var r=_on96(id,focusNew,rect,source);
+  setTimeout(function(){try{decorateTasks();decorateAudio();paintTagRow();paintCoverHead();paintBacklinks()}catch(e){console.error('9.6 open',e)}},30);
+  return r;
+};
+/* editor events: task meta refresh, [[ picker, link tap, table bar, Tab indent */
+var linkCheckT=0;
+ED().addEventListener('input',function(){
+  clearTimeout(linkCheckT);
+  linkCheckT=setTimeout(function(){
+    try{
+      decorateTasks();
+      checkLinkTrigger();
+      var r=curRange();
+      var node=r?(r.startContainer.nodeType===3?r.startContainer.parentNode:r.startContainer):null;
+      var cell=node&&node.closest?node.closest('table.n-table td,table.n-table th'):null;
+      if(cell){curCell=cell;placeTbar()}else if(curCell)hideTbar();
+    }catch(e){}
+  },140);
+});
+ED().addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a.n-link');
+  if(a){e.preventDefault();e.stopPropagation();openNote96(a.getAttribute('data-note'));return}
+  var cell=e.target.closest&&e.target.closest('table.n-table td,table.n-table th');
+  if(cell){curCell=cell;placeTbar()}else hideTbar();
+},true);
+ED().addEventListener('keydown',function(e){
+  if(e.key!=='Tab')return;
+  var r=curRange();if(!r)return;
+  var node=r.startContainer.nodeType===3?r.startContainer.parentNode:r.startContainer;
+  var t=node&&node.closest?node.closest('.task'):null;
+  if(!t)return;
+  e.preventDefault();
+  var lvl=parseInt(t.getAttribute('data-level')||'0',10);
+  lvl=e.shiftKey?Math.max(0,lvl-1):Math.min(3,lvl+1);
+  if(lvl)t.setAttribute('data-level',String(lvl));else t.removeAttribute('data-level');
+  decorateTasks();touchNote();
+});
+D.addEventListener('selectionchange',function(){
+  var r=curRange();
+  if(linkCtx&&(!r||r.startContainer!==linkCtx.node||r.startOffset!==linkCtx.offset))hideLinkPill();
+  if(!r||!inEd(r.startContainer)){if(curCell)hideTbar();return}
+  var node=r.startContainer.nodeType===3?r.startContainer.parentNode:r.startContainer;
+  var cell=node&&node.closest?node.closest('table.n-table td,table.n-table th'):null;
+  if(cell){curCell=cell;placeTbar()}else if(curCell)hideTbar();
+});
+/* Moving = the floating strips go away: any scroll or resize hides both. */
+D.addEventListener('scroll',function(){
+  if(tbar&&tbar.classList.contains('on'))hideTbar();
+  if(linkCtx)hideLinkPill();
+},true);
+window.addEventListener('resize',function(){hideTbar();hideLinkPill()});
+D.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(linkCtx){hideLinkPill();return}
+    setReading(false);closeSheet();hideTbar();
+  }
+});
+
+/* ================= 4) sync-conflict copies: review UI =================
+   The sync engine (patched at the conflict branch) never overwrites: it keeps
+   the local note, saves the cloud version as a "(conflict copy)" note, and
+   records it in localStorage 'inote-conflicts-v1' for this review dialog. */
+function conflictReview(){
+  var list=[];
+  try{list=JSON.parse(localStorage.getItem('inote-conflicts-v1')||'[]')}catch(e){}
+  list=list.filter(function(c){return c&&byId(c.copyId)});
+  if(!list.length)return;
+  var c=list[0],copy=byId(c.copyId),orig=byId(c.id);
+  choiceDialog({
+    title:T('تعارض مزامنة','Sync conflict'),
+    msg:T('عُدّلت «'+(c.title||titleOf(copy))+'» على جهازين. احتفظنا بالنسختين ولم نكتب فوق أيٍّ منهما. نسخة الجهاز الآخر محفوظة كملاحظة منفصلة.',
+          '“'+(c.title||titleOf(copy))+'” was edited on two devices. Both versions were kept — nothing was overwritten. The other device’s version is saved as a separate note.'),
+    items:[
+      {label:T('فتح نسخة الجهاز الآخر','Open the other version'),primary:true,act:function(){openNote96(c.copyId)}},
+      {label:T('الاحتفاظ بالنسختين','Keep both'),act:function(){
+        localStorage.setItem('inote-conflicts-v1',JSON.stringify(list.slice(1)));
+        toast(T('بقيت النسختان','Both versions kept'));setTimeout(conflictReview,500)}},
+      {label:T('حذف نسخة الجهاز الآخر','Delete the other version'),act:function(){
+        notes=notes.filter(function(x){return x.id!==c.copyId});
+        trash.unshift(Object.assign({},copy,{del:Date.now()}));
+        save();renderAll();
+        localStorage.setItem('inote-conflicts-v1',JSON.stringify(list.slice(1)));
+        toast(T('نُقلت النسخة المتعارضة إلى المحذوفة','Conflict copy moved to trash'));
+        setTimeout(conflictReview,500)}}
+    ]
+  });
+}
+
+/* ================= guide: دليل iNote الشامل 9.600.00 ================= */
+var NEW_AR='<h2>الجديد في 9.600.00</h2>'+
+'<blockquote>تحديث كبير يضيف الوقت والتنظيم والالتقاط السريع — كل ميزة جديدة تعمل بنفس تصميم iNote وزجاجه، وبياناتك القديمة تبقى كما هي.</blockquote>'+
+'<ul>'+
+'<li><b>تذكيرات متكررة وغفوة</b>: يوميًا، أيام العمل، أسبوعيًا أو شهريًا، مع قائمة «متأخرة» لما فاتك.</li>'+
+'<li><b>مهام أذكى</b>: مهام فرعية بمستويات، تاريخ استحقاق، وأولوية ملوّنة لكل مهمة.</li>'+
+'<li><b>مزامنة بلا فقدان</b>: إذا عُدّلت الملاحظة على جهازين تُحفظ النسختان وتختار بنفسك.</li>'+
+'<li><b>تسجيل صوتي</b> داخل الملاحظة مع تفريغ نصي مباشر متى ما دعمه المتصفح.</li>'+
+'<li><b>وسوم وفلاتر مركّبة</b>: مجلد + وسم + مرفق + مثبتة + مقفلة في نفس الوقت.</li>'+
+'<li><b>روابط بين الملاحظات</b>: اكتب <code>[[</code> واضغط شريط «ربط ملاحظة»، مع قسم «ملاحظات مرتبطة بها».</li>'+
+'<li><b>جداول</b> داخل المحرر، و<b>تصدير Markdown وWord ‏(.docx)</b>.</li>'+
+'<li><b>تقويم</b> يعرض ملاحظاتك ومهامك وتذكيراتك بنقاط ملوّنة.</li>'+
+'<li><b>أغلفة ملاحظات</b> بتدرّجات أو ألوان أو صور، و<b>أيقونة ولون لكل مجلد</b>.</li>'+
+'<li><b>وضع قراءة</b> نظيف، وخيار <b>تباين أعلى</b>.</li>'+
+'<li><b>وضع عرضي أنظف</b> على الجوالات: محتوى أوسع وشريط أرتب.</li></ul>'+
+'<h2>التذكيرات المتكررة والغفوة</h2>'+
+'<div>من قائمة الملاحظة (⋯) اختر <b>تذكير متكرر / غفوة</b>، حدّد الوقت ونوع التكرار: مرة واحدة، يوميًا، أيام العمل (الأحد–الخميس)، أسبوعيًا أو شهريًا. عند وصول الوقت يصلك إشعار، وتقدر تأجّله بـ<b>غفوة</b> ١٠ دقائق أو ساعة أو لليوم التالي.</div>'+
+'<div>التذكيرات التي فاتتك أثناء إغلاق التطبيق لا تضيع: تظهر في قسم <b>متأخرة</b> أعلى الصفحة الرئيسية وفي تبويب المجلدات، ومنها تفتح الملاحظة أو تؤجّل أو تنهي التذكير.</div>'+
+'<blockquote>تنبيه صادق: إشعارات الويب تعمل والتطبيق مفتوح، أو عند أول فتح بعده إذا فات الوقت. على نسخة الجوال المثبتة قد تصلك أيضًا عبر خدمة الإشعارات الحالية.</blockquote>'+
+'<h2>المهام الفرعية والاستحقاق والأولوية</h2>'+
+'<div>اضغط زر <b>⋯</b> بجانب أي مهمة لتحديد <b>أولوية</b> (عالية حمراء، متوسطة برتقالية، منخفضة زرقاء)، و<b>تاريخ استحقاق</b> يظهر كشارة ملوّنة: برتقالية لليوم وحمراء للمتأخرة. القائمة تفتح دائمًا فوق المهمة ولا تُظهر لوحة المفاتيح. ومن نفس القائمة اجعل المهمة <b>فرعية</b> تحت التي قبلها (حتى ٣ مستويات) أو أنشئ مهمة فرعية جديدة تحتها. على لوحة مفاتيح حقيقية: <code>Tab</code> للفرعية و<code>Shift+Tab</code> للإخراج.</div>'+
+'<h2>تعارض المزامنة</h2>'+
+'<div>إذا عدّلت نفس الملاحظة على جهازين قبل أن تتزامن، لن يكتب iNote فوق أي نسخة. تبقى نسختك الحالية، وتُحفظ نسخة الجهاز الآخر كملاحظة منفصلة بعنوان ينتهي بـ«(نسخة متعارضة)»، ثم يظهر لك حوار تختار منه: فتح النسخة الأخرى، الاحتفاظ بالنسختين، أو حذف النسخة المتعارضة (تذهب للمحذوفة مؤخرًا، لا تُحذف نهائيًا).</div>'+
+'<h2>التسجيل الصوتي والتفريغ</h2>'+
+'<div>من شريط التنسيق أو قائمة الملاحظة اختر <b>تسجيل صوتي</b>. يطلب المتصفح إذن الميكروفون أول مرة. أثناء التسجيل يُفرَّغ كلامك نصيًا مباشرة (عربي أو إنجليزي حسب لغة التطبيق) متى ما دعم المتصفح ذلك، وعند الإيقاف يُحفظ الصوت كمشغّل داخل الملاحظة ويُكتب النص المفرَّغ تحته. الحد الأقصى للتسجيل الواحد ١٠ دقائق، والصوت يُزامَن ويُنسخ احتياطيًا كمرفق عادي.</div>'+
+'<h2>الوسوم والفلاتر المركّبة</h2>'+
+'<div>أضف وسومًا لأي ملاحظة من قائمتها (⋯) فقط؛ ومتى ما صار عندها وسوم تظهر كشرائح بين العنوان والنص وعلى البطاقات، وبدون وسوم لا يظهر شيء هناك. أعلى الصفحة الرئيسية شريط فلاتر: اختر مجلدًا ووسمًا و«فيها مرفق» و«مثبتة» و«مقفلة» معًا، وستُصفّى القائمة فورًا. الوسوم تُحفظ مع الملاحظة في النسخ الاحتياطي والمزامنة.</div>'+
+'<h2>روابط الملاحظات</h2>'+
+'<div>اكتب <code>[[</code> داخل أي ملاحظة فيظهر شريط زجاجي صغير «<b>ربط ملاحظة</b>» فوق السطر مباشرة؛ اضغطه لتفتح قائمة الاختيار، أو تجاهله وكمّل كتابة فيختفي، واكتب <code>[[</code> مرة ثانية ليرجع. وتقدر أيضًا تستخدم زر <b>رابط ملاحظة</b> في شريط التنسيق. الرابط يظهر كشارة مميزة، والضغط عليه يفتح الملاحظة المرتبطة. أسفل كل ملاحظة يظهر قسم <b>روابط في هذه الملاحظة</b> و<b>ملاحظات مرتبطة بها</b> (الروابط الراجعة) متى ما وُجدت.</div>'+
+'<h2>الجداول والتصدير</h2>'+
+'<div>زر <b>جدول</b> في شريط التنسيق يدرج جدولًا بصف عناوين. اضغط أي خلية (أو حط المؤشر داخل الجدول) لتظهر أدوات الصفوف والأعمدة والحذف، وتختفي الأدوات متى ما تمرّرت أو طلعت من الجدول. ومن قائمة الملاحظة صدّرها <b>Markdown ‏(.md)</b> بتنسيقاتها ومهامها وجداولها ووسومها، أو <b>Word ‏(.docx)</b> بعناوين وجداول حقيقية واتجاه عربي سليم.</div>'+
+'<h2>التقويم</h2>'+
+'<div>من شريط الفلاتر أو تبويب المجلدات أو الإعدادات افتح <b>التقويم</b>: نقاط زرقاء للملاحظات (إنشاء/تعديل)، برتقالية لاستحقاق المهام، وحمراء للتذكيرات. اضغط أي يوم لعرض عناصره، واضغط العنصر لفتح ملاحظته. التقويم صفحة كاملة مثل بقية صفحات التطبيق: عنوان كبير يصغر مع التمرير وزر إغلاق زجاجي بالزاوية.</div>'+
+'<h2>الأغلفة وأيقونات المجلدات</h2>'+
+'<div>من قائمة الملاحظة اختر <b>غلاف الملاحظة</b>: تدرّج جاهز، لون صلب، أو صورة من ألبومك — يظهر الغلاف أعلى البطاقة وداخل الملاحظة. وللمجلدات: افتح المجلد ثم قائمته (⋯) واختر <b>أيقونة ولون المجلد</b> لتخصيص شكله في قائمة المجلدات.</div>'+
+'<h2>وضع القراءة وإمكانية الوصول</h2>'+
+'<div><b>وضع القراءة</b> من قائمة الملاحظة يخفي كل الأدوات ويوسّع النص بخط أكبر وتباعد أريح؛ اخرج بزر «إنهاء القراءة» أو <code>Esc</code>. وفي الإعدادات خيار <b>تباين أعلى</b> (نصوص وحدود أوضح)، يُحفظ مع إعداداتك ويتزامن.</div>'+
+'<h2>الوضع العرضي على الجوالات</h2>'+
+'<div>عند تدوير الجوال أفقيًا صار التخطيط أنظف: عناوين أصغر، إحصائيات أدمج، بطاقات أوسع، وورقة ملاحظة أعرض — دون أي تغيير على الوضع الطولي أو الشاشات الكبيرة.</div>'+
+'<div class="n-hr" contenteditable="false"><hr></div><div><br></div>';
+var NEW_EN='<h2>New in 9.600.00</h2>'+
+'<blockquote>A big update for time, organisation and quick capture — every new feature speaks iNote’s own design language, and your existing data is untouched.</blockquote>'+
+'<ul>'+
+'<li><b>Recurring reminders &amp; snooze</b>: daily, weekdays, weekly or monthly, with an Overdue list.</li>'+
+'<li><b>Smarter tasks</b>: subtasks, due dates and coloured priorities.</li>'+
+'<li><b>Lossless sync</b>: edit the same note on two devices and both versions are kept for you to choose.</li>'+
+'<li><b>Voice notes</b> inside a note, with live transcription where the browser supports it.</li>'+
+'<li><b>Tags &amp; composite filters</b>: folder + tag + attachment + pinned + locked at once.</li>'+
+'<li><b>Note links</b>: type <code>[[</code> and tap the “Link a note” strip, with a “Linked from” backlinks section.</li>'+
+'<li><b>Tables</b> in the editor, plus <b>Markdown and Word (.docx) export</b>.</li>'+
+'<li><b>Calendar</b> with coloured dots for notes, tasks and reminders.</li>'+
+'<li><b>Note covers</b> (gradients, colours, photos) and <b>folder icon &amp; colour</b>.</li>'+
+'<li><b>Reading mode</b>, plus a <b>Higher contrast</b> option.</li>'+
+'<li><b>Cleaner phone landscape</b>: wider content, tidier bars.</li></ul>'+
+'<h2>Recurring reminders &amp; snooze</h2>'+
+'<div>From the note menu (…) choose <b>Recurring reminder / snooze</b>, set the time and repeat: once, daily, weekdays (Sun–Thu), weekly or monthly. Snooze for 10 minutes, an hour, or tomorrow. Reminders missed while the app was closed collect under <b>Overdue</b> on the home screen and in Folders.</div>'+
+'<blockquote>Honest note: web notifications fire while the app is open, or on next open if the time passed. The installed phone app may also deliver them through the existing push service.</blockquote>'+
+'<h2>Subtasks, due dates &amp; priorities</h2>'+
+'<div>Tap the <b>⋯</b> chip beside any task to set a <b>priority</b> (red high, orange medium, blue low) and a <b>due date</b> shown as a coloured badge. The menu always opens above the task and never pops the keyboard. Make tasks <b>subtasks</b> up to 3 levels, or add a new subtask below. On a hardware keyboard: <code>Tab</code> indents, <code>Shift+Tab</code> outdents.</div>'+
+'<h2>Sync conflicts</h2>'+
+'<div>If the same note is edited on two devices before syncing, iNote never overwrites either version. Your current note stays, the other device’s version is saved as a separate “(conflict copy)” note, and a dialog lets you open it, keep both, or send the copy to Recently Deleted.</div>'+
+'<h2>Voice notes &amp; transcription</h2>'+
+'<div>Choose <b>Voice note</b> from the formatting ribbon or note menu. The browser asks for microphone permission once. Speech is transcribed live (Arabic or English per app language) where supported; stopping saves an audio player in the note with the transcript beneath it. Max 10 minutes per recording; audio syncs and backs up like any attachment.</div>'+
+'<h2>Tags &amp; composite filters</h2>'+
+'<div>Add tags from the note menu (…) only; once a note has tags they appear as chips between the title and the body and on cards — with no tags, nothing shows there. The home filter bar combines folder, tag, has-attachment, pinned and locked at once. Tags travel with the note in backups and sync.</div>'+
+'<h2>Note links</h2>'+
+'<div>Type <code>[[</code> in any note and a small glass <b>Link a note</b> strip appears above the line; tap it to pick a target, or ignore it and keep typing and it disappears — type <code>[[</code> again to bring it back. The <b>Note link</b> ribbon button works too. Links render as highlighted chips; tapping opens the linked note. A <b>Links in this note / Linked from</b> section appears at the bottom when relevant.</div>'+
+'<h2>Tables &amp; export</h2>'+
+'<div>The <b>Table</b> ribbon button inserts a table with a header row; tap any cell (or place the caret in the table) for add/remove row/column tools, which hide as soon as you scroll or leave the table. Export from the note menu as <b>Markdown (.md)</b> or <b>Word (.docx)</b> with real headings and tables.</div>'+
+'<h2>Calendar</h2>'+
+'<div>Open <b>Calendar</b> from the filter bar, Folders or Settings: blue dots for notes, orange for task due dates, red for reminders. Tap a day, then an item, to open its note. The calendar is a full page like the rest of the app: a large title that collapses as you scroll and a glass close button in the corner.</div>'+
+'<h2>Covers &amp; folder icons</h2>'+
+'<div><b>Note cover</b> in the note menu: gradient, solid colour or your own photo, shown on the card and inside the note. For folders, open the folder, tap (…), and choose <b>Folder icon &amp; colour</b>.</div>'+
+'<h2>Reading mode &amp; accessibility</h2>'+
+'<div><b>Reading mode</b> hides all chrome for focused typography; exit with the Done button or <code>Esc</code>. Settings gain <b>Higher contrast</b>, saved and synced with your settings.</div>'+
+'<h2>Phone landscape</h2>'+
+'<div>Rotating your phone now gives a cleaner layout: smaller titles, compact stats, wider cards and a wider note sheet — portrait and large screens are unchanged.</div>'+
+'<div class="n-hr" contenteditable="false"><hr></div><div><br></div>';
+try{
+  if(typeof GD!=='undefined'&&GD.ar&&GD.en){
+    GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.80</code>','الإصدار <code>9.600.00</code>')
+      .replace('<h2>الجديد في 9.500.80</h2>',NEW_AR+'<h2>الجديد في 9.500.80</h2>');
+    GD.en.body=GD.en.body.replace('version <code>9.500.80</code>','version <code>9.600.00</code>')
+      .replace('<h2>New in 9.500.80</h2>',NEW_EN+'<h2>New in 9.500.80</h2>');
+    if(!store.get('lg-intro-v9600',0)){
+      store.set('lg-intro-v9600',1);
+      var gch=false;
+      notes.forEach(function(n){
+        if(!n||n.lock||typeof n.body!=='string')return;
+        var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+        if(!l||n.body.indexOf('9.600.00')>-1)return;
+        if(n.body.indexOf('9.500.80')>-1||n.body.indexOf('9.500.70')>-1){
+          n.title=GD[l].title;n.body=GD[l].body;
+        }else{
+          n.body=(l==='en'?NEW_EN:NEW_AR)+n.body;
+        }
+        n.guide=l;try{gwr(n,l)}catch(e){}n.ts=Date.now();gch=true;
+      });
+      if(gch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+    }
+  }
+}catch(e){console.error('9.6 guide',e)}
+
+/* ================= init ================= */
+function init96(){
+  /* editor chrome anchors */
+  var sc=q('#pNote .scroll');
+  if(sc&&!$('v96CoverHead')){
+    var head=el('div');head.id='v96CoverHead';
+    var date=$('nDate');
+    if(date&&date.parentNode===sc)sc.insertBefore(head,date);else sc.insertBefore(head,sc.firstChild);
+    var tagRow=el('div');tagRow.id='v96TagRow';
+    var title=$('nTitle');
+    if(title&&title.parentNode===sc)sc.insertBefore(tagRow,title.nextSibling);
+    var back=el('div');back.id='v96Back';
+    sc.appendChild(back);
+  }
+  if(!$('v96ReadExit')){
+    var exit=el('button','',ic('check')+'<span>'+esc96(T('إنهاء القراءة','Done reading'))+'</span>');
+    exit.id='v96ReadExit';exit.type='button';
+    exit.addEventListener('click',function(){setReading(false)});
+    $('app').appendChild(exit);
+  }
+  applyA11y();
+  try{renderNotes();renderFolders();renderSettings()}catch(e){}
+  reminderTick();
+  setInterval(reminderTick,20000);
+  D.addEventListener('visibilitychange',function(){if(!D.hidden)reminderTick()});
+  setTimeout(conflictReview,1600);
+  var od=overdueList().length;
+  if(od)setTimeout(function(){toast('⏰ '+T('عندك '+od+' تذكير متأخر','You have '+od+' overdue reminder(s)'))},2200);
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init96);else init96();
+
+/* exposed for the test harness */
+window.__v96={nextOccurrence:nextOccurrence,parseTags:parseTags,filterNotes:filterNotes,
+  extractLinks:extractLinks,backlinksOf:backlinksOf,taskMetas:taskMetas,
+  mdFromHTML:mdFromHTML,docxXML:docxXML,overdueList:overdueList,version:'9.600.00',
+  openNote:openNote,leaveNote:leaveNote,renderSettings:renderSettings,makeZip:makeZip,
+  serialize:serialize,exportMD:exportMD,exportDOCX:exportDOCX,calendarSheet:calendarSheet,
+  overdueSheet:overdueSheet,openSheet:openSheet,closeSheet:closeSheet,paintTagRow:paintTagRow,
+  tagsDialog:tagsDialog,hideTbar:hideTbar,forceMenuAbove:forceMenuAbove,applyA11y:applyA11y,
+  linkPillOn:function(){return !!(linkPill&&linkPill.classList.contains('on'))},
+  notes:function(){return notes}};
+try{console.log('iNote 9.600.00 ready')}catch(e){}
+})();
+
 })();
 </script>
 
@@ -6988,7 +8484,23 @@ async function run(apply,depth){
     if(!lc&&cc){pulls.push({id,C});continue}
     if(!L){pulls.push({id,C});continue}
     if(C.deleted){pushes.push({id,L});continue}
-    if(cts(C)>lts(L))pulls.push({id,C});else pushes.push({id,L});
+    /* 9.600.00: both sides changed since the last sync = conflict.
+       Never overwrite: keep the local note (push it), save the cloud version
+       as a separate "(conflict copy)" note, and record it for review. */
+    try{
+      const co=JSON.parse(C.data),en2=(document.documentElement.lang||'ar').indexOf('en')===0;
+      const copyId=id+'-conflict-'+String(C.h||'').slice(0,8);
+      co.id=copyId;delete co.quick;delete co.del;
+      co.title=String(co.title||'')+(en2?' (conflict copy)':' (نسخة متعارضة)');
+      co.ts=Date.now();
+      if(!S.m.has(copyId))pulls.push({id:copyId,C:{data:JSON.stringify(co),trashed:false}});
+      const rec=readJ('inote-conflicts-v1')||[];
+      if(!rec.some(x=>x&&x.copyId===copyId)){
+        rec.push({id,copyId,title:String(L.o.title||co.title||''),at:Date.now()});
+        rawPut('inote-conflicts-v1',JSON.stringify(rec.slice(-20)));
+      }
+    }catch(e){console.warn('conflict copy failed',e)}
+    pushes.push({id,L});
   }
   /* safety: a sudden mass-disappearance of local notes is treated as data loss, never as deletion */
   const purges=pushes.filter(p=>!p.L),known=Object.values(base.ids).filter(x=>!x.gone).length;
@@ -10090,5 +11602,198 @@ G.addEventListener('pointerup',up);G.addEventListener('pointercancel',up)})();</
 html #ikb .kb-grab{position:absolute;top:0;left:50%;translate:-50% 0;width:140px;height:20px;touch-action:none!important;z-index:5}
 html #ikb .kb-grab::after{content:"";position:absolute;top:6px;left:50%;margin-left:-20px;width:40px;height:5px;border-radius:99px;background:var(--fg);opacity:.16}
 @media (orientation:landscape) and (max-height:520px){html #ikb{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))!important}html #ikb .r{gap:7px}}
+</style>
+
+<!-- iNote 9.600.00 styles -->
+<style id="inote-9600-css">
+/* 9.600.00 — additive UI only. The Liquid Glass refraction engine is untouched. */
+.v96-bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 2px;margin:0 -2px}
+.v96-bar::-webkit-scrollbar{display:none}
+.v96-chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 14px;
+  font:600 14px var(--font);color:var(--fg);background:var(--card);box-shadow:inset 0 0 0 .5px var(--hair),0 4px 14px -8px var(--shadow);
+  transition:transform .35s var(--spring2),background .25s,color .25s}
+.v96-chip:active{transform:scale(.93)}
+.v96-chip .ic{width:17px;height:17px}
+.v96-chip.on{background:var(--acc);color:var(--on-accent)}
+.v96-chip .bdg{background:#FF3B30;color:#fff;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.v96-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.v96-tag{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;
+  background:rgba(var(--acc-rgb),.18);color:var(--fg)}
+.v96-tag::before{content:"#";opacity:.55}
+.wc .v96-tags{margin-top:auto;padding-top:6px}
+.row.nr .v96-tags{margin-top:3px}
+.v96-cover{position:absolute;inset:0 0 auto 0;height:52px;border-radius:inherit;overflow:hidden;pointer-events:none}
+.v96-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.wc.has-cover{padding-top:60px}
+.row.nr.has-cover{padding-top:58px}
+.row.nr .v96-cover{height:46px}
+#v96CoverHead{display:none;height:150px;border-radius:26px;margin:6px 0 14px;overflow:hidden;position:relative;
+  box-shadow:0 16px 36px -20px var(--shadow)}
+#v96CoverHead.on{display:block}
+#v96CoverHead img{width:100%;height:100%;object-fit:cover;display:block}
+#v96TagRow{display:none;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 10px}
+#v96TagRow.on{display:flex}
+#v96TagRow .v96-tag{font-size:13.5px;padding:5px 12px}
+/* tasks: subtasks / due / priority */
+.n-body .task{position:relative}
+.n-body .task[data-level="1"]{margin-inline-start:26px}
+.n-body .task[data-level="2"]{margin-inline-start:52px}
+.n-body .task[data-level="3"]{margin-inline-start:78px}
+.v96-tmeta{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-inline-start:8px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--press);color:var(--fg2);user-select:none}
+.v96-tmeta .pri{width:8px;height:8px;border-radius:50%}
+.v96-tmeta.overdue{background:rgba(255,59,48,.16);color:#FF3B30}
+.v96-tmeta.today{background:rgba(255,149,0,.18);color:#C93400}
+/* tables */
+.n-body table.n-table{border-collapse:separate;border-spacing:0;width:100%;margin:12px 0;font-size:.95em;
+  border:1px solid var(--sep);border-radius:16px;overflow:hidden}
+.n-body table.n-table th,.n-body table.n-table td{border-bottom:1px solid var(--sep);border-inline-end:1px solid var(--sep);
+  padding:9px 12px;text-align:start;min-width:64px;vertical-align:top}
+.n-body table.n-table th{background:rgba(var(--acc-rgb),.16);font-weight:700}
+.n-body table.n-table tr:last-child td{border-bottom:0}
+.n-body table.n-table th:last-child,.n-body table.n-table td:last-child{border-inline-end:0}
+#v96Tbar{position:fixed;z-index:400;display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--glass-strong);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px var(--hair),0 12px 30px -12px var(--shadow);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.96);
+  transition:opacity .22s ease,transform .38s var(--spring2),visibility .22s}
+#v96Tbar.on{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+#v96Tbar button{border:0;background:none;border-radius:99px;padding:7px 11px;font:600 13px var(--font);color:var(--fg)}
+#v96Tbar button:active{background:var(--press)}
+#v96Tbar button.dg{color:#FF3B30}
+/* note links + backlinks */
+.n-body a.n-link{color:var(--fg);font-weight:700;text-decoration:none;border-radius:8px;padding:1px 7px;cursor:pointer;
+  background:rgba(var(--acc-rgb),.22);box-shadow:inset 0 0 0 .5px rgba(var(--acc-rgb),.45)}
+#v96Back{display:none;margin:26px 0 10px;padding:16px;border-radius:24px;background:var(--card);
+  box-shadow:inset 0 0 0 .5px var(--hair)}
+#v96Back.on{display:block}
+#v96Back h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:7px}
+#v96Back h4 .ic{width:18px;height:18px;color:var(--fg2)}
+#v96Back .bl{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:start;
+  padding:10px 4px;font:600 15.5px var(--font);color:var(--fg);border-top:1px solid var(--sep)}
+#v96Back .bl:first-of-type{border-top:0}
+#v96Back .bl small{margin-inline-start:auto;color:var(--fg2);font-weight:500;font-size:13px}
+/* [[ link pill: small glass strip above the caret line */
+#v96LinkPill{position:fixed;z-index:420;display:none;align-items:center;gap:7px;border:0;border-radius:99px;
+  padding:9px 16px;font:700 14.5px var(--font);color:var(--fg);background:var(--glass-strong);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px var(--hair),0 12px 30px -12px var(--shadow);touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(6px) scale(.92);
+  transition:opacity .2s ease,transform .38s var(--spring2)}
+#v96LinkPill.on{display:inline-flex;opacity:1;transform:none}
+#v96LinkPill:active{transform:scale(.94)}
+#v96LinkPill .ic{width:17px;height:17px;color:var(--acc)}
+/* audio */
+.n-body .v96-audio{padding:12px 14px}
+.n-body .v96-audio audio{width:100%;height:40px;display:block}
+.n-body .v96-audio .at{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:7px}
+.n-body .v96-audio .at .ic{width:17px;height:17px}
+/* sheets / pages — same pattern as Terms/Privacy (pDoc): big title inside the
+   scroll, blurred fading edge-top, glass X in the corner, and the collapsed
+   title (.ctitle) settling on the side opposite the X (RTL/LTR aware). */
+.v96-sheet{position:fixed;inset:0;z-index:500;display:none;background:var(--bg);
+  opacity:0;transform:translateY(26px) scale(.98);transition:opacity .35s ease,transform .55s var(--ease)}
+.v96-sheet.on{display:block;opacity:1;transform:none}
+.v96-sheet .scroll{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+.v96-sheet .sh-title{margin-top:8px}
+.v96-sheet .topbar button{pointer-events:auto}
+.v96-sheet .ctitle{justify-content:flex-end;
+  padding-inline-start:calc(var(--gl) + 62px);padding-inline-end:calc(var(--gr) + 8px)}
+html[dir="rtl"] .v96-sheet .ctitle span{transform:translateX(-18px) scale(.86)}
+html[dir="ltr"] .v96-sheet .ctitle span{transform:translateX(18px) scale(.86)}
+.v96-sheet .ctitle.show span{transform:none}
+.v96-cal-head{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.v96-cal-head b{flex:1;text-align:center;font-size:18px}
+.v96-cal-head button{width:40px;height:40px;border:0;border-radius:50%;background:var(--card);color:var(--fg);
+  display:grid;place-items:center;box-shadow:inset 0 0 0 .5px var(--hair)}
+.v96-cal-head .ic{width:19px;height:19px}
+html[dir="rtl"] .v96-cal-head .ic{transform:scaleX(-1)}
+.v96-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.v96-cal .dow{text-align:center;font-size:12.5px;font-weight:700;color:var(--fg2);padding:4px 0}
+.v96-cal .day{position:relative;border:0;border-radius:16px;min-height:52px;background:var(--card);color:var(--fg);
+  font:600 15.5px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  box-shadow:inset 0 0 0 .5px var(--hair);transition:transform .3s var(--spring2)}
+.v96-cal .day:active{transform:scale(.92)}
+.v96-cal .day.dim{opacity:.32}
+.v96-cal .day.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.v96-cal .day.sel{background:var(--acc);color:var(--on-accent)}
+.v96-cal .dots{display:flex;gap:3px;height:6px}
+.v96-cal .dots i{width:6px;height:6px;border-radius:50%}
+.v96-cal .dots .dn{background:#0A84FF}.v96-cal .dots .dt{background:#FF9500}.v96-cal .dots .dr{background:#FF3B30}
+.v96-cal .day.sel .dots i{background:currentColor}
+.v96-legend{display:flex;gap:16px;justify-content:center;margin:12px 0 4px;font-size:13px;color:var(--fg2);font-weight:600}
+.v96-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}
+.v96-item{display:flex;align-items:center;gap:11px;width:100%;border:0;text-align:start;background:var(--card);
+  border-radius:20px;padding:13px 15px;margin-top:9px;font:600 15.5px var(--font);color:var(--fg);
+  box-shadow:inset 0 0 0 .5px var(--hair)}
+.v96-item .ic{width:20px;height:20px;color:var(--fg2);flex:none}
+.v96-item small{display:block;color:var(--fg2);font-weight:500;font-size:13px;margin-top:2px}
+.v96-item .grow{flex:1;min-width:0}
+.v96-item .mini{flex:none;border:0;border-radius:99px;padding:7px 12px;font:700 13px var(--font);
+  background:rgba(var(--acc-rgb),.2);color:var(--fg)}
+.v96-empty{text-align:center;color:var(--fg2);padding:34px 20px;font-size:15.5px;line-height:1.9}
+.v96-empty .ic{width:44px;height:44px;opacity:.4;margin-bottom:8px}
+/* dialogs (reuse .dlg/.dlg-card/.dlg-b from the app) */
+.v96-fld{display:block;text-align:start;margin:12px 2px 0}
+.v96-fld span{display:block;font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:6px}
+.v96-fld input,.v96-fld select{width:100%;border:0;border-radius:16px;background:var(--press);color:var(--fg);
+  padding:12px 14px;font:600 15.5px var(--font);outline:none}
+.v96-seg{display:flex;background:var(--seg-bg);border-radius:99px;padding:3px;gap:2px;flex-wrap:wrap}
+.v96-seg button{flex:1;border:0;background:none;border-radius:99px;padding:8px 6px;font:700 13.5px var(--font);color:var(--fg2);white-space:nowrap}
+.v96-seg button.on{background:var(--seg-on);color:var(--fg);box-shadow:0 3px 10px -4px var(--shadow)}
+.v96-rec{text-align:center;padding:8px 0 2px}
+.v96-rec .tm{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.v96-rec .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#FF3B30;margin-inline-end:8px;
+  animation:v96pulse 1.1s ease-in-out infinite}
+@keyframes v96pulse{50%{opacity:.25;transform:scale(.8)}}
+.v96-rec .tx{max-height:110px;overflow-y:auto;text-align:start;background:var(--press);border-radius:16px;
+  padding:11px 14px;margin-top:12px;font-size:15px;line-height:1.8;color:var(--fg)}
+.v96-rec .hint{color:var(--fg2);font-size:13.5px;line-height:1.8;margin-top:10px}
+/* reading mode */
+#v96ReadExit{position:fixed;z-index:600;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);inset-inline-end:20px;
+  display:none;align-items:center;gap:7px;border:0;border-radius:99px;padding:12px 18px;
+  font:700 15px var(--font);background:var(--acc);color:var(--on-accent);box-shadow:0 14px 34px -12px var(--shadow)}
+html.v96-reading #v96ReadExit{display:inline-flex}
+html.v96-reading #pNote .topbar,html.v96-reading #pNote .nbar,html.v96-reading #pNote .edge-top,
+html.v96-reading #pNote .edge-bottom,html.v96-reading #formatRibbon,html.v96-reading #colorStrip,
+html.v96-reading #ikb,html.v96-reading #v96TagRow{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html.v96-reading #pNote .scroll{padding-inline:max(var(--gl),calc(50% - 350px))}
+html.v96-reading #nBody{font-size:1.09em;line-height:2.05}
+html.v96-reading #nTitle{font-size:1.55em}
+/* higher contrast (additive user toggle) */
+html.v96-hc{--fg2:#3A3A3C;--fg3:#636366;--sep:rgba(60,60,67,.4);--hair:rgba(0,0,0,.28)}
+@media (prefers-color-scheme:dark){html.v96-hc:not([data-theme="light"]){--fg2:#D1D1D6;--fg3:#AEAEB2;--sep:rgba(84,84,88,.85);--hair:rgba(255,255,255,.34)}}
+html.v96-hc[data-theme="dark"]{--fg2:#D1D1D6;--fg3:#AEAEB2;--sep:rgba(84,84,88,.85);--hair:rgba(255,255,255,.34)}
+/* folder icon / colour */
+.fr .fi.v96-fic{border-radius:12px;padding:5px;width:34px;height:34px}
+.v96-swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:6px}
+.v96-swatches button{height:44px;border:0;border-radius:15px;box-shadow:inset 0 0 0 .5px var(--hair)}
+.v96-swatches button.on{box-shadow:inset 0 0 0 3px var(--fg)}
+.v96-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:6px}
+.v96-icons button{height:48px;border:0;border-radius:15px;background:var(--press);color:var(--fg);display:grid;place-items:center}
+.v96-icons button.on{background:rgba(var(--acc-rgb),.3)}
+.v96-grads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.v96-grads button{height:56px;border:0;border-radius:17px;box-shadow:inset 0 0 0 .5px var(--hair)}
+.v96-grads button.on{box-shadow:inset 0 0 0 3px var(--fg)}
+/* ===== phone landscape only: cleaner, tidier (portrait/tablet/desktop untouched) ===== */
+@media (orientation:landscape) and (max-height:520px){
+  html.land #app .big{font-size:27px;margin:2px 0 8px}
+  html.land #app .stats{margin:8px 0 0}
+  html.land #app .stat{padding:9px 6px;border-radius:18px}
+  html.land #app #pRoot .scroll{padding-top:60px}
+  html.land #app .wgw{max-width:820px}
+  html.land #app .wg{--u:50px;gap:9px}
+  html.land #app .dock{bottom:8px}
+  html.land #app .dock .tabs{height:54px;flex-basis:400px}
+  html.land #app .dock .circle{width:54px;height:54px}
+  html.land #app #pNote .scroll{padding-inline:max(calc(var(--in) + 74px),calc(50% - 400px))}
+  html.land #app #pNote #nTitle{padding:16px 26px 10px;font-size:25px}
+  html.land #app #pNote #nBody{padding:12px 26px 26px}
+  html.land #app #vSettings .card,html.land #app #vFolders .card{max-width:820px;margin-inline:auto}
+  html.land #app .v96-bar{padding-top:9px}
+  html.land .v96-sheet .scroll{padding-inline:max(var(--in),calc(50% - 430px))}
+  html.land .v96-cal .day{min-height:44px;border-radius:13px}
+  html.land #v96CoverHead{height:104px}
+}
 </style>
 </body></html>

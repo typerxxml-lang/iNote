@@ -886,8 +886,8 @@ html.reduce .pw *,html.reduce .pw{animation:none!important;transition-duration:.
         <div class="lgbar"><div class="glass lgc"><svg class="ic"><use href="#i-list"/></svg></div><div class="glass lgq"><svg class="ic"><use href="#i-search"/></svg><span>بحث</span></div></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass</span><small>عند الإيقاف تتحول الأسطح إلى شفافية عادية</small></div><button class="sw" type="button" role="switch" data-sw="refract" aria-checked="true" aria-label="تفعيل Liquid Glass"></button></div></div>
-      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass الخاص بـ iOS 27</span><small>وهج ملوّن بلون التطبيق خفيف في وسط الأزرار والحواف يتلاشى تدريجيًا</small></div><button class="sw" type="button" role="switch" data-sw="liquidIOS27" aria-checked="false" aria-label="تفعيل Liquid Glass الخاص بـ iOS 27"></button></div></div>
-      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>نظام Liquid Glass سلس <b class="beta-tag">BETA</b></span><small>Liquid Glass سلس ومناسب لأجهزة Android 10 بما فوق<br>قد تواجه بطئًا وبعض المشاكل — تجريبي (BETA)</small></div><button class="sw" type="button" role="switch" data-sw="smooth" aria-checked="false" aria-label="نظام Liquid Glass سلس"></button></div></div>
+      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>تفعيل Liquid Glass الخاص بـ iOS 27 <b class="beta-tag">BETA</b></span><small>وهج ملوّن بلون التطبيق خفيف في وسط الأزرار والحواف يتلاشى تدريجيًا</small></div><button class="sw" type="button" role="switch" data-sw="liquidIOS27" aria-checked="false" aria-label="تفعيل Liquid Glass الخاص بـ iOS 27"></button></div></div>
+      <div class="card" style="margin-top:10px"><div class="row st"><div class="sl"><span>نظام Liquid Glass سلس <b class="beta-tag">BETA</b></span><small>Liquid Glass سلس بأقصى معدل فريمات: التقاط ورسم عند كل تحديث شاشة بدون تأجيل، والدقة الداخلية تتكيّف مع قوة الجهاز<br>تجريبي (BETA)</small></div><button class="sw" type="button" role="switch" data-sw="smooth" aria-checked="false" aria-label="نظام Liquid Glass سلس"></button></div></div>
       <div class="lgcap">الضبابية</div>
       <div class="card" style="margin-top:0"><div class="row st lgsl"><svg class="lgd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><input type="range" id="lgR" min="0" max="40" step="1" aria-label="الضبابية"><svg class="lgd f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div></div>
       <div class="plainonly"><div class="lgcap">الشفافية</div><div class="card" style="margin-top:0"><div class="row st lgsl"><svg class="lgd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><input type="range" id="lgT" min="0" max="100" step="1" aria-label="الشفافية"><svg class="lgd f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="lgnote">وضع الشفافية لا يدعم الحركة الزنبركية، ولا يطبّق انكسار الضوء وتأثير الفقاعة عند اللمس.</div></div>
@@ -936,7 +936,9 @@ var H=null;
 var surfs=[],byEl=new WeakMap();
 var gl=null,GLC=null,prog=null,U={},okGL=false,lost=false,supportedCache=null;
 var bands=[],blank=null,dprV=1;
-var raf=0,awake=0,lastBandPaint=0,bandDirty=false,idleFrames=0,tickN=0,animBusy=false,wasBusy=false;
+var raf=0,lastBandPaint=0,bandDirty=false,scrollDirty=false,tickN=0,animBusy=false,wasBusy=false,rootKey='',aqUpStreak=0;
+/* جودة تكيّفية: نخفّض دقة الرسم الداخلية عند ضغط الفريمات ونرفعها عند الراحة — الزجاج لا يُطفأ أبدًا */
+var aqSteps=[1,.85,.7,.55,.42,.34,.26],aqIx=((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory&&navigator.deviceMemory<=3))?2:0,aqEma=8,scanQ=[],frameCfg=null,pageCacheG=null,pageCacheTick=-1,csCache=new WeakMap(),baseCache=new WeakMap(),edgeCache=new WeakMap(),txtCache=new WeakMap();
 var mo=null;
 
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -1043,7 +1045,8 @@ function mkTex(){
 function upload(tex,cv){
   gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
+  if(tex.__w===cv.width&&tex.__h===cv.height)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,cv);
+  else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);tex.__w=cv.width;tex.__h=cv.height}
   gl.generateMipmap(gl.TEXTURE_2D);
 }
 function initGL(){
@@ -1071,7 +1074,7 @@ function freeGL(){
 }
 
 /* ------------------------------------------------------------ painter (2D) */
-var SKIP_BASE='.glass,.lgz-c,.lgz-o,script,style,canvas,video,iframe,.toast,.scrim,.swipe,#ilens,.ish,#isb,.swt,.inote-liquid-skin,.inote-liquid-x,.inote-liquid-glyph,.menu,.edge-top,.edge-bottom,.dlg,.wl,.gl,.pw';
+var SKIP_BASE='.glass,.lgz-c,.lgz-o,script,style,canvas,video,iframe,.toast,.scrim,.swipe,#ilens,#ikb,.ish,#isb,.swt,.inote-liquid-skin,.inote-liquid-x,.inote-liquid-glyph,.menu,.edge-top,.edge-bottom,.dlg,.wl,.gl,.pw';
 var SKIP_CONT=',.dock,.topbar,.nbar';
 var ISSCROLL=/(auto|scroll|overlay)/;
 var imgCache={},svgCache={},SL=180,M=44,ZY=140;
@@ -1112,9 +1115,9 @@ function svgImg(el,cs){
   return c.ok?c.img:null;
 }
 function radii(cs,w,h){
-  function one(v){v=(v||'0').split(' ')[0];return v.indexOf('%')>0?parseFloat(v)/100*Math.min(w,h):parseFloat(v)||0}
-  var m=Math.min(w,h)/2;
-  return [Math.min(one(cs.borderTopLeftRadius),m),Math.min(one(cs.borderTopRightRadius),m),Math.min(one(cs.borderBottomRightRadius),m),Math.min(one(cs.borderBottomLeftRadius),m)];
+  var m=Math.min(w,h)/2,rp=cs._rp;
+  if(!rp)return [0,0,0,0];
+  return [Math.min(rp[0][1]?rp[0][0]*Math.min(w,h):rp[0][0],m),Math.min(rp[1][1]?rp[1][0]*Math.min(w,h):rp[1][0],m),Math.min(rp[2][1]?rp[2][0]*Math.min(w,h):rp[2][0],m),Math.min(rp[3][1]?rp[3][0]*Math.min(w,h):rp[3][0],m)];
 }
 function rrPath(c,x,y,w,h,r){
   var a=r[0],b=r[1],d=r[2],e=r[3];
@@ -1147,17 +1150,51 @@ function makeGrad(c,str,x,y,w,h){
   return ok?g:null;
 }
 function fontOf(cs){return cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily}
-var rng=null,CHILD_MAX=2200;
+var rng=null;
+var SKIP_CLS={'glass':1,'lens':1,'lgz-c':1,'lgz-o':1,'toast':1,'scrim':1,'swipe':1,'ish':1,'swt':1,'inote-liquid-skin':1,'inote-liquid-x':1,'inote-liquid-glyph':1,'menu':1,'edge-top':1,'edge-bottom':1,'dlg':1,'wl':1,'gl':1,'pw':1};
+var SKIP_TAG={'SCRIPT':1,'STYLE':1,'CANVAS':1,'VIDEO':1,'IFRAME':1};
+function isSkipEl(el,inc){
+  if(SKIP_TAG[el.tagName])return true;
+  if(el.id==='ilens'||el.id==='isb'||el.id==='ikb')return true;
+  var cl=el.classList;if(!cl)return false;
+  if(inc&&cl.contains('tabs-bg'))return false;
+  if(inc&&cl.contains('tab'))return true;
+  for(var k in SKIP_CLS)if(cl.contains(k))return true;
+  if(!inc&&(cl.contains('dock')||cl.contains('topbar')||cl.contains('nbar')))return true;
+  return false;
+}
+/* كاش أنماط محسوبة: getComputedStyle لكل عنصر هو عنق الزجاجة على الجوالات الضعيفة.
+   المفتاح = الكلاسات + الستايل المباشر + الثيم، فيُبطل تلقائيًا عند أي تغيير بصري */
+function csOf(el){
+  var cls=(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||'');
+  var sty=(el.getAttribute&&el.getAttribute('style'))||'';
+  var hit=csCache.get(el);
+  if(hit&&hit.c===cls&&hit.s===sty&&hit.r===rootKey)return hit.v;
+  var cs=getComputedStyle(el);
+  function rp(v){v=(v||'0').split(' ')[0];return v.indexOf('%')>0?[parseFloat(v)/100,1]:[parseFloat(v)||0,0]}
+  var v={display:cs.display,visibility:cs.visibility,opacity:cs.opacity,overflowX:cs.overflowX,overflowY:cs.overflowY,
+    backgroundColor:cs.backgroundColor,backgroundImage:cs.backgroundImage,borderTopWidth:cs.borderTopWidth,
+    borderBottomWidth:cs.borderBottomWidth,borderLeftWidth:cs.borderLeftWidth,borderTopStyle:cs.borderTopStyle,
+    borderTopColor:cs.borderTopColor,direction:cs.direction,objectFit:cs.objectFit,color:cs.color,
+    paddingLeft:cs.paddingLeft,paddingRight:cs.paddingRight,font:fontOf(cs),stroke:cs.stroke,fill:cs.fill,strokeWidth:cs.strokeWidth,strokeLinecap:cs.strokeLinecap,strokeLinejoin:cs.strokeLinejoin,
+    _tl:cs.borderTopLeftRadius,_tr:cs.borderTopRightRadius,_br:cs.borderBottomRightRadius,_bl:cs.borderBottomLeftRadius};
+  v._op=+cs.opacity;v._sc=ISSCROLL.test(cs.overflowY);v._ovf=cs.overflowX==='visible'&&cs.overflowY==='visible';
+  v._bw=num(cs.borderTopWidth,0);v._pl=num(cs.paddingLeft,0);v._pr=num(cs.paddingRight,0);
+  v._rp=[rp(v._tl),rp(v._tr),rp(v._br),rp(v._bl)];
+  v._bgs=(cs.backgroundImage&&cs.backgroundImage!=='none')?splitTop(cs.backgroundImage).filter(function(g){return /^linear-gradient/.test(g)}):null;
+  csCache.set(el,{c:cls,s:sty,r:rootKey,v:v});
+  return v;
+}
 function collect(root,R0,ops,skipSel){
-  var seen=0,sc=null;
+  var seen=0,sc=null,childMax=[2200,2100,1900,1600,1300,1000,800][aqIx]||2200,inc=skipSel===SKIP_BASE;
   function walk(el,alpha,clip){
-    if(++seen>CHILD_MAX)return;
+    if(++seen>childMax)return;
     var r=el.getBoundingClientRect();
     if(r.width>0&&r.height>0&&(r.bottom<R0.y0||r.top>R0.y1||r.right<R0.x0||r.left>R0.x1))return;
-    var cs=getComputedStyle(el);
+    var cs=csOf(el);
     if(cs.display==='none'||cs.visibility==='hidden')return;
-    var op=+cs.opacity;if(op<.02)return;
-    var isSc=!sc&&ISSCROLL.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1;
+    var op=cs._op;if(op<.02)return;
+    var isSc=!sc&&cs._sc&&el.scrollHeight>el.clientHeight+1;
     var al=alpha*op,myClip=clip,w=r.width,h=r.height,rd=null,csc=sc;
     if(isSc)sc=el;
     var tag=el.tagName;
@@ -1165,12 +1202,12 @@ function collect(root,R0,ops,skipSel){
       rd=radii(cs,w,h);
       var bgc=cs.backgroundColor;
       if(!isTransp(bgc))ops.push({t:'bg',c:bgc,x:r.left,y:r.top,w:w,h:h,r:rd,a:al,sc:sc,clip:clip});
-      var bi=cs.backgroundImage;
-      if(bi&&bi!=='none'){var bl=splitTop(bi);for(var i=bl.length-1;i>=0;i--)if(/^linear-gradient/.test(bl[i]))ops.push({t:'grad',g:bl[i],x:r.left,y:r.top,w:w,h:h,r:rd,a:al,sc:sc,clip:clip})}
-      var bw=num(cs.borderTopWidth,0);
+      var bl=cs._bgs;
+      if(bl)for(var i=bl.length-1;i>=0;i--)ops.push({t:'grad',g:bl[i],x:r.left,y:r.top,w:w,h:h,r:rd,a:al,sc:sc,clip:clip});
+      var bw=cs._bw;
       if(bw>0&&cs.borderTopStyle!=='none'&&!isTransp(cs.borderTopColor)&&cs.borderTopWidth===cs.borderBottomWidth&&cs.borderLeftWidth===cs.borderTopWidth)
         ops.push({t:'bd',c:cs.borderTopColor,bw:bw,x:r.left,y:r.top,w:w,h:h,r:rd,a:al,sc:sc,clip:clip});
-      if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){
+      if(!cs._ovf){
         if(isSc)myClip={x:r.left,y:r.top-SL,w:w,h:h+2*SL,r:[0,0,0,0],up:clip};
         else myClip={x:r.left,y:r.top,w:w,h:h,r:rd,up:clip};
       }
@@ -1184,13 +1221,13 @@ function collect(root,R0,ops,skipSel){
       var v=el.value,ph=false;if(!v&&el.placeholder){v=el.placeholder;ph=true}
       if(v&&!/^(checkbox|radio|range|file)$/.test(el.type)){
         var rtl=cs.direction==='rtl';
-        ops.push({t:'txt',words:[{s:String(v).slice(0,120),x:rtl?r.right-num(cs.paddingRight,0):r.left+num(cs.paddingLeft,0),y:r.top+h/2,rtl:rtl}],f:fontOf(cs),c:ph?'rgba(128,128,128,.8)':cs.color,a:al,sc:sc,clip:myClip});
+        ops.push({t:'txt',words:[{s:String(v).slice(0,120),x:rtl?r.right-cs._pr:r.left+cs._pl,y:r.top+h/2,rtl:rtl}],f:cs.font||fontOf(cs),c:ph?'rgba(128,128,128,.8)':cs.color,a:al,sc:sc,clip:myClip});
       }
     }else{
       var ch=el.childNodes;
       for(var j=0;j<ch.length;j++){
         var n=ch[j];
-        if(n.nodeType===1){if(n.matches&&n.matches(skipSel))continue;walk(n,al,myClip)}
+        if(n.nodeType===1){if(isSkipEl(n,inc))continue;walk(n,al,myClip)}
         else if(n.nodeType===3)textOp(n,cs,al,sc,myClip,R0,ops);
       }
     }
@@ -1206,20 +1243,23 @@ function textOp(tn,cs,al,sc,clip,R0,ops){
   var vx=sc?SL:0;
   for(i=0;i<rects.length;i++){var q=rects[i];if(q.bottom>=R0.y0-vx&&q.top<=R0.y1+vx&&q.right>=R0.x0&&q.left<=R0.x1){hit=true;break}}
   if(!hit)return;
+  var tc=txtCache.get(tn),trimmed=(tc&&tc.d===s)?tc.t:s.replace(/\s+/g,' ').trim();
+  if(!tc||tc.d!==s)txtCache.set(tn,{d:s,t:trimmed});
   if(rects.length===1&&rects[0].width>0){
     var q1=rects[0],rt=cs.direction==='rtl';
-    ops.push({t:'txt',words:[{s:s.replace(/\s+/g,' ').trim(),x:rt?q1.right:q1.left,y:q1.top+q1.height/2,rtl:rt}],f:fontOf(cs),c:cs.color,a:al,sc:sc,clip:clip});
+    ops.push({t:'txt',words:[{s:trimmed,x:rt?q1.right:q1.left,y:q1.top+q1.height/2,rtl:rt}],f:cs.font||fontOf(cs),c:cs.color,a:al,sc:sc,clip:clip});
     return;
   }
-  var words=[],re=/\S+/g,m,cnt=0;
-  while((m=re.exec(s))&&cnt++<400){
+  if(aqIx>=2){var q0=rects[0],rt0=cs.direction==='rtl';ops.push({t:'txt',words:[{s:trimmed,x:rt0?q0.right:q0.left,y:q0.top+q0.height/2,rtl:rt0}],f:cs.font||fontOf(cs),c:cs.color,a:al,sc:sc,clip:clip});return}
+  var words=[],re=/\S+/g,m,cnt=0,wcap=aqIx>=1?220:400;
+  while((m=re.exec(s))&&cnt++<wcap){
     rng.setStart(tn,m.index);rng.setEnd(tn,m.index+m[0].length);
     var b=rng.getBoundingClientRect();
     if(b.width<=0||b.bottom<R0.y0-vx||b.top>R0.y1+vx||b.right<R0.x0||b.left>R0.x1)continue;
     var isr=/[֐-ࣿיִ-﷿ﹰ-﻿]/.test(m[0]);
     words.push({s:m[0],x:isr?b.right:b.left,y:b.top+b.height/2,rtl:isr});
   }
-  if(words.length)ops.push({t:'txt',words:words,f:fontOf(cs),c:cs.color,a:al,sc:sc,clip:clip});
+  if(words.length)ops.push({t:'txt',words:words,f:cs.font||fontOf(cs),c:cs.color,a:al,sc:sc,clip:clip});
 }
 function applyClip(c,cl){var arr=[];while(cl){arr.push(cl);cl=cl.up}for(var i=arr.length-1;i>=0;i--){var k=arr[i];rrPath(c,k.x,k.y,k.w,k.h,k.r);c.clip()}}
 function drawOp(c,o){
@@ -1250,6 +1290,7 @@ function drawOp(c,o){
 /* ------------------------------------------------------------------ bands */
 function pageFor(el){
   var p=el.closest&&el.closest('.page');if(p)return p;
+  if(pageCacheG&&pageCacheG.isConnected&&pageCacheTick===tickN)return pageCacheG;
   var pages=Array.prototype.slice.call(D.querySelectorAll('.page')),best=null,bz=-1e9,i;
   for(i=0;i<pages.length;i++){
     var pg=pages[i],cs=getComputedStyle(pg);
@@ -1258,9 +1299,9 @@ function pageFor(el){
     var z=cs.zIndex==='auto'?0:(parseInt(cs.zIndex,10)||0);
     if(z>=bz){bz=z;best=pg}
   }
-  return best||D.getElementById('app')||D.body;
+  pageCacheG=best||D.getElementById('app')||D.body;pageCacheTick=tickN;return pageCacheG;
 }
-function freeBand(b){try{if(gl){if(b.tC)gl.deleteTexture(b.tC);if(b.tO)gl.deleteTexture(b.tO)}}catch(e){}b.tC=b.tO=null;b.cC=b.cO=null;b.painted=false}
+function freeBand(b){try{if(gl){if(b.tC)gl.deleteTexture(b.tC);if(b.tO)gl.deleteTexture(b.tO)}}catch(e){}b.tC=b.tO=null;b.cC=b.cO=null;b.painted=false;b.dirty=true}
 /* تنبؤ بالسكرول: الكومبوزيتور يسبق الخيط الرئيسي بفريم تقريباً، فنضيف سرعة×فريم عشان الزجاج يكون على نفس موضع المحتوى بالضبط */
 var LEAD=15;
 function scLead(sc){
@@ -1271,7 +1312,7 @@ function scLead(sc){
   if(dt>0.5){
     var y=sc.scrollTop,x=sc.scrollLeft;
     if(dt>60){st.vy=st.vx=0}
-    else{var a=dt>40?.5:.75;st.vy=st.vy*(1-a)+((y-st.y)/dt)*a;st.vx=st.vx*(1-a)+((x-st.x)/dt)*a}
+    else{var a=dt>40?.5:.9,ny=(y-st.y)/dt,nx=(x-st.x)/dt;if(ny*st.vy<0)st.vy=ny;else st.vy=st.vy*(1-a)+ny*a;if(nx*st.vx<0)st.vx=nx;else st.vx=st.vx*(1-a)+nx*a}
     st.t=n;st.y=y;st.x=x;
   }
   st.tk=tickN;return st;
@@ -1280,28 +1321,40 @@ function cl(v,m){return v>m?m:v<-m?-m:v}
 function bandShift(b){
   if(!b.sc)return [0,0];
   var st=scLead(b.sc);
-  return [b.sl0-b.sc.scrollLeft-cl(st.vx*LEAD,48),b.st0-b.sc.scrollTop-cl(st.vy*LEAD,48)];
+  return [b.sl0-b.sc.scrollLeft-cl(st.vx*LEAD,36),b.st0-b.sc.scrollTop-cl(st.vy*LEAD,36)];
 }
 function newBand(){return {page:null,inc:false,lo:false,x:0,y:0,w:0,h:0,ps:1,tC:null,tO:null,cC:null,cO:null,sc:null,st0:0,sl0:0,hasO:false,dirty:true,painted:false,used:0,base:[1,1,1]}}
 function paintBand(b){
   var t0=performance.now(),pr=b.page.getBoundingClientRect();
   var q=xOf().quality/100;
-  var ps=(b.lo?1:Math.min(dprV,2))*Math.max(.4,Math.min(1.5,q));
+  var ps=(b.lo?1:Math.min(dprV,2))*Math.max(.4,Math.min(1.5,q))*aqSteps[aqIx]*(animBusy?.82:1);
   var w=Math.ceil(b.w*ps),h=Math.ceil(b.h*ps);
-  if(w*h>3600000){ps*=Math.sqrt(3600000/(w*h));w=Math.ceil(b.w*ps);h=Math.ceil(b.h*ps)}
+  var pxCap=[3600000,3000000,2400000,1800000,1400000,1000000,750000][aqIx]||2400000;
+  if(w*h>pxCap){ps*=Math.sqrt(pxCap/(w*h));w=Math.ceil(b.w*ps);h=Math.ceil(b.h*ps)}
   b.ps=ps;
   if(!b.cC){b.cC=D.createElement('canvas');b.cO=D.createElement('canvas')}
   if(b.cC.width!==w||b.cC.height!==h){b.cC.width=w;b.cC.height=h;b.cO.width=w;b.cO.height=h}
   var cC=b.cC.getContext('2d'),cO=b.cO.getContext('2d');
   cC.setTransform(1,0,0,1,0,0);cC.clearRect(0,0,w,h);cO.setTransform(1,0,0,1,0,0);cO.clearRect(0,0,w,h);
-  var pcs=getComputedStyle(b.page),bc=parseColor(pcs.backgroundColor);
-  b.base=[bc[0],bc[1],bc[2]];
-  if(bc[3]<.99){var ap=D.getElementById('app'),ac=parseColor(getComputedStyle(ap||D.body).backgroundColor);b.base=[ac[0]*(1-bc[3])+bc[0]*bc[3],ac[1]*(1-bc[3])+bc[1]*bc[3],ac[2]*(1-bc[3])+bc[2]*bc[3]]}
+  var bk=(b.page.className||'')+'|'+(b.page.getAttribute('style')||'')+'|'+rootKey,bcache=baseCache.get(b.page);
+  if(bcache&&bcache.k===bk)b.base=bcache.v;
+  else{
+    var pcs=getComputedStyle(b.page),bc=parseColor(pcs.backgroundColor);
+    b.base=[bc[0],bc[1],bc[2]];
+    if(bc[3]<.99){var ap=D.getElementById('app'),ac=parseColor(getComputedStyle(ap||D.body).backgroundColor);
+      if(ac[3]<.05&&bc[3]<.05){var dk=(R.getAttribute('data-theme')==='dark')||(R.getAttribute('data-theme')!=='light'&&W.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);b.base=dk?[.07,.07,.08]:[.96,.96,.97]}
+      else b.base=[ac[0]*(1-bc[3])+bc[0]*bc[3],ac[1]*(1-bc[3])+bc[1]*bc[3],ac[2]*(1-bc[3])+bc[2]*bc[3]]}
+    baseCache.set(b.page,{k:bk,v:b.base});
+  }
+  /* تعبئة اللقطة بلون الأساس أولًا: لا تبقى مناطق شفافة تتحول لسواد بعد الرفع المضروب بالألفا */
+  cC.setTransform(1,0,0,1,0,0);cC.globalAlpha=1;cC.fillStyle='rgb('+Math.round(b.base[0]*255)+','+Math.round(b.base[1]*255)+','+Math.round(b.base[2]*255)+')';cC.fillRect(0,0,w,h);
   var R0={x0:pr.left+b.x,y0:pr.top+b.y,x1:pr.left+b.x+b.w,y1:pr.top+b.y+b.h};
   var skip=SKIP_BASE+(b.inc?'':SKIP_CONT),ops=[],kids=b.page.children,i;
-  for(i=0;i<kids.length;i++){var n=kids[i];if(n.matches&&n.matches(skip))continue;collect(n,R0,ops,skip)}
+  for(i=0;i<kids.length;i++){var n=kids[i];if(isSkipEl(n,b.inc))continue;collect(n,R0,ops,skip)}
   /* حواف الصفحة (التدرّج اللوني فوق المحتوى) جزء مما يراه الزجاج */
-  Array.prototype.forEach.call(b.page.querySelectorAll(':scope>.edge-top,:scope>.edge-bottom'),function(e){
+  var edgeEls=edgeCache.get(b.page);
+  if(!edgeEls||edgeEls.some(function(e){return !e.isConnected})){edgeEls=Array.prototype.slice.call(b.page.querySelectorAll(':scope>.edge-top,:scope>.edge-bottom'));edgeCache.set(b.page,edgeEls)}
+  edgeEls.forEach(function(e){
     var er=e.getBoundingClientRect();if(er.width<1||er.height<1)return;
     var gi=getComputedStyle(e,'::after').backgroundImage;
     if(gi&&gi!=='none'&&/^linear-gradient/.test(gi))ops.push({t:'grad',g:gi,x:er.left,y:er.top,w:er.width,h:er.height,r:[0,0,0,0],a:1,sc:null,clip:null});
@@ -1320,10 +1373,13 @@ function paintBand(b){
   cC.setTransform(ps,0,0,ps,tx,ty);cO.setTransform(ps,0,0,ps,tx,ty);
   ops.forEach(function(o){if(b.sc&&o.sc===b.sc)drawOp(cC,o);else{drawOp(cO,o);anyO=true}});
   b.hasO=anyO;
+  var upOk=true;
   try{
     if(!b.tC){b.tC=mkTex();b.tO=mkTex()}
     upload(b.tC,b.cC);if(anyO)upload(b.tO,b.cO);
-  }catch(e){console.warn('LGX upload failed',e)}
+    if(!b.painted&&gl.getError()!==gl.NO_ERROR)upOk=false; /* فحص خطأ عند أول رفع فقط حتى لا يكلف فريمات */
+  }catch(e){console.warn('LGX upload failed',e);upOk=false}
+  if(!upOk){b.dirty=true;b.painted=false;wake();return}
   b.dirty=false;b.painted=true;b.used=performance.now();
   LGX.stats.paints++;LGX.stats.ms=performance.now()-t0;LGX.stats.pTot=(LGX.stats.pTot||0)+LGX.stats.ms;if(LGX.stats.ms>(LGX.stats.pMax||0))LGX.stats.pMax=LGX.stats.ms;lastBandPaint=performance.now();
 }
@@ -1354,7 +1410,7 @@ function defOpts(el){
   return o;
 }
 function mkSurf(el,o){
-  var s={el:el,o:o||{},cv:null,cx:null,ov:null,dirty:true,fill:'',band:null,bgen:-1,vis:false,press:1,lastKey:'',lastSk:'',shadow:'',pos:null};
+  var s={el:el,o:o||{},cv:null,cx:null,ov:null,dirty:true,fill:'',band:null,bgen:-1,vis:false,press:1,lastKey:'',lastSk:'',shadow:'',pos:null,vc:(Math.random()*4)|0,visOk:true,pageCache:null};
   byEl.set(el,s);surfs.push(s);return s;
 }
 LGX.reg=function(el,o){
@@ -1362,7 +1418,7 @@ LGX.reg=function(el,o){
   var s=mkSurf(el,o||defOpts(el));attach(s);wake();
 };
 LGX.unreg=function(el){var s=byEl.get(el);if(!s)return;detach(s);byEl.delete(el);var i=surfs.indexOf(s);if(i>=0)surfs.splice(i,1)};
-LGX.boost=function(el,k){var s=byEl.get(el);if(s){s.press=k;s.dirty=true;wake(420)}};
+LGX.boost=function(el,k){var s=byEl.get(el);if(s){s.press=k;s.dirty=true;wake()}};
 LGX.has=function(el){return !!byEl.get(el)};
 function attach(s){
   var el=s.el;if(!el.isConnected)return;
@@ -1374,6 +1430,7 @@ function attach(s){
     var cs=getComputedStyle(el);
     if(cs.position==='static'){s.pos=el.style.position;el.style.position='relative';s.posSet=true}
   }
+  if(s.pri==null)s.pri=(el.closest&&el.closest('.dock,.nbar,.topbar,.menu,.edge-top,.edge-bottom'))?0:(s.o.k==='blur'?2:1);
   el.insertBefore(s.ov,el.firstChild);el.insertBefore(s.cv,el.firstChild);
   el.classList.add('lgz-on');
   if(s.o.k==='blur'&&s.o.mask)el.classList.add('lgz-edge');
@@ -1392,34 +1449,59 @@ function insetShadows(v){
   return out.join(',');
 }
 
+/* لقطة خلفية مشتركة: الأسطح المتجاورة على نفس الصفحة (الدوك وأزراره مثلًا) تتشارك
+   لقطة واحدة بدل أن يرسم كل سطح لقطته الخاصة — هذا أكبر توفير وقت التمرير والانتقالات */
+function acquireBand(page,inc,lr){
+  var mx0=M+34,my0=M+86,nx=lr.left-mx0,ny=lr.top-my0,nw=lr.right-lr.left+2*mx0,nh=lr.bottom-lr.top+2*my0,best=null,i,b;
+  for(i=0;i<bands.length;i++){b=bands[i];
+    if(b.page!==page||b.inc!==inc)continue;
+    var ux=Math.min(b.x,nx),uy=Math.min(b.y,ny),uw=Math.max(b.x+b.w,nx+nw)-ux,uh=Math.max(b.y+b.h,ny+nh)-uy;
+    if(uw*uh<=1150000&&uw<=W.innerWidth+420&&uh<=W.innerHeight+640){best=b;break}
+  }
+  if(!best){best=newBand();bands.push(best);LGX.stats.bands=bands.length}
+  return best;
+}
+
 /* ----------------------------------------------------------------- render */
 function render(s,r){
   var el=s.el,lw=el.offsetWidth,lh=el.offsetHeight;
   if(!lw||!lh)return;
-  var cs=getComputedStyle(el),adv=H.adv(),cfg=H.cfg(),X=xOf(),o=s.o;
+  var cs=getComputedStyle(el),fc0=frameCfg;
+  var adv=fc0.adv,cfg=fc0.cfg,X=fc0.X,o=s.o;
   var sw=!!o.sw,blurOnly=o.k==='blur',plain=!cfg.refract&&!sw;
-  var rs=Math.min(dprV,2.5);
-  if(blurOnly)rs=1;
+  var rs=Math.min(dprV,2);
+  if(blurOnly)rs=Math.max(.3,aqSteps[aqIx]);
   while(rs>1&&lw*lh*rs*rs>1100000)rs-=.25;
+  if(!blurOnly)rs=Math.max(.35,rs*aqSteps[aqIx]);
   var cw=Math.max(1,Math.round(lw*rs)),ch=Math.max(1,Math.round(lh*rs));
   if(s.cv.width!==cw||s.cv.height!==ch){s.cv.width=cw;s.cv.height=ch}
   if(GLC.width<cw||GLC.height<ch){GLC.width=Math.max(GLC.width,cw);GLC.height=Math.max(GLC.height,ch)}
-  var page=pageFor(el),band=s.band;
-  if(!band){band=s.band=newBand();bands.push(band);LGX.stats.bands=bands.length}
-  band.page=page;band.inc=!!o.inc;var lo2=blurOnly||animBusy;if(band.lo!==lo2&&band.painted)band.dirty=true;band.lo=lo2;
+  var page=s.pageCache&&el.closest&&el.closest('.page')===s.pageCache?s.pageCache:pageFor(el);s.pageCache=page;
   var pr=page.getBoundingClientRect(),lx=r.left-pr.left,ly=r.top-pr.top;
   var lr={top:ly,bottom:ly+r.height,left:lx,right:lx+r.width};
+  var band=s.band;
+  if(band&&(band.page!==page||band.inc!==!!o.inc))band=null;
+  if(!band)band=s.band=acquireBand(page,!!o.inc,lr);
+  band.page=page;band.inc=!!o.inc;
+  /* تبديل وضع الدقة المنخفضة أثناء الحركة لا يستحق إعادة رسم اللقطة؛ يُطبَّق على الرسم التالي فقط */
+  band.lo=blurOnly||animBusy;
   if(!band.painted||band.dirty||!bandOk(band,lr)){
-    var mx0=M+70,my0=M+ZY,bw=r.width+2*mx0,bh=r.height+2*my0;
-    band.x=lx-mx0;band.y=ly-my0;band.w=bw;band.h=bh;
+    var mx0=M+34,my0=M+86,nx=lx-mx0,ny=ly-my0,nw=r.width+2*mx0,nh=r.height+2*my0;
+    if(band.painted){
+      /* توسيع التغطية باتحاد المستطيلين بدل رمي اللقطة، ما دامت المساحة معقولة */
+      var ux=Math.min(band.x,nx),uy=Math.min(band.y,ny),uw=Math.max(band.x+band.w,nx+nw)-ux,uh=Math.max(band.y+band.h,ny+nh)-uy;
+      if(uw*uh<=1150000){nx=ux;ny=uy;nw=uw;nh=uh}
+    }
+    band.x=nx;band.y=ny;band.w=nw;band.h=nh;
     paintBand(band);
+    if(!band.painted||!band.tC){s.dirty=true;wake();return}
   }
   band.used=performance.now();
   var sh=bandShift(band);
   var m=Math.min(lw,lh),bzF=o.bz||.4,dispF=o.disp||.36,kb=adv.bev/100;
   var bz=kb===1?Math.min(m*bzF,38):Math.max(.01,Math.min(m*bzF*kb,38*kb,m/2));
   var mx=Math.min(m*dispF,30);
-  var gv=H.gbv(),sat,br,blur,tint=0;
+  var gv=fc0.gv,sat,br,blur,tint=0;
   if(blurOnly){blur=(o.px||8)*(gv/18);sat=o.sat||1;br=1}
   else{
     var b0=o.blur==null?.6:o.blur,a=b0*gv/18,ex=Math.max(0,gv-18)*.35;
@@ -1429,9 +1511,7 @@ function render(s,r){
   var rv=cs.borderTopLeftRadius||'0',rad=parseFloat(rv);
   if(rv.indexOf('%')>0)rad=parseFloat(rv)/100*m;if(isNaN(rad))rad=0;
   var fc=parseColor(cs.backgroundColor);
-  var th=R.getAttribute('data-theme');
-  var dark=(th==='dark'||(th!=='light'&&W.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))?1:0;
-  var accs=(getComputedStyle(R).getPropertyValue('--acc-rgb')||'255,214,10').split(',').map(function(v){return (parseFloat(v)||0)/255});
+  var dark=fc0.dark,accs=fc0.acc;
   if(!blurOnly&&adv.tint>0&&!el.classList.contains('tint')&&fc[3]<.95)tint=adv.tint*.0025;
   gl.viewport(0,GLC.height-ch,cw,ch);
   gl.useProgram(prog);
@@ -1451,7 +1531,7 @@ function render(s,r){
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   s.cx.globalCompositeOperation='copy';
   s.cx.drawImage(GLC,0,0,cw,ch,0,0,cw,ch);
-  LGX.stats.renders++;
+  LGX.stats.renders++;s.paintedOnce=true;
   s.fill=cs.backgroundColor;
   var ins=blurOnly?'':insetShadows(cs.boxShadow);
   if(ins!==s.shadow){s.shadow=ins;s.ov.style.boxShadow=ins}
@@ -1460,7 +1540,8 @@ function render(s,r){
 /* ------------------------------------------------------------------- loop */
 function visible(s){
   var el=s.el;if(!el.isConnected)return null;
-  if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))return null;
+  if(el.checkVisibility&&s.visOk===false){s.visOk=el.checkVisibility({opacityProperty:true,visibilityProperty:true});if(s.visOk)s.dirty=true}
+  if(s.visOk===false)return null;
   var r=el.getBoundingClientRect();
   if(r.width<1||r.height<1)return null;
   if(r.bottom<-40||r.top>W.innerHeight+40||r.right<-40||r.left>W.innerWidth+40)return null;
@@ -1483,10 +1564,21 @@ function tick(){
   if(!LGX.active||!okGL||lost)return;
   var now=performance.now(),any=false,i,tid=++tickN;
   dprV=W.devicePixelRatio||1;
-  /* التقاط فوري: أي تغيير في المحتوى أو أنيميشن شغّال = إعادة التقاط في نفس الفريم (المناطق صغيرة فالكلفة بسيطة) */
+  rootKey=(R.getAttribute('data-theme')||'')+'|'+(R.className||'')+'|'+(R.getAttribute('style')||'');
+  if(scanQ.length){var sq=scanQ;scanQ=[];for(i=0;i<sq.length;i++)if(sq[i].isConnected)scanTree(sq[i])}
   animBusy=busyNow();
   var fin=wasBusy&&!animBusy;wasBusy=animBusy;
-  if(animBusy||fin||bandDirty){for(i=0;i<bands.length;i++)bands[i].dirty=true;bandDirty=false}
+  /* صفر تأجيل: أي تغيير محتوى أو سكرول أو أنيميشن أو كتابة = إعادة التقاط في نفس الفريم،
+     وكل سطح ظاهر يُرسم في نفس الفريم. الدقة الداخلية هي التي تتنازل عند الضغط، لا الفريمات */
+  var recap=bandDirty||scrollDirty||animBusy||fin;
+  bandDirty=false;scrollDirty=false;
+  if(recap)for(i=0;i<bands.length;i++)bands[i].dirty=true;
+  if(!recap){
+    var anyDirty=false;
+    for(i=0;i<surfs.length;i++)if(surfs[i].dirty){anyDirty=true;break}
+    if(!anyDirty){raf=requestAnimationFrame(tick);return}
+  }
+  frameCfg={adv:H.adv(),cfg:H.cfg(),X:xOf(),gv:H.gbv(),acc:(getComputedStyle(R).getPropertyValue('--acc-rgb')||'255,214,10').split(',').map(function(v){return (parseFloat(v)||0)/255}),dark:((R.getAttribute('data-theme')==='dark')||(R.getAttribute('data-theme')!=='light'&&W.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))?1:0};
   var live=[],pcache=[];
   for(i=surfs.length-1;i>=0;i--){
     var s=surfs[i];
@@ -1495,67 +1587,85 @@ function tick(){
     if(!s.cv)continue;
     if(s.o.when&&!s.o.when(s.el)){s.vis=false;continue}
     var r=visible(s);
-    if(!r){s.vis=false;if(s.band&&s.band.painted&&performance.now()-s.band.used>3000)freeBand(s.band);continue}
-    var pg=pageFor(s.el),pc=null,k2;
+    if(!r){s.vis=false;
+      if(s.band&&s.band.painted&&performance.now()-s.band.used>3000){
+        var shared=false;for(var k3=0;k3<surfs.length;k3++)if(surfs[k3]!==s&&surfs[k3].band===s.band&&surfs[k3].vis)shared=true;
+        if(!shared)freeBand(s.band);
+      }
+      continue}
+    var pg=(s.pageCache&&s.pageCache.isConnected)?s.pageCache:pageFor(s.el);s.pageCache=pg;
+    var pc=null,k2;
     for(k2=0;k2<pcache.length;k2++)if(pcache[k2][0]===pg){pc=pcache[k2][1];break}
     if(!pc){pc=pg.getBoundingClientRect();pcache.push([pg,pc])}
-    var key=(r.left-pc.left).toFixed(1)+','+(r.top-pc.top).toFixed(1)+','+r.width.toFixed(1)+','+r.height.toFixed(1)+'|'+s.el.offsetWidth+'x'+s.el.offsetHeight;
-    var sh=s.band?bandShift(s.band):null,sk=sh?sh[0].toFixed(1)+','+sh[1].toFixed(1):'';
-    if(key!==s.lastKey||sk!==s.lastSk||!s.vis){s.dirty=true;s.lastKey=key;s.lastSk=sk}
-    if(!s.dirty&&(tickN&7)===0){
-      var cs=getComputedStyle(s.el);
-      if(cs.backgroundColor!==s.fill)s.dirty=true;
+    var kl=r.left-pc.left,kt=r.top-pc.top;
+    var sh=s.band?bandShift(s.band):null,shx=sh?sh[0]:0,shy=sh?sh[1]:0;
+    if(!s.vis||Math.abs(kl-(s.kl||0))>.05||Math.abs(kt-(s.kt||0))>.05||Math.abs(r.width-(s.kw||0))>.05||Math.abs(r.height-(s.kh||0))>.05||Math.abs(shx-(s.shx||0))>.05||Math.abs(shy-(s.shy||0))>.05){s.dirty=true;s.kl=kl;s.kt=kt;s.kw=r.width;s.kh=r.height;s.shx=shx;s.shy=shy}
+    if(!s.dirty&&s.paintedOnce){
+      var cs2=getComputedStyle(s.el);
+      if(cs2.backgroundColor!==s.fill)s.dirty=true;
     }
     s.vis=true;
     if(s.band&&s.band.dirty)s.dirty=true;
-    if(s.dirty)live.push({s:s,r:r});
+    if(!s.paintedOnce)s.dirty=true; /* أول رسم مضمون: سطح ظاهر بلا إطار سابق لا يبقى فارغًا/أسود */
+    if(s.dirty)live.push({s:s,r:r,p:s.pri==null?1:s.pri});
   }
   LGX.stats.surfaces=surfs.length;
   try{
-    var rt0=performance.now(),left=0;for(i=0;i<live.length;i++){if(i>0&&performance.now()-rt0>11){left++;continue}render(live[i].s,live[i].r);live[i].s.dirty=false;any=true}if(left)idleFrames=0;if(live.length){var rd=performance.now()-rt0;LGX.stats.rTot=(LGX.stats.rTot||0)+rd;if(rd>(LGX.stats.rMax||0))LGX.stats.rMax=rd}
+    /* أولوية الرسم: أشرطة التنقل والدوك أولًا ولا تُؤجَّل أبدًا، ثم الزجاج، ثم أسطح الضبابية */
+    live.sort(function(a,b){return a.p-b.p});
+    var rt0=performance.now();for(i=0;i<live.length;i++){render(live[i].s,live[i].r);live[i].s.dirty=false;any=true}if(live.length){var rd=performance.now()-rt0;LGX.stats.rTot=(LGX.stats.rTot||0)+rd;if(rd>(LGX.stats.rMax||0))LGX.stats.rMax=rd}
   }catch(e){console.warn('LGX render',e);LGX.fail('render-error');return}
-  if(any)idleFrames=0;else idleFrames++;
-  if(now<awake||idleFrames<8)raf=requestAnimationFrame(tick);
+  /* جودة تكيّفية فورية: إذا تجاوز عمل الفريم ميزانية العرض نخفّض الدقة الداخلية
+     في الفريم التالي مباشرة (خطوتين إذا التجاوز كبير)، ونرفعها بعد سلسلة فريمات خفيفة.
+     الهدف: التقاط ورسم جديد عند كل vsync بدون أي فريم متخطى */
+  var work=performance.now()-now;aqEma=aqEma*.7+work*.3;
+  if(aqEma>12&&aqIx<aqSteps.length-1){
+    aqIx=Math.min(aqSteps.length-1,aqIx+(aqEma>20?2:1));aqUpStreak=0;
+    for(i=0;i<bands.length;i++)bands[i].dirty=true;
+  }else if(aqEma<5.5&&aqIx>0){
+    if(++aqUpStreak>=45){aqIx--;aqUpStreak=0;for(i=0;i<bands.length;i++)bands[i].dirty=true}
+  }else aqUpStreak=0;
+  raf=requestAnimationFrame(tick);
 }
-function wake(ms){
+function wake(){
   if(!LGX.active)return;
-  var t=performance.now()+(ms||320);if(t>awake)awake=t;
-  idleFrames=0;if(!raf)raf=requestAnimationFrame(tick);
+  if(!raf)raf=requestAnimationFrame(tick);
 }
 LGX.wake=wake;
 /* تجهيز لقطة الصفحة قبل بدء أنيميشن الفتح (تُستدعى من push) بحيث لا يتأخر أول فريم داخل الحركة */
 LGX.prep=function(){};
-LGX.invalidate=function(){bandDirty=true;wake(200)};
-LGX.dirtyAll=function(){surfs.forEach(function(s){s.dirty=true});bands.forEach(function(b){b.dirty=true});wake(300)};
+LGX.invalidate=function(){bandDirty=true;wake()};
+LGX.dirtyAll=function(){surfs.forEach(function(s){s.dirty=true});bands.forEach(function(b){b.dirty=true});wake()};
 
 /* --------------------------------------------------------------- scanning */
+var SCAN_SEL='.glass,'+AUTO.map(function(a){return a[0]}).join(',');
 function scanTree(root){
   if(!LGX.active||!root||root.nodeType!==1)return;
-  var list=[];
-  if(root.matches&&root.matches('.glass'))list.push(root);
-  if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll('.glass'),function(e){list.push(e)});
-  list.forEach(function(e){if(!byEl.get(e)&&e.isConnected)LGX.reg(e)});
-  AUTO.forEach(function(a){
-    var els=[];
-    if(root.matches&&root.matches(a[0]))els.push(root);
-    if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll(a[0]),function(e){els.push(e)});
-    els.forEach(function(e){
-      if(e.closest&&e.closest('.glass')&&a[1].k==='blur'&&a[0]==='.qx')return;
-      if(!byEl.get(e)&&e.isConnected)LGX.reg(e,a[1])
-    });
+  var els=[];
+  if(root.matches&&root.matches(SCAN_SEL))els.push(root);
+  if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll(SCAN_SEL),function(e){els.push(e)});
+  els.forEach(function(e){
+    if(byEl.get(e)||!e.isConnected)return;
+    if(e.classList&&e.classList.contains('glass')){LGX.reg(e);return}
+    for(var i=0;i<AUTO.length;i++){var a=AUTO[i];
+      if(e.matches&&e.matches(a[0])){
+        if(a[0]==='.qx'&&e.closest&&e.closest('.glass'))return;
+        LGX.reg(e,a[1]);return;
+      }
+    }
   });
 }
 LGX.scan=function(){scanTree(D.body)};
 
 /* -------------------------------------------------------------- observers */
-var GLASSY='.glass,.dock,.topbar,.nbar,.menu,.swt,.sw,.toast,#ilens,.lgz-c,.lgz-o,.inote-liquid-skin,.inote-liquid-x,.inote-liquid-glyph,.scrim,.ish,#isb,.dlg,.wl,.gl,.edge-top,.edge-bottom';
+var GLASSY='.glass,.dock,.topbar,.nbar,.menu,.swt,.sw,.toast,#ilens,#ikb,.lgz-c,.lgz-o,.inote-liquid-skin,.inote-liquid-x,.inote-liquid-glyph,.scrim,.ish,#isb,.dlg,.wl,.gl,.edge-top,.edge-bottom';
 function inGlassy(n){var e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest&&e.closest(GLASSY))}
 function onMut(list){
   var content=false,i,j;
   for(i=0;i<list.length;i++){
     var m=list[i],t=m.target;
     if(m.type==='childList'){
-      for(j=0;j<m.addedNodes.length;j++){var an=m.addedNodes[j];if(an.nodeType===1&&!(an.classList&&(an.classList.contains('lgz-c')||an.classList.contains('lgz-o'))))scanTree(an)}
+      for(j=0;j<m.addedNodes.length;j++){var an=m.addedNodes[j];if(an.nodeType===1&&!(an.classList&&(an.classList.contains('lgz-c')||an.classList.contains('lgz-o')))&&scanQ.length<40)scanQ.push(an)}
     }else if(m.type==='attributes'&&m.attributeName==='class'&&t.nodeType===1){
       if(t.matches&&!byEl.get(t)&&(t.matches('.glass,.scrim.pv,.pk')))scanTree(t);
     }
@@ -1566,26 +1676,21 @@ function onMut(list){
       for(j=0;j<m.removedNodes.length;j++){var rn=m.removedNodes[j];if(!(rn.nodeType===1&&rn.classList&&(rn.classList.contains('lgz-c')||rn.classList.contains('lgz-o'))))onlyOwn=false}
       if(onlyOwn)continue;
     }
-    if(!inGlassy(t))content=true;
+    if(!content&&!inGlassy(t))content=true; /* تغيّرات style قد تُظهر محتوى أو تغيّره: نعلّم فقط مرة، والالتقاط يتجمع في tick */
   }
-  if(content){bandDirty=true;wake(260)}else wake(120);
+  if(content){bandDirty=true;wake()}else wake();
 }
 function onEvt(e){
   var t=e.target,ty=e.type;
-  if(ty==='scroll'){
-    var inBand=false;
-    for(var i=0;i<bands.length;i++)if(bands[i].sc===t){inBand=true;break}
-    if(!inBand&&t&&t!==D&&t.nodeType===1&&!inGlassy(t))bandDirty=true;
-    wake(260);return;
-  }
-  if(ty==='load'||ty==='error'){if(t&&t.tagName==='IMG'){bandDirty=true;wake(300)}return}
-  if(ty==='input'||ty==='change'){bandDirty=true;wake(260);return}
+  if(ty==='scroll'){scrollDirty=true;wake();return}
+  if(ty==='load'||ty==='error'){if(t&&t.tagName==='IMG'){bandDirty=true;wake()}return}
+  if(ty==='input'||ty==='change'){bandDirty=true;wake();return}
   if(ty==='transitionstart'||ty==='transitionrun'||ty==='animationstart'){
-    wake(800);if(!inGlassy(t))bandDirty=true
+    wake();if(!inGlassy(t))bandDirty=true;
     return;
   }
-  if(ty==='transitionend'||ty==='animationend'){if(!inGlassy(t))bandDirty=true;wake(260);return}
-  wake(400);
+  if(ty==='transitionend'||ty==='animationend'){if(!inGlassy(t))bandDirty=true;wake();return}
+  wake();
 }
 var EVT=['scroll','pointerdown','pointermove','pointerup','pointercancel','transitionrun','transitionstart','transitionend','animationstart','animationend','input','change','load','error','focusin','focusout'];
 function onResize(){bands.forEach(freeBand);LGX.dirtyAll()}
@@ -1662,8 +1767,8 @@ var trash=store.get('lg-trash-v1',[]);if(!Array.isArray(trash))trash=[];
 trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg-cfg-v1',{})||{}).trashDays),10)||30)*D;if(!ok)purge(x);return ok});
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
-var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,ikb:true,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.600.00';
+var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,smooth:false,ikb:true,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
+var INOTE_VER='9.600.50';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -2089,9 +2194,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 25 ديسمبر 2026 · الإصدار 9.600.00</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 25 ديسمبر 2026 · الإصدار 9.600.00</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.600.00';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.50</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.50</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.600.50';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -2195,7 +2300,7 @@ function renderSettings(){
     '<div class="row st"><div class="sl"><span>اسم المجلد</span><small>وعدّاد المهام داخل القائمة</small></div>'+sw('showFolder')+'</div>'+
     '<div class="row st"><div class="sl"><span>تجميع حسب التاريخ</span><small>اليوم، أمس، آخر 7 أيام…</small></div>'+sw('groups')+'</div>'+
   '</div><div class="sec">الكتابة</div><div class="card">'+
-     '<div class="row st"><div class="sl"><span>كيبورد iNote <em class="beta-tag">Beta</em></span><small>عند إيقافه يظهر كيبورد النظام</small></div>'+sw('ikb')+'</div>'+
+     '<div class="row st"><div class="sl"><span>كيبورد iNote <em class="beta-tag">'+(document.documentElement.lang==='en'?'Under development':'قيد التطوير')+'</em></span><small>عند إيقافه يظهر كيبورد النظام — زر A✓ أعلاه للتصحيح التلقائي</small></div>'+sw('ikb')+'</div>'+
      '<div class="row st"><div class="sl"><span>المدقق الإملائي</span><small>تسطير الكلمات الخاطئة أثناء الكتابة</small></div>'+sw('spell')+'</div>'+
      '<div class="row st"><div class="sl"><span>إحصائيات الملاحظة</span><small>عدد الكلمات والحروف أعلى الملاحظة</small></div>'+sw('showStats')+'</div>'+
      '<div class="row st act mbtn'+(wrOpen?' open':'')+'" id="wrBtn" data-act="wrmore"><span style="flex:1">أخرى</span>'+ic('fwd','mch')+'</div>'+
@@ -2402,6 +2507,8 @@ function lgxBack(){
   root.classList.remove('lgz');
   glasses.forEach(function(g){g.w=0;g.build();g.apply();if(g.refk)g.refk()});
 }
+
+
 function lgxApply(){
   if(!window.LGX)return;
   var want=!!cfg.smooth&&!cfg.perfSaved&&!lgxFailed;
@@ -2428,12 +2535,15 @@ function play(c){
 }
 function radFor(r){return Math.min(r.width>=100&&r.height>=96?58:(r.width>=100?30:r.height/2),r.height/2,r.width/2)}
 /* hero: the page grows out of the tapped row / button */
-function heroOpen(p,below,r){
-  if(window.inoteLiquid&&inoteLiquid.pageIn(p,below,r))return;
+function heroOpen(p,below,r,source){
+  if(window.inoteLiquid&&inoteLiquid.pageIn(p,below,r,source))return;
   var rad=radFor(r);
   p.style.transition='none';p.classList.add('show');void p.offsetWidth;p.style.transition='';
   below.classList.add('recede');
-  p.animate([{clipPath:insetStr(r,rad),backgroundColor:srcColor(r)},{clipPath:'inset(0px 0px 0px 0px round 0px)',backgroundColor:cssVar('--bg')}],{duration:640,easing:'cubic-bezier(.22,1,.36,1)'});
+  /* Widget hides in the exact same frame the animation starts: same task, before paint. */
+  if(source&&source.isConnected)source.classList.add('inote-liquid-source');
+  var heroAnim=p.animate([{clipPath:insetStr(r,rad),backgroundColor:srcColor(r)},{clipPath:'inset(0px 0px 0px 0px round 0px)',backgroundColor:cssVar('--bg')}],{duration:640,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(source){var heroRestore=function(){source.classList.remove('inote-liquid-source')};if(heroAnim)heroAnim.onfinish=heroRestore;setTimeout(heroRestore,700)}
   qa('.scroll',p).forEach(function(el){el.scrollTop=0;el.animate([{opacity:0,transform:'translateY(18px) scale(.985)'},{opacity:1,transform:'none'}],{duration:420,delay:90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
   qa('.topbar,.nbar',p).forEach(function(el){el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:360,delay:150,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
 }
@@ -2467,17 +2577,19 @@ function push(p,rect,source){
   if(window.inoteLiquid&&(p.id==='pNote'||p.id==='pFolder')){
     p._liquidFrom=rect||inoteLiquid.fallback(below,p);
     p._liquidSource=source||null;
+    p._liquidId=source&&source.dataset?(source.dataset.open||source.dataset.folder||null):null;
     if(!reducedMotion()&&inoteLiquid.pageIn(p,below,p._liquidFrom,source))return;
   }
-  if(rect&&p.animate&&!reducedMotion()){heroOpen(p,below,rect);return}
+  if(rect&&p.animate&&!reducedMotion()){heroOpen(p,below,rect,source);return}
   below.classList.add('under');p.classList.add('show');
 }
-function pop(rect){
+function pop(rect,sourceEl){
   if(stack.length<2)return;
   try{closeMenu()}catch(e){}
   if(!S.fp){S.ign=(S.ign||0)+1;try{history.back()}catch(e){}}
   var p=stack.pop(),below=stack[stack.length-1];
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  /* Note/folder close: previous slide (fadeOut), not shrink-to-widget. */
   if(p.animate&&!reducedMotion()){BT=0;fadeOut(p,below);return}
   if(window.inoteLiquid&&p._liquidFrom&&!reducedMotion()&&!p.style.transform){
     var origin=rect||p._liquidFrom;p._liquidFrom=null;
@@ -2608,12 +2720,14 @@ function openMenu(anchor,items,aboveEl){
   menu.innerHTML='<div class="mscroll">'+items.map(function(i,k){return '<button class="mi" data-m="'+k+'" style="--k:'+k+'">'+(i.dot?'<span class="dot" style="background:'+i.dot+'"></span>':ic(i.icon))+'<span>'+i.label+'</span>'+(i.on?ic('check','ck'):'')+'</button>'}).join('')+'</div>';
   menu.style.display='block';scrim.style.display='block';scrim.classList.add('open');menuFit(items.length);
   var r=window.inoteLiquid?inoteLiquid.anchorRect(anchor):anchor.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
-  var left=Math.max(12,Math.min(window.innerWidth-w-12,r.left));
+  var rtlM=document.documentElement.dir!=='ltr';
+  var left=rtlM?(r.right-w):r.left; /* محاذاة حافة البداية حسب الاتجاه */
+  left=Math.max(12,Math.min(window.innerWidth-w-12,left));
   var roomBelow=window.innerHeight-r.bottom-12,roomAbove=r.top-12;
   var top;
-  // Menus launched from the bottom note toolbar must open upward, not off-screen.
-  if(roomBelow>=Math.min(h,220)) top=r.bottom+10;
-  else top=Math.max(12,r.top-h-10);
+  // Menus from the bottom half (note toolbar, punctuation/list button) always open ABOVE.
+  if(r.top>window.innerHeight*.5||roomBelow<Math.min(h,220)) top=Math.max(12,r.top-h-10);
+  else top=r.bottom+10;
   /* لا تغطّي القائمة شريط التنسيقات: تنفتح فوقه دائمًا */
   if(aboveEl&&aboveEl.getBoundingClientRect){
     var ar=aboveEl.getBoundingClientRect();
@@ -2814,10 +2928,10 @@ $('fMore').addEventListener('click',function(){
 });
 
 /* ---------- folder page ---------- */
-function openFolder(id,rect){
+function openFolder(id,rect,source){
   S.folder=id;
   $('fTitle').textContent=fname(id);$('fCompose').style.display=(id==='trash'||id==='archive')?'none':'';$('fMore').style.display=FOLDERS.some(function(x){return x.id===id})?'':'none';
-  renderFolderList();push($('pFolder'),rect);play($('pFolder'));
+  renderFolderList();push($('pFolder'),rect,source);play($('pFolder'));
 }
 $('fBack').addEventListener('click',function(){pop()});$('dBack').addEventListener('click',function(){pop()});
 $('fCompose').addEventListener('click',function(){newNote(FOLDERS.some(function(f){return f.id===S.folder})?S.folder:'personal',this.getBoundingClientRect(),this)});
@@ -2863,7 +2977,7 @@ function touchNow(){
   $('nDate').textContent=whenFull(n.ts);stats();save();
 }
 function leaveNote(viaGesture){
-  var id=S.open,n=byId(id),rect=null;
+  var id=S.open,n=byId(id),rect=null,cardEl=null;
   /* Closing must never depend on editor serialization or attachment cleanup succeeding. */
   if(n){
     try{
@@ -2890,12 +3004,12 @@ function leaveNote(viaGesture){
       if(below&&(below.id==='pFolder'||S.tab==='notes')){
         var host=below.id==='pFolder'?$('fList'):$('sNotes');
         var el=host&&host.querySelector('[data-open="'+id+'"]');
-        if(el){var rr=el.getBoundingClientRect();if(rr.width>0&&rr.bottom>0&&rr.top<window.innerHeight)rect=rr}
+        if(el){var rr=el.getBoundingClientRect();if(rr.width>0&&rr.bottom>0&&rr.top<window.innerHeight){rect=rr;cardEl=el}}
       }
     }
   }catch(err){console.error('iNote close transition setup failed:',err)}
   /* Keep the existing pop/animation path, but guarantee it is reached. */
-  try{pop(rect)}catch(err){
+  try{pop(rect,cardEl)}catch(err){
     console.error('iNote page close failed:',err);
     var page=$('pNote'),below=stack.length>1?stack[stack.length-2]:null;
     if(stack.length>1)stack.pop();
@@ -3479,11 +3593,15 @@ document.addEventListener('keydown',function(e){
 });
 function pwCheckFor(n){return function(p){return hashPin(p,n.lock.s).then(function(h){return h===n.lock.h})}}
 function blurNow(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
-function tryOpen(id,rect){
+function tryOpen(id,rect,source){
   var n=byId(id);
-  if(!n||!n.lock){openNote(id,false,rect);return}
+  if(!source){var c=document.querySelector('[data-open="'+id+'"]');
+    if(c&&c.isConnected){var pg=c.closest?c.closest('.page'):null;
+      if(!pg||stack[stack.length-1]===pg){var rr=c.getBoundingClientRect();
+        if(rr.width>0&&rr.bottom>0&&rr.top<window.innerHeight){source=c;if(!rect)rect=rr}}}}
+  if(!n||!n.lock){openNote(id,false,rect,source);return}
   blurNow();
-  pwOpen({mode:'check',title:'أدخل رمز الملاحظة',sub:n.title||'ملاحظة مقفلة',check:pwCheckFor(n),forgot:function(){forgotPin(n,function(){openNote(id,false,rect)})},done:function(ok){if(ok)openNote(id,false,rect)}});
+  pwOpen({mode:'check',title:'أدخل رمز الملاحظة',sub:n.title||'ملاحظة مقفلة',check:pwCheckFor(n),forgot:function(){forgotPin(n,function(){openNote(id,false,rect,source)})},done:function(ok){if(ok)openNote(id,false,rect,source)}});
 }
 function forgotPin(n,ok){var en=document.documentElement.lang==='en',m=document.createElement('div');m.id='forgotBox';
  m.innerHTML='<div><b>'+(en?'Type 3 words from the note':'اذكر ٣ كلمات موجودة بالملاحظة')+'</b><input type="text" autocomplete="off"><p></p><button type="button">'+(en?'Unlock':'تأكيد')+'</button><button type="button">'+(en?'Cancel':'إلغاء')+'</button></div>';
@@ -3521,13 +3639,13 @@ $('app').addEventListener('click',function(e){
   var att=e.target.closest('.att-blk');
   if(att && att.closest('#nBody')){attMenu(att);return}
   if(card){
-    if(card.dataset.open){try{tryOpen(card.dataset.open,card.getBoundingClientRect())}catch(err){console.error('iNote open note failed:',err);toast('تعذّر فتح الملاحظة. جرّب مرة أخرى.')} }
+    if(card.dataset.open){try{tryOpen(card.dataset.open,card.getBoundingClientRect(),card)}catch(err){console.error('iNote open note failed:',err);toast('تعذّر فتح الملاحظة. جرّب مرة أخرى.')} }
     else if(card.dataset.trash){trashMenu(card)}
     return;
   }
   var t=e.target.closest('[data-folder],[data-sw],[data-seg] button,[data-acc],[data-act]');if(!t)return;
   if(t.dataset.act){doAct(t.dataset.act,t.closest&&t.closest('#sSettings')?t.getBoundingClientRect():null)}
-  else if(t.dataset.folder){openFolder(t.dataset.folder,t.getBoundingClientRect())}
+  else if(t.dataset.folder){openFolder(t.dataset.folder,t.getBoundingClientRect(),t)}
   else if(t.dataset.acc){setAccent(t.dataset.acc)}
   else if(t.dataset.sw){var k=t.dataset.sw;cfg[k]=!cfg[k];saveCfg();applyCfg();syncSettings(true)}
   else{var key=t.parentElement.dataset.seg,v=t.dataset.v;cfg[key]=key==='size'?parseFloat(v):v;saveCfg();applyCfg();syncSettings(true);if(key==='view'){renderNotes();if(stack.indexOf($('pFolder'))>-1)renderFolderList()}}
@@ -4228,8 +4346,10 @@ var ENX3={"تعديل متقدم": "Advanced tuning", "انكسار الضوء،
 var cur=store.get('lg-lang-v1','ar'),ot=0;
 
 var ENX4={"تكلم مع iNoter AI": "Chat with iNoter AI", "ذكاء اصطناعي يساعدك في كل شيء!": "An AI that helps you with everything!", "تعليم على الرابط": "Mark link", "دخول الرابط": "Open link", "أهلاً بك في iNote": "Welcome to iNote", "ملاحظاتك بشكل أجمل": "Your notes, more beautiful", "زجاج سائل": "Liquid glass", "هدوء وتركيز": "Calm and focus", "أفكارك في مكان واحد": "Your ideas in one place", "ابدأ الكتابة": "Start writing", "ملاحظات": "Notes", "مرفقات": "Attachments", "تعذّرت قراءة أحد الملفات": "Couldn’t read one of the files", "عدد الملفات يتجاوز الحد الذي يدعمه ZIP": "Too many files for a ZIP", "حجم الملفات أكبر من الحد المدعوم في ZIP": "Files are too large for a ZIP", "فشل حفظ ملف ZIP": "Couldn’t save the ZIP file", "تعذّر إنشاء ملف ZIP": "Couldn’t create the ZIP file", "مقفلة": "Locked", "ابدأ بأول ملاحظة": "Start your first note", "اضغط زر الكتابة بالأسفل": "Tap the compose button below", "جارٍ تجهيز النسخة الاحتياطية مع المرفقات…": "Preparing the backup with attachments…", "تعذّر تجهيز النسخة الاحتياطية": "Couldn’t prepare the backup", "خط الملاحظة": "Note font", "بلكس (افتراضي)": "Plex (default)", "النظام": "System", "سيريف": "Serif", "يسار": "Left", "خيارات الكتابة": "Writing options", "إعادة ضبط الملاحظة": "Reset note", "أُعيد ضبط إعدادات الكتابة": "Writing settings reset", "تعذّر استيراد النسخة الاحتياطية": "Couldn’t import the backup", "تعذّرت قراءة ملف النسخة الاحتياطية": "Couldn’t read the backup file", "ملاحظة!": "Please note", "هذا التطبيق ليس محاكاة، بل تطبيق حقيقي وآمن، وخصوصيتك محفوظة.": "This is not a simulation. It is a real, safe app and your privacy is protected.", "وهو ليس تمثيلًا لنظام iOS 26، بل اقتباس للغة تصميم Liquid Glass فقط، ولا يمتّ بأي صلة إلى Apple.": "It does not represent iOS 26; it only borrows the Liquid Glass design language and has no connection to Apple.", "فهمت": "Got it", "إغلاق الملاحظة": "Close note", "اضغط على الملاحظات لتحديدها": "Tap notes to select them", "تراجع": "Undo", "ما عندك ملاحظات للتعديل": "You have no notes to edit", "تم التراجع": "Undone", "تعذّر الاتصال بخادم الذكاء الاصطناعي. تأكد من إعداد رابط Cloudflare Worker.": "Couldn’t reach the AI server. Check the Cloudflare Worker link.", "خادم الذكاء الاصطناعي": "AI server", "تعذّر تنفيذ الطلب": "The request failed", "وصل رد من Groq لكن بدون نص.": "Groq replied without any text.", "أدخل رمز التحقق للمطوّر": "Enter the developer code", "تم فتح الذكاء الاصطناعي للمطوّر ✓": "AI unlocked for the developer ✓", "تسجيل قوقل داخل التطبيق غير مفعّل. افتح الموقع من Chrome وسجّل منه.": "Google sign-in isn’t available inside the app. Open the site in Chrome and sign in there.", "تحقق من الإنترنت.": "Check your connection.", "تم النسخ": "Copied", "حدّد رابطًا أولًا": "Select a link first", "تعذّر تعليم الرابط": "Couldn’t mark the link", "تم تعليم الرابط": "Link marked", "الرابط غير متاح": "Link unavailable", "اسمح بالوصول إلى الحافظة": "Allow clipboard access", "اللصق غير مدعوم هنا": "Paste isn’t supported here", "إغلاق القائمة": "Close menu", "قائمة التسوق": "Shopping list", "الخضار والفواكه": "Fruit and vegetables", "الحليب والبيض": "Milk and eggs", "الخبز": "Bread", "أغراض أخرى": "Other items", "أهم المهام": "Top tasks", "المهمة الأولى": "First task", "المهمة الثانية": "Second task", "المهمة الثالثة": "Third task", "كيف كان يومي؟": "How was my day?", "ما الذي أنا ممتن له؟": "What am I grateful for?", "ما الذي تعلمته؟": "What did I learn?", "الحضور": "Attendees", "النقاط الرئيسية": "Key points", "المتابعة": "Follow-up", "مهمة للمتابعة": "Follow-up task"};Object.keys(ENX4).forEach(function(k){if(!T[k])T[k]=[ENX4[k]]});
-var ENX5={"الألوان والثيمات": "Colors & Themes", "ألوان التطبيق والخلفية": "App & background colors", "اللون المحدد": "Selected color", "الخلفية المحددة": "Selected background", "إعادة الألوان للافتراضي": "Reset colors to default", "عادي": "Default", "أزرق": "Blue", "أصفر": "Yellow", "أحمر": "Red", "أخضر": "Green", "بنفسجي": "Purple", "مريح للعين": "Eye comfort", "لون التطبيق": "App color", "نظام Liquid Glass سلس": "Smooth Liquid Glass", "Liquid Glass سلس ومناسب لأجهزة Android 10 بما فوق": "Smooth Liquid Glass, suited for Android 10 and above", "قد تواجه بطئًا وبعض المشاكل — تجريبي (BETA)": "You may notice slowness or some issues — experimental (BETA)", "تحكم المحرك السلس": "Smooth engine controls", "الانكسار، التشتت، الانعكاسات، الإضاءة وجودة الخلفية": "Refraction, reflections, lighting and backdrop quality", "معامل الانكسار": "Refraction index", "لمعان الانعكاس": "Reflection shine", "انعكاس الحواف": "Edge reflection", "اتجاه الإضاءة": "Light direction", "عمق ظل الحافة": "Edge shade depth", "حبيبات الزجاج": "Glass grain", "دقة الخلفية": "Backdrop quality", "إعادة ضبط المحرك السلس": "Reset smooth engine", "تعذّر تشغيل النظام السلس، رجعنا للنظام القديم": "Couldn’t start the smooth system, so we switched back to the classic one", "جهازك ما يدعم WebGL2، النظام السلس غير متاح": "This device doesn’t support WebGL2, so the smooth system isn’t available"};
+var ENX5={"الألوان والثيمات": "Colors & Themes", "ألوان التطبيق والخلفية": "App & background colors", "اللون المحدد": "Selected color", "الخلفية المحددة": "Selected background", "إعادة الألوان للافتراضي": "Reset colors to default", "عادي": "Default", "أزرق": "Blue", "أصفر": "Yellow", "أحمر": "Red", "أخضر": "Green", "بنفسجي": "Purple", "مريح للعين": "Eye comfort", "لون التطبيق": "App color", "نظام Liquid Glass سلس": "Smooth Liquid Glass", "Liquid Glass سلس بأقصى معدل فريمات: التقاط ورسم عند كل تحديث شاشة بدون تأجيل، والدقة الداخلية تتكيّف مع قوة الجهاز": "Smooth Liquid Glass at maximum frame rate: capture and draw on every display refresh with zero deferral, internal resolution adapts to device power", "تجريبي (BETA)": "Experimental (BETA)", "تحكم المحرك السلس": "Smooth engine controls", "الانكسار، التشتت، الانعكاسات، الإضاءة وجودة الخلفية": "Refraction, reflections, lighting and backdrop quality", "معامل الانكسار": "Refraction index", "لمعان الانعكاس": "Reflection shine", "انعكاس الحواف": "Edge reflection", "اتجاه الإضاءة": "Light direction", "عمق ظل الحافة": "Edge shade depth", "حبيبات الزجاج": "Glass grain", "دقة الخلفية": "Backdrop quality", "إعادة ضبط المحرك السلس": "Reset smooth engine", "تعذّر تشغيل النظام السلس، رجعنا للنظام القديم": "Couldn’t start the smooth system, so we switched back to the classic one", "جهازك ما يدعم WebGL2، النظام السلس غير متاح": "This device doesn’t support WebGL2, so the smooth system isn’t available"};
 Object.keys(ENX5).forEach(function(k){if(!T[k])T[k]=[ENX5[k]]});
+var ENX6={"كيبورد iNote":"iNote keyboard","دليل iNote الشامل":"iNote complete guide","ابدأ بالكتابة":"Start writing","ابدأ الكتابة":"Start writing","قيد التطوير":"Under development","عند إيقافه يظهر كيبورد النظام — زر A✓ أعلاه للتصحيح التلقائي":"When off, the system keyboard appears — the A✓ button toggles autocorrect","قائمة مهام":"Task list","مربع مهمة":"Task checkbox","قائمة نقطية":"Bulleted list","قائمة مرقمة":"Numbered list"};
+Object.keys(ENX6).forEach(function(k){if(!T[k])T[k]=[ENX6[k]]});
 var PAT=[["^ما انحفظت الصورة: (.*)$", "Image not saved: $1"], ["^تعذّر حفظ بعض الصور: (.*)؛ السبب: (.*)$", "Some images weren’t saved: $1; reason: $2"], ["^فشل حفظ الصورة: (.*)$", "Couldn’t save image: $1"], ["^جارٍ جمع (\\d+) ملفًا في ZIP…$", "Bundling $1 files into a ZIP…"], ["^تم جمع (\\d+) ملفًا في مرفق ZIP واحد$", "$1 files bundled into one ZIP"], ["^تعذّر إنشاء ZIP: (.*)$", "Couldn’t create ZIP: $1"], ["^تعذّر تضمين (\\d+) مرفق؛ لم يتم إنشاء نسخة ناقصة$", "Couldn’t include $1 attachment(s); no partial backup was made"], ["^تم تصدير النسخة الاحتياطية مع (\\d+) مرفق$", "Backup exported with $1 attachment(s)"], ["^تعذّرت إضافة المرفق: (.*)$", "Couldn’t add attachment: $1"], ["^تم استيراد (\\d+) ملاحظة و ?(\\d+) محذوفة و ?(.*)$", "Imported $1 notes, $2 deleted and $3"], ["^(.*) · اضغط على ملاحظة للاستعادة$", "$1 · Tap a note to restore"], ["^(.*) · اضغط مطولًا على ملاحظة لإلغاء أرشفتها$", "$1 · Long-press a note to unarchive"], ["^نُقلت إلى (.*)$", "Moved to $1"], ["^حُذفت (\\d+) ملاحظة$", "Deleted $1 notes"], ["^محددة: (\\d+)$", "Selected: $1"], ["^لون الخط (.*)$", "Text color $1"], ["^تمييز (.*)$", "Highlight $1"], ["^فتح: (.*)$", "Open: $1"], ["^(\\d+) ملاحظة انتقلت لمجلدها$", "$1 notes moved to their folders"], ["^تم، وتخطّينا (\\d+) ملاحظة كبيرة جدًا$", "Done, skipped $1 very large note(s)"], ["^(.*) \\(نسخة\\)$", "$1 (copy)"]].map(function(p){return [new RegExp(p[0]),p[1]]});
 var STW=[[/^(\d+) كلمة$/,'$1 words'],[/^(\d+) حرف$/,'$1 characters'],[/^(\d+) د قراءة$/,'$1 min read'],[/^مهام (.*)$/,'Tasks $1'],[/^مرفقات (\d+)$/,'Attachments $1'],[/^أُنشئت (.*)$/,'Created $1']];
 function patTR(s){var i,p;if(/^\d+ كلمة · /.test(s))return s.split(' · ').map(function(x){for(var j=0;j<STW.length;j++)if(STW[j][0].test(x))return x.replace(STW[j][0],STW[j][1]);return T[x]?T[x][0]:x}).join(' · ');
@@ -4244,7 +4364,7 @@ function apply(r){
     var o=n._o!==undefined?n._o:n.nodeValue,key=o.trim(),t=cur==='ar'?null:TRN(key),v=t?o.replace(key,t):o;
     if(t&&n._o===undefined)n._o=o;if(!t&&n._o!==undefined){delete n._o}
     if(n.nodeValue!==v)n.nodeValue=v;if(t)n._t=v});
-  ['placeholder','aria-label','title'].forEach(function(a){r.querySelectorAll('['+a+']').forEach(function(e){
+  ['placeholder','aria-label','title','data-placeholder'].forEach(function(a){r.querySelectorAll('['+a+']').forEach(function(e){
     var d='data-o-'+a,o=e.getAttribute(d)||e.getAttribute(a),t=cur==='ar'?null:TRN(o.trim());
     if(t){e.setAttribute(d,o);if(e.getAttribute(a)!==t)e.setAttribute(a,t)}else if(e.hasAttribute(d)){e.setAttribute(a,e.getAttribute(d));e.removeAttribute(d)}})});
 }
@@ -4363,8 +4483,8 @@ if(!store.get('lg-intro-v3',0)){store.set('lg-intro-v3',1);var ch3=false;notes.f
   }
 })();
 /* ===== 9.100.00: replace the built-in guide with the rewritten one ===== */
-GD.ar.body="<div>كل ما تحتاجه عن <b>iNote</b> · الإصدار <code>9.100.00</code></div><blockquote>هذا الدليل مكتوب بتنسيقات التطبيق نفسه، جرّبها من شريط التنسيق.</blockquote><h2>الجديد في 9.100.00</h2><ul><li><b>ترحيب باسمك وصورتك</b> أعلى الصفحة الرئيسية.</li><li><b>التشبّع وتلوين الزجاج</b> صاروا يشملون عناصر Liquid Glass: الأزرار والقوائم والشريط.</li><li><b>قائمة أهدأ</b>: تفتح وتسكّر بحركة ناعمة بدون ارتداد.</li><li><b>دليل جديد</b> مرتّب ومختصر.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><h2>1. البداية السريعة</h2><ol><li>اضغط زر الكتابة الدائري بجانب الشريط السفلي.</li><li>اكتب العنوان ثم النص.</li><li>نسّق من الشريط الظاهر أثناء الكتابة.</li><li>ارجع، والملاحظة تنحفظ لحالها.</li></ol><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>أضف اسمك وصورتك</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اكتب أول ملاحظة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>ثبّت ملاحظة مهمة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>جرّب تلوين الزجاج</span></div><h2>2. الصفحة الرئيسية</h2><ul><li><b>اسمك وصورتك</b>: اضغط الصورة لتغيير الاسم أو الصورة. إذا كنت مسجّل دخولك تُستخدم بيانات حسابك وتتزامن معه، وإلا تنحفظ على جهازك فقط.</li><li><b>التحية والتاريخ</b> حسب الوقت.</li><li><b>الإحصاءات</b>: الملاحظات، المثبتة، المهام، واليوم.</li><li><b>البحث</b> فوق، يفتش العناوين والمحتوى.</li><li><b>زر النقاط</b> للقائمة العامة.</li><li><b>الشريط السفلي</b>: الملاحظات، ذكي، الإعدادات.</li></ul><div>الضغط المطوّل على أي ملاحظة يعرض معاينتها وقائمتها.</div><h2>3. الكتابة والتنسيق</h2><ul><li><b>غامق</b>، <i>مائل</i>، <u>تسطير</u>، <s>شطب</s>، <mark>تمييز</mark>، <code>كود</code>.</li><li>عناوين، اقتباسات، قوائم نقطية ومرقمة، وخط فاصل.</li><li>ألوان نص وخلفيات، وصناديق تنبيه، ومحاذاة.</li><li>تراجع وإعادة، وإدراج التاريخ.</li><li>حجم خط وإعدادات خاصة لكل ملاحظة.</li></ul><div><b>الروابط</b>: أي رابط يبدأ بـ https:// يتعرّف عليه التطبيق، واضغطه لتختار «تعليم على الرابط» أو «دخول الرابط».</div><h2>4. المهام</h2><div>حوّل السطر إلى مهمة من شريط التنسيق، واضغط الدائرة لإنجازها. بطاقة «مهام» فوق تعرض المنجز من المجموع.</div><h2>5. المرفقات</h2><ul><li>صور وملفات داخل الملاحظة.</li><li>اضغط مطولًا على المرفق وحرّكه لمكان ثاني.</li><li>غيّر حجم الصورة، وحطها يمين أو يسار والنص جنبها.</li><li>عدة ملفات دفعة واحدة تُجمع في ZIP.</li></ul><h2>6. المجلد داخل الملاحظة</h2><div>أضف «مجلد (ملاحظة داخلية)» من التنسيق، يفتح كأنه ملاحظة مستقلة، والمسار فوقه يرجعك.</div><h2>7. قائمة الملاحظة</h2><ul><li>تثبيت، لون الودجت، تغيير الخلفية وضبط البلور.</li><li>نقل لمجلد، مشاركة، نسخ النص، تكرار.</li><li>تصدير: نص، PDF، أو ملف iNote.</li><li>بحث داخل الملاحظة، إدراج التاريخ والوقت.</li><li>مؤقت يرسل لك إشعار، وأرشفة، وقفل برمز.</li><li>إعدادات الملاحظة، وحذف.</li></ul><h2>8. تبويب ذكي والمجلدات</h2><ul><li><b>iNoter AI</b>: يرتّب ملاحظاتك وينشئها ويعدّلها، ويحتاج إنترنت. اضغط زر الإيقاف لإيقاف الرد.</li><li>مجلداتك، وأنشئ مجلدًا جديدًا متى ما أردت.</li><li>مجلدات ذكية: المثبتة، المهام، المحذوفة مؤخرًا، والأرشيفات.</li></ul><h2>9. القوالب والملاحظة السريعة</h2><div>من «ملاحظة من قالب…»: ملاحظة سريعة، قائمة تسوق، خطة اليوم، يوميات، وملاحظات اجتماع.</div><h2>10. Liquid Glass</h2><ul><li>شغّله أو أوقفه من صفحة Liquid Glass، وتحكم بالضبابية والشفافية.</li><li><b>تعديل متقدم</b>: الانكسار، عرض الحافة، لمعان الحواف، التشبّع، السطوع، وتلوين الزجاج.</li><li>التلوين يأخذ لون التطبيق، فاختر لونًا واضحًا ليبان. وإذا اللون أحادي يطلع رمادي.</li><li>التشبّع يؤثر على الألوان فقط، أما الأبيض والأسود والرمادي فما تتغير.</li></ul><h2>11. المظهر والإعدادات</h2><ul><li>نمط فاتح أو داكن أو تلقائي، ولون التطبيق.</li><li>حجم الخط ونوعه واتجاهه وتباعد الأسطر.</li><li>عرض ودجات أو قائمة، ومعاينة النص.</li><li>العربية أو English.</li><li>مدة بقاء المحذوفات: 7 أو 30 أو 90 يومًا.</li></ul><h2>12. الحساب والنسخ الاحتياطي</h2><ul><li>تسجيل الدخول بقوقل اختياري، للمزامنة بين أجهزتك.</li><li>نسخة احتياطية كاملة (JSON) تصدّرها وتستوردها.</li><li>تصدير أو استيراد ملاحظة واحدة بتنسيقاتها ومرفقاتها.</li></ul><blockquote>خذ نسخة احتياطية قبل مسح بيانات المتصفح أو تغيير الجهاز. ورمز القفل إذا نسيته ما يمكن استرجاعه.</blockquote><div><b>شكرًا لاستخدامك iNote</b> · المطوّر عبدالله محمد السويلم</div>";
-GD.en.body="<div>Everything about <b>iNote</b> · version <code>9.100.00</code></div><blockquote>This guide is written with the app’s own formatting. Try it from the formatting toolbar.</blockquote><h2>New in 9.100.00</h2><ul><li><b>A greeting with your name and photo</b> at the top of the home screen.</li><li><b>Saturation and glass tint</b> now apply to Liquid Glass elements: buttons, menus and bars.</li><li><b>A calmer menu</b> that opens and closes smoothly, without bounce.</li><li><b>A rewritten, tidier guide</b>.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><h2>1. Quick start</h2><ol><li>Tap the round compose button next to the bottom bar.</li><li>Type a title, then your text.</li><li>Format from the toolbar while typing.</li><li>Go back; the note saves itself.</li></ol><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Add your name and photo</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Write your first note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Pin an important note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Try the glass tint</span></div><h2>2. Home screen</h2><ul><li><b>Name and photo</b>: tap the photo to change either. When signed in they come from your account and sync with it; otherwise they stay on this device.</li><li>A greeting and the date.</li><li>Stats: notes, pinned, tasks and today.</li><li>Search at the top covers titles and text.</li><li>The dots button opens the general menu.</li><li>Bottom bar: Notes, AI, Settings.</li></ul><div>Long-press a note for a preview and its menu.</div><h2>3. Writing and formatting</h2><ul><li><b>Bold</b>, <i>italic</i>, <u>underline</u>, <s>strikethrough</s>, <mark>highlight</mark>, <code>code</code>.</li><li>Headings, quotes, lists and dividers.</li><li>Text and background colors, callouts and alignment.</li><li>Undo, redo and insert date.</li><li>Font size and settings per note.</li></ul><div><b>Links</b>: addresses starting with https:// are recognized. Tap one to mark it or open it.</div><h2>4. Tasks</h2><div>Turn a line into a task from the toolbar and tap the circle to finish it.</div><h2>5. Attachments</h2><ul><li>Images and files inside notes.</li><li>Long-press to move one.</li><li>Resize images and wrap text beside them.</li><li>Several files at once are bundled into a ZIP.</li></ul><h2>6. Folder inside a note</h2><div>Add an inner note from the toolbar; the path at the top takes you back.</div><h2>7. Note menu</h2><ul><li>Pin, widget color, background and blur.</li><li>Move, share, copy, duplicate.</li><li>Export as text, PDF or an iNote file.</li><li>Search in the note, insert date and time.</li><li>Timer with a notification, archive, passcode lock.</li><li>Note settings and delete.</li></ul><h2>8. AI tab and folders</h2><ul><li><b>iNoter AI</b> organizes, creates and edits notes. It needs internet.</li><li>Your folders, plus Pinned, Tasks, Recently deleted and Archives.</li></ul><h2>9. Templates</h2><div>Quick note, shopping list, daily plan, journal and meeting notes.</div><h2>10. Liquid Glass</h2><ul><li>Turn it on or off and set blur and transparency.</li><li>Advanced tuning: refraction, edge width, edge highlight, saturation, brightness and tint.</li><li>Tint follows the app color; with the monochrome color it appears gray.</li><li>Saturation changes colors only, not white, black or gray.</li></ul><h2>11. Settings</h2><ul><li>Light, dark or automatic, and the app color.</li><li>Font, size, direction and line spacing.</li><li>Widgets or list view.</li><li>Arabic or English.</li><li>Keep deleted notes for 7, 30 or 90 days.</li></ul><h2>12. Account and backup</h2><ul><li>Optional Google sign-in syncs your devices.</li><li>Full JSON backup and restore.</li><li>Export or import a single note.</li></ul><blockquote>Back up before clearing browser data or changing devices. A forgotten lock passcode can’t be recovered.</blockquote><div><b>Thanks for using iNote</b> · Developer: Abdullah Mohammed Al-Suwailem</div>";
+GD.ar.body="<div>كل ما تحتاجه عن <b>iNote</b> · الإصدار <code>9.100.00</code></div><blockquote>هذا الدليل مكتوب بتنسيقات التطبيق نفسه، جرّبها من شريط التنسيق.</blockquote><h2>الجديد في 9.100.00</h2><ul><li><b>ترحيب باسمك وصورتك</b> أعلى الصفحة الرئيسية.</li><li><b>التشبّع وتلوين الزجاج</b> صاروا يشملون عناصر Liquid Glass: الأزرار والقوائم والشريط.</li><li><b>قائمة أهدأ</b>: تفتح وتسكّر بحركة ناعمة بدون ارتداد.</li><li><b>دليل جديد</b> مرتّب ومختصر.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><h2>1. البداية السريعة</h2><ol><li>اضغط زر الكتابة الدائري بجانب الشريط السفلي.</li><li>اكتب العنوان ثم النص.</li><li>نسّق من الشريط الظاهر أثناء الكتابة.</li><li>ارجع، والملاحظة تنحفظ لحالها.</li></ol><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>أضف اسمك وصورتك</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>اكتب أول ملاحظة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>ثبّت ملاحظة مهمة</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>جرّب تلوين الزجاج</span></div><h2>2. الصفحة الرئيسية</h2><ul><li><b>اسمك وصورتك</b>: اضغط الصورة لتغيير الاسم أو الصورة. إذا كنت مسجّل دخولك تُستخدم بيانات حسابك وتتزامن معه، وإلا تنحفظ على جهازك فقط.</li><li><b>التحية والتاريخ</b> حسب الوقت.</li><li><b>الإحصاءات</b>: الملاحظات، المثبتة، المهام، واليوم.</li><li><b>البحث</b> فوق، يفتش العناوين والمحتوى.</li><li><b>زر النقاط</b> للقائمة العامة.</li><li><b>الشريط السفلي</b>: الملاحظات، ذكي، الإعدادات.</li></ul><div>الضغط المطوّل على أي ملاحظة يعرض معاينتها وقائمتها.</div><h2>3. الكتابة والتنسيق</h2><ul><li><b>غامق</b>، <i>مائل</i>، <u>تسطير</u>، <s>شطب</s>، <mark>تمييز</mark>، <code>كود</code>.</li><li>عناوين، اقتباسات، قوائم نقطية ومرقمة، وخط فاصل.</li><li>ألوان نص وخلفيات، وصناديق تنبيه، ومحاذاة.</li><li>تراجع وإعادة، وإدراج التاريخ.</li><li>حجم خط وإعدادات خاصة لكل ملاحظة.</li></ul><div><b>الروابط</b>: أي رابط يبدأ بـ https:// يتعرّف عليه التطبيق، واضغطه لتختار «تعليم على الرابط» أو «دخول الرابط».</div><h2>4. المهام</h2><div>حوّل السطر إلى مهمة من شريط التنسيق، واضغط الدائرة لإنجازها. بطاقة «مهام» فوق تعرض المنجز من المجموع.</div><h2>5. المرفقات</h2><ul><li>صور وملفات داخل الملاحظة.</li><li>اضغط مطولًا على المرفق وحرّكه لمكان ثاني.</li><li>غيّر حجم الصورة، وحطها يمين أو يسار والنص جنبها.</li><li>عدة ملفات دفعة واحدة تُجمع في ZIP.</li></ul><h2>6. المجلد داخل الملاحظة</h2><div>أضف «مجلد (ملاحظة داخلية)» من التنسيق، يفتح كأنه ملاحظة مستقلة، والمسار فوقه يرجعك.</div><h2>7. قائمة الملاحظة</h2><ul><li>تثبيت، لون الودجت، تغيير الخلفية وضبط البلور.</li><li>نقل لمجلد، مشاركة، نسخ النص، تكرار.</li><li>تصدير: نص، PDF، أو ملف iNote.</li><li>بحث داخل الملاحظة، إدراج التاريخ والوقت.</li><li>مؤقت يرسل لك إشعار، وأرشفة، وقفل برمز.</li><li>إعدادات الملاحظة، وحذف.</li></ul><h2>8. تبويب ذكي والمجلدات</h2><ul><li><b>iNoter AI</b>: يرتّب ملاحظاتك وينشئها ويعدّلها، ويحتاج إنترنت. اضغط زر الإيقاف لإيقاف الرد.</li><li>مجلداتك، وأنشئ مجلدًا جديدًا متى ما أردت.</li><li>مجلدات ذكية: المثبتة، المهام، المحذوفة مؤخرًا، والأرشيفات.</li></ul><h2>9. القوالب والملاحظة السريعة</h2><div>من «ملاحظة من قالب…»: ملاحظة سريعة، قائمة تسوق، خطة اليوم، يوميات، وملاحظات اجتماع.</div><h2>10. Liquid Glass</h2><ul><li>شغّله أو أوقفه من صفحة Liquid Glass، وتحكم بالضبابية والشفافية.</li><li><b>تعديل متقدم</b>: الانكسار، عرض الحافة، لمعان الحواف، التشبّع، السطوع، وتلوين الزجاج.</li><li>التلوين يأخذ لون التطبيق، فاختر لونًا واضحًا ليبان. وإذا اللون أحادي يطلع رمادي.</li><li>التشبّع يؤثر على الألوان فقط، أما الأبيض والأسود والرمادي فما تتغير.</li><li><b>النظام السلس</b> بأقصى معدل فريمات: التقاط ورسم جديد عند كل تحديث شاشة بدون أي تأجيل، الأسطح المتجاورة تتشارك لقطة خلفية واحدة، وشريط التنقل يُرسم أولًا دائمًا، والدقة الداخلية تتكيّف مع قوة الجهاز بدون إطفاء الزجاج.</li><li><b>التصحيح التلقائي</b> في كيبورد iNote: زر <b>A✓</b> يسار شريط الاقتراحات، اضغطه للتشغيل أو الإيقاف، ويصحح الأخطاء الشائعة بالعربية والإنجليزية عند المسافة أو علامات الترقيم.</li></ul><h2>11. المظهر والإعدادات</h2><ul><li>نمط فاتح أو داكن أو تلقائي، ولون التطبيق.</li><li>حجم الخط ونوعه واتجاهه وتباعد الأسطر.</li><li>عرض ودجات أو قائمة، ومعاينة النص.</li><li>العربية أو English.</li><li>مدة بقاء المحذوفات: 7 أو 30 أو 90 يومًا.</li></ul><h2>12. الحساب والنسخ الاحتياطي</h2><ul><li>تسجيل الدخول بقوقل اختياري، للمزامنة بين أجهزتك.</li><li>نسخة احتياطية كاملة (JSON) تصدّرها وتستوردها.</li><li>تصدير أو استيراد ملاحظة واحدة بتنسيقاتها ومرفقاتها.</li></ul><blockquote>خذ نسخة احتياطية قبل مسح بيانات المتصفح أو تغيير الجهاز. ورمز القفل إذا نسيته ما يمكن استرجاعه.</blockquote><div><b>شكرًا لاستخدامك iNote</b> · المطوّر عبدالله محمد السويلم</div>";
+GD.en.body="<div>Everything about <b>iNote</b> · version <code>9.100.00</code></div><blockquote>This guide is written with the app’s own formatting. Try it from the formatting toolbar.</blockquote><h2>New in 9.100.00</h2><ul><li><b>A greeting with your name and photo</b> at the top of the home screen.</li><li><b>Saturation and glass tint</b> now apply to Liquid Glass elements: buttons, menus and bars.</li><li><b>A calmer menu</b> that opens and closes smoothly, without bounce.</li><li><b>A rewritten, tidier guide</b>.</li></ul><div class=\"n-hr\" contenteditable=\"false\"><hr></div><h2>1. Quick start</h2><ol><li>Tap the round compose button next to the bottom bar.</li><li>Type a title, then your text.</li><li>Format from the toolbar while typing.</li><li>Go back; the note saves itself.</li></ol><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Add your name and photo</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Write your first note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Pin an important note</span></div><div class=\"task\"><input type=\"checkbox\" contenteditable=\"false\"> <span>Try the glass tint</span></div><h2>2. Home screen</h2><ul><li><b>Name and photo</b>: tap the photo to change either. When signed in they come from your account and sync with it; otherwise they stay on this device.</li><li>A greeting and the date.</li><li>Stats: notes, pinned, tasks and today.</li><li>Search at the top covers titles and text.</li><li>The dots button opens the general menu.</li><li>Bottom bar: Notes, AI, Settings.</li></ul><div>Long-press a note for a preview and its menu.</div><h2>3. Writing and formatting</h2><ul><li><b>Bold</b>, <i>italic</i>, <u>underline</u>, <s>strikethrough</s>, <mark>highlight</mark>, <code>code</code>.</li><li>Headings, quotes, lists and dividers.</li><li>Text and background colors, callouts and alignment.</li><li>Undo, redo and insert date.</li><li>Font size and settings per note.</li></ul><div><b>Links</b>: addresses starting with https:// are recognized. Tap one to mark it or open it.</div><h2>4. Tasks</h2><div>Turn a line into a task from the toolbar and tap the circle to finish it.</div><h2>5. Attachments</h2><ul><li>Images and files inside notes.</li><li>Long-press to move one.</li><li>Resize images and wrap text beside them.</li><li>Several files at once are bundled into a ZIP.</li></ul><h2>6. Folder inside a note</h2><div>Add an inner note from the toolbar; the path at the top takes you back.</div><h2>7. Note menu</h2><ul><li>Pin, widget color, background and blur.</li><li>Move, share, copy, duplicate.</li><li>Export as text, PDF or an iNote file.</li><li>Search in the note, insert date and time.</li><li>Timer with a notification, archive, passcode lock.</li><li>Note settings and delete.</li></ul><h2>8. AI tab and folders</h2><ul><li><b>iNoter AI</b> organizes, creates and edits notes. It needs internet.</li><li>Your folders, plus Pinned, Tasks, Recently deleted and Archives.</li></ul><h2>9. Templates</h2><div>Quick note, shopping list, daily plan, journal and meeting notes.</div><h2>10. Liquid Glass</h2><ul><li>Turn it on or off and set blur and transparency.</li><li>Advanced tuning: refraction, edge width, edge highlight, saturation, brightness and tint.</li><li>Tint follows the app color; with the monochrome color it appears gray.</li><li>Saturation changes colors only, not white, black or gray.</li><li>The <b>smooth system</b> runs at maximum frame rate: a fresh capture and draw on every display refresh with zero deferral, neighbouring surfaces share one background snapshot, the navigation bar always renders first, and internal resolution adapts to device power without ever turning the glass off.</li><li><b>Autocorrect</b> in the iNote keyboard: tap the <b>A✓</b> button at the bottom of the keyboard to turn it on or off. It fixes common Arabic and English typos on space or punctuation.</li></ul><h2>11. Settings</h2><ul><li>Light, dark or automatic, and the app color.</li><li>Font, size, direction and line spacing.</li><li>Widgets or list view.</li><li>Arabic or English.</li><li>Keep deleted notes for 7, 30 or 90 days.</li></ul><h2>12. Account and backup</h2><ul><li>Optional Google sign-in syncs your devices.</li><li>Full JSON backup and restore.</li><li>Export or import a single note.</li></ul><blockquote>Back up before clearing browser data or changing devices. A forgotten lock passcode can’t be recovered.</blockquote><div><b>Thanks for using iNote</b> · Developer: Abdullah Mohammed Al-Suwailem</div>";
 (function(){
   if(store.get('lg-intro-v9100',0))return;store.set('lg-intro-v9100',1);
   var ch=false;
@@ -4554,16 +4674,16 @@ var NEW_EN='<h2>New in 9.600.00</h2>'+
 '<h2>Phone landscape</h2>'+
 '<div>Rotating your phone now gives a cleaner layout: smaller titles, compact stats, wider cards and a wider note sheet — portrait and large screens are unchanged.</div>'+
 '<div class="n-hr" contenteditable="false"><hr></div><div><br></div>';
-GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.80</code>','الإصدار <code>9.600.00</code>').replace('<h2>الجديد في 9.500.80</h2>',NEW_AR+'<h2>الجديد في 9.500.80</h2>');
-GD.en.body=GD.en.body.replace('version <code>9.500.80</code>','version <code>9.600.00</code>').replace('<h2>New in 9.500.80</h2>',NEW_EN+'<h2>New in 9.500.80</h2>');
+GD.ar.body=GD.ar.body.replace('الإصدار <code>9.500.80</code>','الإصدار <code>9.600.50</code>').replace('<h2>الجديد في 9.500.80</h2>','<h2>الجديد في 9.600.50</h2><ul><li><b>Liquid Glass سلس صفر تأجيل</b> بانكسار حقيقي في كل إطار.</li><li><b>اقتراحات كيبورد أذكى</b> وتصحيح A✓ ثابت يسار.</li><li><b>Liquid Glass iOS 27</b>: خيار التفعيل الأصلي في إعدادات Liquid Glass وقوائم منسجمة.</li><li><b>جولة تعريف</b> أول تشغيل وتحذير أندرويد القديم مع توفير الطاقة.</li></ul>'+NEW_AR+'<h2>الجديد في 9.500.80</h2>');
+GD.en.body=GD.en.body.replace('version <code>9.500.80</code>','version <code>9.600.50</code>').replace('<h2>New in 9.500.80</h2>','<h2>New in 9.600.50</h2><ul><li><b>Zero-deferral Liquid Glass</b> with real refraction every frame.</li><li><b>Smarter keyboard suggestions</b> and A✓ autocorrect fixed left.</li><li><b>Liquid Glass iOS 27</b>: the original enable option in Liquid Glass settings, with matching menus.</li><li><b>First-run tour</b> and old-Android warning with power saving.</li></ul>'+NEW_EN+'<h2>New in 9.500.80</h2>');
 (function(){
-  if(store.get('lg-intro-v9600',0))return;store.set('lg-intro-v9600',1);
+  if(store.get('lg-intro-v960050c',0))return;store.set('lg-intro-v960050c',1);
   var ch=false;
   notes.forEach(function(n){
     if(!n||n.lock||typeof n.body!=='string')return;
     var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
-    if(!l||n.body.indexOf('9.600.00')>-1)return;
-    if(n.body.indexOf('9.500.80')>-1||n.body.indexOf('9.500.70')>-1){n.title=GD[l].title;n.body=GD[l].body}
+    if(!l||n.body.indexOf('9.600.50')>-1)return;
+    if(n.body.indexOf('9.500.80')>-1||n.body.indexOf('9.500.70')>-1||n.body.indexOf('9.600.00')>-1){n.title=GD[l].title;n.body=GD[l].body}
     else{n.body=(l==='en'?NEW_EN:NEW_AR)+n.body}
     n.guide=l;gwr(n,l);n.ts=Date.now();ch=true;
   });
@@ -4729,7 +4849,7 @@ window.glExport=function(){exportData()};
       el.classList.add('go');
       setBox(el,{left:0,top:0,width:window.innerWidth,height:window.innerHeight},0);
     }
-    openNote(P.id,false,{left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height});
+    openNote(P.id,false,{left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height},P.c);
     setTimeout(function(){scr.classList.remove('pv')},420);
     setTimeout(function(){
       if(P.c&&P.c.isConnected)P.c.style.visibility='';
@@ -6135,7 +6255,7 @@ function wid(k,el){
 bd.addEventListener('click',function(e){
  var w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),u=e.target.closest('[data-un]');
  if(w)wid(w.dataset.w,w.querySelector('.aiwi')||w);
- else if(o){var n=byId(o.dataset.o);if(n)tryOpen(n.id,o.getBoundingClientRect())}
+ else if(o){var n=byId(o.dataset.o);if(n)tryOpen(n.id,o.getBoundingClientRect(),o)}
  else if(u){var f=UN[u.dataset.un];if(!f)return;f.slice().reverse().forEach(function(g){try{g()}catch(x){}});delete UN[u.dataset.un];save();try{flushNow()}catch(x){}renderAll();toast('تم التراجع');u.remove()}});
 chip.addEventListener('click',function(){setM('chat')});
 inp.addEventListener('input',function(){snd.classList.toggle('on',!!inp.value.trim())});
@@ -8091,6 +8211,61 @@ try{
   }
 }catch(e){console.error('9.6 guide',e)}
 
+
+/* ===== 9.600.50: update the built-in guide ===== */
+(function(){
+  var NEW50_AR='<h2>الجديد في 9.600.50</h2>'+
+  '<blockquote>تحديث صقل وأداء: زجاج أسرع، كيبورد أذكى، وإصلاحات للإنجليزية والقوائم — بدون أي تغيير على الشريط السفلي.</blockquote>'+
+  '<ul>'+
+  '<li><b>Liquid Glass سلس صفر تأجيل</b>: التقاط ورسم الخلفية المنكسرة في كل إطار تحديث، بدون تأجيل أو مرحلة شفافية، ودقة داخلية تتكيف مع الحمل بدل إطفاء الزجاج.</li>'+
+  '<li><b>محرك اقتراحات كيبورد جديد</b>: قواميس عربية وإنجليزية واسعة مرتبة بالتردد، تصحيح أخطاء إملائية، اقتراح الكلمة التالية، وتعلم من كلماتك على جهازك.</li>'+
+  '<li><b>زر التصحيح التلقائي A✓</b> ثابت يسار شريط الاقتراحات دائمًا، اضغطه للتشغيل أو الإيقاف.</li>'+
+  '<li><b>القوائم تفتح فوق</b> عناصر النصف السفلي من الشاشة بدل ما تنزل تحتها وتختفي.</li>'+
+  '<li><b>إصلاحات الإنجليزية وLTR</b>: محاذاة القوائم والعناوين المؤقتة والترجمات في الوضع الإنجليزي.</li>'+
+  '<li>خيار الكيبورد التجريبي صار اسمه <b>«قيد التطوير»</b> بدل Beta.</li>'+
+  '<li>الشريط السفلي رجع <b>مثل ما كان بالضبط</b>، بدون عدسة مضافة أو تغيير بالراحة.</li>'+
+  '<li><b>جولة تعريف أول تشغيل</b> بموشن جرافيك تشرح الأساسيات وتنقلك لكل ميزة داخل التطبيق، مع زر تخطي وإعادة من الإعدادات.</li>'+
+  '<li><b>Liquid Glass iOS 27</b>: خيار التفعيل الأصلي كما كان في إعدادات Liquid Glass.</li></ul>';
+  var NEW50_EN='<h2>New in 9.600.50</h2>'+
+  '<blockquote>A polish and performance update: faster glass, a smarter keyboard, and English/menu fixes — with the bottom bar exactly as it was.</blockquote>'+
+  '<ul>'+
+  '<li><b>Zero-deferral smooth Liquid Glass</b>: the refracted backdrop is captured and drawn every refresh, with no deferral or transparency phase; internal resolution adapts under load instead of turning the glass off.</li>'+
+  '<li><b>New keyboard suggestion engine</b>: large frequency-ordered Arabic and English dictionaries, typo correction, next-word prediction, and on-device learning from your words.</li>'+
+  '<li><b>Autocorrect A✓ button</b> fixed at the left of the suggestion strip; tap to toggle.</li>'+
+  '<li><b>Menus open above</b> items in the lower half of the screen instead of dropping below them.</li>'+
+  '<li><b>English/LTR fixes</b>: menu anchoring, placeholders and translations in English mode.</li>'+
+  '<li>The experimental keyboard option is now labelled <b>“Under development”</b> instead of Beta.</li>'+
+  '<li>The bottom bar is back <b>exactly as it was</b>, with no added lens or resting-state change.</li>'+
+  '<li><b>First-run onboarding tour</b> with motion graphics that explains the basics and navigates to each feature in the real app, with Skip and replay from Settings.</li>'+
+  '<li><b>Liquid Glass iOS 27</b>: the original enable option in Liquid Glass settings, exactly as it was.</li></ul>';
+  try{
+    if(typeof GD!=='undefined'&&GD.ar&&GD.en){
+      GD.ar.body=GD.ar.body.replace('الإصدار <code>9.600.00</code>','الإصدار <code>9.600.50</code>').replace('الإصدار 9.600.00','الإصدار 9.600.50')
+        .replace('<h2>الجديد في 9.600.00</h2>',NEW50_AR+'<h2>الجديد في 9.600.00</h2>');
+      GD.en.body=GD.en.body.replace('version <code>9.600.00</code>','version <code>9.600.50</code>')
+        .replace('<h2>New in 9.600.00</h2>',NEW50_EN+'<h2>New in 9.600.00</h2>');
+    }
+    if(!store.get('lg-intro-v960050',0)){
+      store.set('lg-intro-v960050',1);
+      var gch=false;
+      notes.forEach(function(n){
+        if(!n||n.lock||typeof n.body!=='string')return;
+        var l=(n.guide==='en'||n.title===GD.en.title)?'en':(n.guide==='ar'||n.title===GD.ar.title)?'ar':null;
+        if(!l||n.body.indexOf('9.600.50')>-1)return;
+        var sec=(l==='en'?NEW50_EN:NEW50_AR);
+        var anchor=(l==='en'?'<h2>New in 9.600.00</h2>':'<h2>الجديد في 9.600.00</h2>');
+        n.body=n.body.replace(l==='en'?'version <code>9.600.00</code>':'الإصدار <code>9.600.00</code>',
+                               l==='en'?'version <code>9.600.50</code>':'الإصدار <code>9.600.50</code>');
+        n.body=n.body.replace('الإصدار 9.600.00','الإصدار 9.600.50').replace('version 9.600.00','version 9.600.50');
+        if(n.body.indexOf(anchor)>-1)n.body=n.body.replace(anchor,sec+anchor);
+        else n.body=sec+n.body;
+        n.guide=l;try{gwr(n,l)}catch(e){}n.ts=Date.now();gch=true;
+      });
+      if(gch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+    }
+  }catch(e){console.error('9.600.50 guide',e)}
+})();
+
 /* ================= init ================= */
 function init96(){
   /* editor chrome anchors */
@@ -8125,14 +8300,14 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init96);else i
 /* exposed for the test harness */
 window.__v96={nextOccurrence:nextOccurrence,parseTags:parseTags,filterNotes:filterNotes,
   extractLinks:extractLinks,backlinksOf:backlinksOf,taskMetas:taskMetas,
-  mdFromHTML:mdFromHTML,docxXML:docxXML,overdueList:overdueList,version:'9.600.00',
+  mdFromHTML:mdFromHTML,docxXML:docxXML,overdueList:overdueList,version:'9.600.50',
   openNote:openNote,leaveNote:leaveNote,renderSettings:renderSettings,makeZip:makeZip,
   serialize:serialize,exportMD:exportMD,exportDOCX:exportDOCX,calendarSheet:calendarSheet,
   overdueSheet:overdueSheet,openSheet:openSheet,closeSheet:closeSheet,paintTagRow:paintTagRow,
   tagsDialog:tagsDialog,hideTbar:hideTbar,forceMenuAbove:forceMenuAbove,applyA11y:applyA11y,
   linkPillOn:function(){return !!(linkPill&&linkPill.classList.contains('on'))},
   notes:function(){return notes}};
-try{console.log('iNote 9.600.00 ready')}catch(e){}
+try{console.log('iNote 9.600.50 ready')}catch(e){}
 })();
 
 })();
@@ -9182,21 +9357,21 @@ html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 
 <script id="inote-apk-notice-script">
 (function(){
-  var KEY='inote-whatsnew-v950080';
-  var AR=['<b>تحسينات الكيبورد</b>: كتابة أسرع، رموز أكثر، وتحديد بالمسافة.', 'إصلاح فتح <b>الإيموجي</b> باللغة الإنجليزية وتصميم أجمل لها.', 'اقتراحات أذكى مع تصحيح الأخطاء.', '<b>هل نسيت كلمة المرور؟</b> للملاحظات المقفلة.', 'تحسينات أخرى.'];
-  var EN=['<b>Keyboard improvements</b>: faster typing, more symbols and Space-bar selection.', 'Fixed opening <b>emoji</b> in English, with a nicer design.', 'Smarter suggestions with typo fixes.', '<b>Forgot password?</b> for locked notes.', 'Other improvements.'];
+  var KEY='inote-whatsnew-v960050';
+  var AR=['<b>Liquid Glass سلس صفر تأجيل</b> بانكسار حقيقي في كل إطار.','<b>محرك اقتراحات كيبورد جديد</b> مع تصحيح وزر A✓ ثابت يسار.','<b>Liquid Glass iOS 27</b>: خيار التفعيل الأصلي كما كان.','<b>جولة تعريف</b> للمستخدمين الجدد تشرح المميزات داخل التطبيق.','إصلاحات الإنجليزية والقوائم، والبار مثل ما كان بالضبط.'];
+  var EN=['<b>Zero-deferral smooth Liquid Glass</b> with real refraction every frame.','<b>New keyboard suggestion engine</b> with correction and a fixed-left A✓ button.','<b>Liquid Glass iOS 27</b>: the original enable option, exactly as it was.','<b>Onboarding tour</b> for new users, explaining features inside the app.','English and menu fixes, bottom bar exactly as it was.'];
   function close(){try{localStorage.setItem(KEY,'1')}catch(e){}var m=document.getElementById('inote-apk-notice');if(m)m.classList.remove('on')}
   function show(){
     var en=document.documentElement.lang==='en',li=(en?EN:AR).map(function(x){return '<li>'+x+'</li>'}).join('');
     var modal=document.createElement('div');modal.id='inote-apk-notice';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','ian-title');
-    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.500.80':'تحديث 9.500.80')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
+    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.600.50':'تحديث 9.600.50')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.ian-btn').addEventListener('click',close);
     modal.addEventListener('click',function(e){if(e.target===modal)close()});
     requestAnimationFrame(function(){modal.classList.add('on')});
   }
   function init(){
-    try{if(localStorage.getItem(KEY))return}catch(e){}
+    try{if(localStorage.getItem(KEY)||!localStorage.getItem('inote-onboard-v960050'))return}catch(e){}
     setTimeout(function(){if(!document.getElementById('inote-apk-notice'))show()},1200);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -9514,7 +9689,7 @@ html.plain .tabs.drag .lens{transition:none}
   }
   function skin(s,el,ribbon){
     var f=document.createElement('div');f.className='inote-liquid-skin';f.setAttribute('aria-hidden','true');
-    if(!el.classList.contains('page'))f.classList.add('menu-skin');
+    if(!el.classList.contains('page'))f.classList.add('menu-skin');else f.classList.add('page-skin');
     f.style.zIndex=el.id==='pNote'?'59':el.classList.contains('page')?'49':ribbon?'145':el.id==='wmenu'?'209':'199';
     app.insertBefore(f,el.parentNode===app?el:null);s.skin=f;return f;
   }
@@ -9526,7 +9701,7 @@ html.plain .tabs.drag .lens{transition:none}
   function paint(s,el,m,ribbon,accent){
     var dark=getComputedStyle(app).colorScheme==='dark'||getComputedStyle(document.documentElement).colorScheme==='dark';
     var menuPaint=el.classList.contains('menu');
-    var rgb=dark?[0,0,0]:[255,255,255],ar=(bridge.cssVar('--acc-rgb').match(/\d+/g)||[255,214,10]).slice(0,3).map(Number),am=dark?1.3:1;
+    var rgb=(el.id==='pNote'&&s.cardRgb)?s.cardRgb:(dark?[28,28,30]:[255,255,255]),ar=(bridge.cssVar('--acc-rgb').match(/\d+/g)||[255,214,10]).slice(0,3).map(Number),am=dark?1.3:1;
     var opt={duration:m.d,fill:'both'};
     return add(s,skin(s,el,ribbon),m.frames.map(function(f){
       var bright=clamp(f.speed/1400,0,1)*.4;
@@ -9678,17 +9853,27 @@ html.plain .tabs.drag .lens{transition:none}
     var r=app.getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom-40;
     return {left:x-18,top:y-18,right:x+18,bottom:y+18,width:36,height:36};
   }
+  function cardRgbOf(source){
+    try{var bg=source&&source.isConnected?getComputedStyle(source).backgroundColor:'';
+      var m=bg&&bg.match(/\d+(\.\d+)?/g);
+      if(m&&m.length>=3&&!(m.length>3&&parseFloat(m[3])===0))return m.slice(0,3).map(Number);
+      var v=bridge.cssVar('--card'),h=v&&v.match(/^#([0-9a-f]{6})$/i);
+      if(h)return [parseInt(h[1].slice(0,2),16),parseInt(h[1].slice(2,4),16),parseInt(h[1].slice(4,6),16)];
+    }catch(e){}
+    return null;
+  }
   function pageIn(p,below,rect,source){
     if(!enabled()||!rect||!rect.width||!below)return false;
-    var s=state(p),r=app.getBoundingClientRect(),a=coords(rect,r),b={x:0,y:0,w:r.width,h:r.height,cx:r.width/2,cy:r.height/2};
+    var s=state(p);s.cardRgb=cardRgbOf(source);var r=app.getBoundingClientRect(),a=coords(rect,r),b={x:0,y:0,w:r.width,h:r.height,cx:r.width/2,cy:r.height/2};
     var kind=p.id==='pNote'?'sheet':'page',m=motion(a,b,kind,false);
     p.style.transition='none';p.classList.add('show');void p.offsetWidth;p.style.transition='';
     below.classList.remove('under','recede');
     var opt={duration:m.d,fill:'both'};
     var keys=tracks(m,0,0,()=>1);
     keys.forEach(function(k,i){var a=smooth((m.frames[i].t-278)/190);k.backgroundColor='color-mix(in srgb,var(--bg) '+(a*100)+'%,transparent)'});
+    if(source){s.source=source;source.classList.add('inote-liquid-source')}
     var morph=add(s,p,keys,opt);s.motion=m;s.morph=morph;
-    if(source){s.source=source;source.classList.add('inote-liquid-source');glyph(s,source,m,false)}
+    if(source)glyph(s,source,m,false)
     paint(s,p,m,false,!!source);
     p.querySelectorAll('.scroll,.topbar,.nbar').forEach(function(el){
       if(el.classList.contains('scroll'))el.scrollTop=0;
@@ -9703,12 +9888,13 @@ html.plain .tabs.drag .lens{transition:none}
   function pageOut(p,below,rect,source){
     if(!enabled()||!rect||!rect.width||!below)return false;
     if(source&&source.isConnected){var sr=source.getBoundingClientRect();if(sr.width&&sr.height)rect=sr}
-    var current=currentShape(p),s=state(p),r=app.getBoundingClientRect(),a=coords(rect,r),b={x:0,y:0,w:r.width,h:r.height,cx:r.width/2,cy:r.height/2};
+    var current=currentShape(p),s=state(p);s.cardRgb=cardRgbOf(source);var r=app.getBoundingClientRect(),a=coords(rect,r),b={x:0,y:0,w:r.width,h:r.height,cx:r.width/2,cy:r.height/2};
     var m=motion(a,b,p.id==='pNote'?'sheet':'page',true,current);
     below.classList.remove('under','recede');below.style.transform='';below.style.transition='';
+    if(source&&source.isConnected){s.source=source;source.classList.add('inote-liquid-source')}
     var a0=add(s,p,tracks(m,0,0,function(t){return 1-smooth(t/125)}),{duration:m.d,fill:'both'});
     paint(s,p,m,false,!!source);
-    if(source&&source.isConnected){s.source=source;source.classList.add('inote-liquid-source');glyph(s,source,m,false)}
+    if(source&&source.isConnected)glyph(s,source,m,false)
     p.querySelectorAll('.scroll,.topbar,.nbar').forEach(function(el){add(s,el,[{opacity:1},{opacity:0}],{duration:70,fill:'forwards',easing:'ease-out'})});
     var done=false;
     p._finish=function(){
@@ -10876,6 +11062,10 @@ html #ikb .r4 .k-s1,html #ikb .r4 .k-abc,html #ikb .r4 .k-en{flex:0 0 24%}
 html #ikb .r4 .k-sp{flex:1 1 0}html #ikb .r4 button[data-c]{flex:0 0 9%}
 html #ikb .util{justify-content:space-between;padding:0 14px;margin-top:6px!important}
 html #ikb .util button{flex:0 0 46px;height:44px;background:none!important}
+html #ikb .sug .k-ac-top{flex:0 0 44px!important;width:44px;height:100%;background:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center;transition:opacity .15s,color .15s}
+html #ikb .sug .k-ac-top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html #ikb .sug .k-ac-top.ac-on{color:var(--acc,#ffd60a);background:none!important}
+html #ikb .sug .k-ac-top.ac-off{opacity:.38;background:none!important}
 html #ikb .util svg{width:28px;height:28px;stroke-width:1.5}
 html #ikb .emg{flex-wrap:wrap;gap:0;height:calc(var(--kh)*5 + 46px);align-content:space-around;margin-top:8px!important}
 html #ikb .cats{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:3px;scrollbar-width:none;padding:2px 4px 4px;overscroll-behavior-x:contain}
@@ -10895,7 +11085,7 @@ html #ikb .k-sh.act{background-color:var(--fg)!important;color:var(--card)!impor
 #ikb-pop.alts{display:flex;direction:ltr;gap:2px;padding:4px}
 #ikb-pop.alts span{min-width:34px;height:44px;display:grid;place-items:center;border-radius:10px}
 #ikb-pop.alts span.sel{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;box-shadow:0 1px 5px rgba(0,0,0,.22)}
-@media (orientation:landscape){html #ikb{--kh:min(32px,7.6vh)}html #ikb .sug{display:none}html #ikb .r{margin-top:5px!important}html #ikb .util button{height:28px}html #ikb .emg{height:calc(var(--kh)*5)}}
+@media (orientation:landscape){html #ikb{--kh:min(32px,7.6vh)}html #ikb .sug{display:flex;height:30px}html #ikb .sug button:not(.k-ac-top){display:none!important}html #ikb .sug .k-ac-top{margin-inline-start:auto}html #ikb .r{margin-top:5px!important}html #ikb .util button{height:28px}html #ikb .emg{height:calc(var(--kh)*5)}}
 /* v12: نفس الزجاج، مفاتيح squircle مثل الودجات */
 html #ikb{--kh:min(45px,6.2vh)}
 html #ikb .r button,html #ikb .num button,html #ikb .cats button{border-radius:13px!important}
@@ -10959,6 +11149,7 @@ html #ikb .emoji-abc:focus-visible,html #ikb .cats button:focus-visible,html #ik
 </style>
 <script id="ikb-js">(function(){
 var D=document,R=D.documentElement,T=null,view='abc',lang='ar',sh=0,shT=0,dirty=false,held={};
+var acOn=true;try{acOn=localStorage.getItem('ikb-autocorrect')!=='0'}catch(e){} /* التصحيح التلقائي: مفعّل افتراضيًا */
 try{lang=localStorage.getItem('ikb-lang')||'ar'}catch(e){}
 var K=D.createElement('div');K.id='ikb';K.setAttribute('role','group');K.setAttribute('aria-label','لوحة المفاتيح');D.body.appendChild(K);
 /* زجاج الكيبورد: نسخة حرفية من دالة glass() في التطبيق (نفس الانكسار والسطح) */
@@ -11071,10 +11262,11 @@ var EM=[
  var TONE_SET=['🏻','🏼','🏽','🏾','🏿'];
  function emojiToneVariants(c){var b=String(c||'').replace(/\uFE0F/g,'');return TONE_BASES.has(b)?TONE_SET.map(function(t){return b+t}).join(' '):''}
  var ec=0;
-var F={'{bs}':'مسح','{en}':'إدخال','{sh}':'Shift','{s1}':'أرقام ورموز','{s2}':'رموز أكثر','{abc}':'الحروف','{sp}':'مسافة','{lang}':'تغيير اللغة','{emo}':'الإيموجي'};
+var F={'{ac}':'التصحيح التلقائي','{bs}':'مسح','{en}':'إدخال','{sh}':'Shift','{s1}':'أرقام ورموز','{s2}':'رموز أكثر','{abc}':'الحروف','{sp}':'مسافة','{lang}':'تغيير اللغة','{emo}':'الإيموجي'};
 var MORE={'.':'… • · ٫ ·','،':', ؛ « »',',':'، ; ‚','؟':'? ¿ ⸮','?':'¿ ؟ ‽','!':'¡ ‼ ⁉','-':'– — ـ • −','_':'‾ ―','/':'\\ ÷ ⁄ |','\\':'/ |','(':'[ { < ﴾ «',')':'] } > ﴿ »','$':'€ £ ¥ ₩ ₽ ¢ ﷼','&':'§ ¶','@':'© ® ™ ℗','"':'“ ” „ « »',"'":'‘ ’ ‚ ` ´','%':'‰ ‱ ٪','+':'± ∑ ＋','=':'≠ ≈ ≤ ≥ ≡ ∞','*':'× ★ ☆ ✦ ∗','#':'№ ♯','^':'↑ ↓ ← → √','~':'≈ ∼','<':'≤ « ‹ ←','>':'≥ » › →','•':'◦ ▪ ▸ ✓ ✗','0':'° ⁰ ∅ ٠','1':'¹ ½ ¼ ١','2':'² ⅔ ٢','3':'³ ¾ ٣',':':'； ∶',';':'؛','€':'$ £ ¥','|':'¦ ‖','[':'【 〔 {',']':'】 〕 }'};
 function key(c){var b=D.createElement('button');b.type='button';b.tabIndex=-1;
- if(F[c]){b.dataset.f=c;b.setAttribute('aria-label',F[c]);b.className='f k-'+c.slice(1,-1)+(c==='{sh}'&&sh?' act':'');
+ if(F[c]){b.dataset.f=c;b.setAttribute('aria-label',F[c]);b.className='f k-'+c.slice(1,-1)+(c==='{sh}'&&sh?' act':'')+(c==='{ac}'?(acOn?' ac-on':' ac-off'):'');
+  if(c==='{ac}')b.setAttribute('aria-pressed',acOn?'true':'false');
   if(IC[c])b.innerHTML=IC[c];else b.textContent=c==='{s1}'?(lang==='ar'?'١٢٣':'123'):c==='{s2}'?'#+=':c==='{abc}'?(lang==='ar'?'أبج':'ABC'):''}
  else{if(sh&&view==='abc'&&lang==='en'&&/^[a-z]$/.test(c))c=c.toUpperCase();b.dataset.c=c;b.textContent=c;var h=((ALT[c]||'')+' '+(MORE[c]||'')).trim();if(h)b.dataset.h=Array.from(new Set(h.split(/\s+/))).join(' ')}
  return b}
@@ -11129,7 +11321,7 @@ function input(){dirty=true;T.dispatchEvent(new Event('input',{bubbles:true}))}
 function ins(t){if(!T)return;if(T.isContentEditable){D.execCommand('insertText',false,t);return}
  var a=T.selectionStart;if(T.maxLength>0&&T.value.length>=T.maxLength&&a===T.selectionEnd)return;
  if(a==null)T.value+=t;else T.setRangeText(t,a,T.selectionEnd,'end');input()}
-function del(){if(!T)return;if(T.isContentEditable){D.execCommand('delete');return}
+function del(){if(!T)return;if(acLast){var c0=ctx();if(c0&&tailWord(c0.text.replace(/\s+$/,''))===acLast.to)acReverted[acLast.from.toLowerCase()]=1;acLast=null}if(T.isContentEditable){D.execCommand('delete');return}
  var a=T.selectionStart,b=T.selectionEnd;if(a==null)T.value=T.value.slice(0,-1);else{if(a===b){var p=Array.from(T.value.slice(0,a));a-=(p.pop()||'').length}T.setRangeText('',a,b,'end')}input()}
 function enter(){if(!T)return;var e=T,ok=e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true}));
  if(ok){if(e.isContentEditable)D.execCommand('insertParagraph');else if(e.tagName==='TEXTAREA')ins('\n');else{e.dispatchEvent(new Event('change',{bubbles:true}));dirty=false;e.blur()}}
@@ -11151,13 +11343,59 @@ function extend(left){if(!T)return;
 function commitSel(){unpaint();var x=SA;SA=null;if(!x||!T)return;
  if(T.isContentEditable)getSelection().setBaseAndExtent(x.an,x.ao,x.fn,x.fo);else T.setSelectionRange(Math.min(x.ao,x.fo),Math.max(x.ao,x.fo),x.fo<x.ao?'backward':'forward')}
 function run(f){
- if(f==='{en}')enter();else if(f==='{sp}')ins(' ');else if(f==='{tab}')ins('\t');else if(f==='{hide}'){if(T)T.blur();hide()}
- else if(f==='{sh}'){var n=Date.now();sh=sh===2?0:(n-shT<320?2:sh?0:1);shT=n;draw()}
+ if(f==='{en}'){maybeCorrect();enter()}else if(f==='{sp}'){maybeCorrect();ins(' ')}else if(f==='{tab}')ins('\t');else if(f==='{hide}'){if(T)T.blur();hide()}
+ else if(f==='{ac}'){acOn=!acOn;try{localStorage.setItem('ikb-autocorrect',acOn?'1':'0')}catch(e){}var ab=K.querySelector('.k-ac');if(ab){ab.classList.toggle('ac-on',acOn);ab.classList.toggle('ac-off',!acOn);ab.setAttribute('aria-pressed',acOn?'true':'false')}}else if(f==='{sh}'){var n=Date.now();sh=sh===2?0:(n-shT<320?2:sh?0:1);shT=n;draw()}
  else if(f==='{lang}'){lang=lang==='ar'?'en':'ar';sh=0;view='abc';try{localStorage.setItem('ikb-lang',lang)}catch(e){}draw()}
  else if(f.indexOf('{cat')===0){ec=+f.slice(4,-1);draw()}else{view=f.slice(1,-1);draw()}}
 function rememberEmoji(c){if(!c||!/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(c))return;try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');a=a.filter(function(x){return x!==c});a.unshift(c);localStorage.setItem('ikb-recent-emoji',JSON.stringify(a.slice(0,60)))}catch(e){}}
 function recentEmojis(){try{var a=JSON.parse(localStorage.getItem('ikb-recent-emoji')||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}).slice(0,60):[]}catch(e){return []}}
-function type(c){var we=view==='emo';if(we)rememberEmoji(c);ins(c);if(sh===1){sh=0;draw()}refresh();if(we&&T&&!K.classList.contains('open'))show(T)}
+function type(c){var we=view==='emo';if(we)rememberEmoji(c);if(!we&&'.،؟!؛:?'.indexOf(c)>-1)maybeCorrect();ins(c);if(sh===1){sh=0;draw()}refresh();if(we&&T&&!K.classList.contains('open'))show(T)}
+/* ---- التصحيح التلقائي ---- */
+var AC_FIX={
+ 'لاكن':'لكن','هاذا':'هذا','هاذه':'هذه','ذالك':'ذلك','اللذي':'الذي','اللتي':'التي','انشاءالله':'إن شاء الله',
+ 'ماشاءالله':'ما شاء الله','الحمدلله':'الحمد لله','باذن':'بإذن','اذا':'إذا','ايضا':'أيضًا','جدا':'جدًا',
+ 'مدرسه':'مدرسة','سياره':'سيارة','شكرن':'شكرًا','اهلن':'أهلًا','مرحبا':'مرحبًا','صباحن':'صباحًا',
+ 'teh':'the','recieve':'receive','adress':'address','seperate':'separate','occured':'occurred',
+ 'definately':'definitely','goverment':'government','enviroment':'environment','wich':'which',
+ 'thier':'their','freind':'friend','beleive':'believe','calender':'calendar','tommorow':'tomorrow',
+ 'untill':'until','alot':'a lot','cant':"can't",'dont':"don't",'wont':"won't",'im':"I'm",'ive':"I've",
+ 'thats':"that's",'whats':"what's",'i':'I','tehn':'then','happend':'happened','libary':'library',
+ 'publich':'publish','realy':'really','verry':'very','becouse':'because','becuase':'because'};
+var acReverted={},acLast=null;
+function acCandidate(word){
+  var lw=word.toLowerCase();
+  if(AC_FIX[lw])return AC_FIX[lw];
+  if(word.length<4)return null;
+  var d=dictOf(),nw=normW(word);
+  if(d.map[nw])return null;
+  try{if(loadLearned().freq[lw])return null}catch(e){}
+  var tc=typoCandidates(nw),best=null,bs=-1e9;
+  for(var k in tc){var e=d.map[k],sc=tc[k]-Math.log(1+e.r)*.8;if(sc>bs){bs=sc;best=e.w}}
+  return bs>3.4?best:null;
+}
+function maybeCorrect(){
+  if(!acOn||!T||off())return;
+  if(T.tagName==='INPUT'&&/^(email|url|password|tel|number|search)$/.test(T.type))return;
+  var c=ctx();if(!c)return;
+  var word=tailWord(c.text);
+  if(!word||word.length<2)return;
+  var before=c.text.charAt(c.text.length-word.length-1);
+  if(before&&'@/#._'.indexOf(before)>-1)return; /* بريد/رابط/كود */
+  if(word===word.toUpperCase()&&word!==word.toLowerCase())return; /* اختصارات */
+  if(acReverted[word.toLowerCase()])return; /* المستخدم رفض تصحيحها قبل */
+  var fix=acCandidate(word);
+  if(!fix||fix===word)return;
+  if(word.charAt(0)!==word.charAt(0).toLowerCase())fix=fix.charAt(0).toUpperCase()+fix.slice(1);
+  acLast={from:word,to:fix};
+  if(T.isContentEditable){
+    var sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+    for(var i=0;i<word.length;i++)sel.modify('extend','backward','character');
+    D.execCommand('insertText',false,fix);
+  }else{
+    var a=T.selectionStart;if(a==null)return;
+    T.setRangeText(fix,a-word.length,a,'end');input();
+  }
+}
 /* ---- اقتراحات حقيقية + حساب المسائل ---- */
 var sugEl=null,mathEl=null,mtCur=null,refreshT=0,clipTxt='',lastSel='';
 var ARD='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
@@ -11275,9 +11513,18 @@ function mathGo(){
  mtCur=null;refresh();
 }
 /* ---------- الاقتراحات ---------- */
-var COMMON={
-ar:'في من على إلى عن هذا هذه ذلك التي الذي كان كانت يكون مع بين قد كل بعض أو ثم حتى لكن هو هي هم نحن أنت أنا عند بعد قبل يوم سنة لا ما أن إن إذا كما حيث لأن جداً أكثر أقل سوف تم قد كلما أيضاً الآن هنا هناك لماذا كيف ماذا الذي التي الذين اللذين'.split(' '),
-en:'the and for that with this you are was have from they not but what your can will all one out about which when there their is it to of in on at as be do does did not so if then than too very more less now here there why how who what'.split(' ')};
+/* ===== محرك اقتراحات كبير: قواميس + صرف + تعلّم + تنبؤ ===== */
+var DICT_EN_BASE="the of and a to in is you that it he was for on are as with his they I at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part over new sound take only little work know place year live me back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should world high every near add food between own below country plant last school father keep tree never start city earth eye light thought head under story saw left few while along might close something seem next hard open example begin life always those both paper together got group often run important children side feet car mile night walk white sea began grow took river four carry state once book hear stop without second later miss idea enough eat face watch far Indian real almost let above girl sometimes mountain cut young talk soon list song being leave family body music color stand sun questions fish area mark dog horse birds problem complete room knew since ever piece told usually didn't friends easy heard order red door sure become top ship across today during short better best however low hours black products happened whole measure remember early waves reached listen wind rock space covered fast several hold himself toward five step morning passed vowel true hundred against pattern numeral table north slowly money map busy pulled draw voice seen cold cried plan notice south sing war ground fall king town unit figure certain field travel wood fire upon done English road half ten fly gave box finally wait correct oh quickly produce fact street inch multiply nothing course stay wheel full force blue object decide surface deep moon island foot system busy test record boat common gold possible plane stead dry wonder laugh thousand ago ran check game shape equate hot miss brought heat snow tire bring yes distant fill east paint language among grand ball yet wave drop heart present heavy dance engine position arm wide sail material size vary settle speak weight general ice matter circle pair include divide syllable felt perhaps pick sudden count square reason length represent art subject region energy hunt probable bed brother egg ride cell believe fraction forest sit race window store summer train sleep prove lone leg exercise wall catch mount wish sky board joy winter sat written wild instrument kept glass grass cow job edge sign visit past soft fun bright gas weather month million bear finish happy hope flower clothe strange gone jump baby eight village meet root buy raise solve metal whether push seven paragraph third shall held hair describe cook floor either result burn hill safe cat century consider type law bit coast copy silent tall sand soil roll temperature finger industry value fight lie beat excite natural view sense ear else quite broke case middle kill son lake moment scale loud spring observe child straight consonant nation dictionary milk speed method organ pay age section dress cloud surprise quiet stone tiny climb cool design poor lot experiment bottom key iron single stick flat twenty skin smile crease hole trade melody trip office receive row mouth exact symbol die least trouble shout except wrote seed tone join suggest clean break lady yard rise bad blow oil blood touch grew cent mix team wire cost lost brown wear garden equal sent choose fell fit flow fair bank collect save control decimal ear else quite broke case middle note time people way day man thing woman life child world school state family student group country problem hand part place case week company system program question work government number night point home water room mother area money story fact month different lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city community name team minute idea kid body information nothing ago right lead social understand whether watch together follow around parent only stop face anything create public already speak others read level allow add office spend door health person art sure such war history party result change morning reason research girl boy moment air teacher force education love human heart light voice wife whole police mind finally price report less according decision son view relationship town road drive arm true federal break difference value international building action full model join season society tax director early position player agree especially record pick wear paper space ground form event official matter everyone center couple site end project hit base activity star table need court produce eat American teach oil half situation easy cost industry figure street image itself phone either data cover quite picture clear practice piece land recent describe product doctor wall patient worker news test movie certain north love personal open support simply third technology catch step baby computer type attention draw film Republican tree source red nearly organization choose cause hair look point century evidence window difficult listen soon culture billion chance brother energy period course summer less realize hundred available plant likely opportunity term short letter condition choice place single rule daughter administration south husband Congress floor campaign material population well call economy medical hospital church close thousand risk current fire future wrong involve defense anyone increase security bank myself certainly west sport board seek per subject officer private rest behavior deal performance fight throw top quickly past goal second bed order author fill represent focus foreign drop plan blood upon agency push nature color no recently store reduce sound notice fine before near movement page enter common poor natural race concern series significant similar hot language each produce someone term sexual pull executive committee free drive teach son doctor wall patient worker news morning note meeting today tomorrow yesterday please thanks thank hello welcome sorry yes okay sure maybe really very much many more most other some any all every each both few own same so than too can will just should now hello morning evening night week month year time day hour minute second money price free happy good great best new first last long little own other old right big high different small large next early young important few public bad same able love like want need feel become leave put mean keep let begin seem talk turn start show hear play run move live bring happen write provide sit stand lose pay meet include continue set learn change lead understand watch follow stop create speak read allow add spend grow open walk win teach offer remember consider appear buy serve die send build stay fall cut reach kill remain suggest raise pass sell require report decide pull return explain hope develop carry break receive agree support hit produce eat cover catch draw choose cause point listen realize place close involve increase talk produce".split(' ');
+var DICT_AR_BASE="في من على إلى عن أن إن ما لا لم لن هو هي هم نحن أنت أنتم أنا هذا هذه ذلك تلك الذي التي الذين كان كانت يكون تكون مع بين عند بعد قبل يوم سنة وقت الآن هنا هناك كيف لماذا ماذا متى أين كل بعض أي غير أكثر أقل جدًا أيضًا لكن أو ثم حتى إذا كما لأن حيث قد سوف تم ما زال ليس ليست عندي لديه لديها علينا عليك عليهم منه منها فيه فيها به بها له لها بنا بكم لنا لكم عني عنه عنها معي معك معه معها بدون ضد نحو لدى خلال أثناء أمام خلف فوق تحت يمين يسار داخل خارج قرب بعيد أول آخر جديد قديم كبير صغير طويل قصير سريع بطيء سهل صعب جميل قبيح قوي ضعيف سعيد حزين غاضب هادئ مشغول فاضي جاهز مهم ضروري ممكن مستحيل صحيح خطأ حقيقي أفضل أحسن أجمل أكبر أصغر أسرع أبطأ أريد أبي أبغى أحتاج أحب أكره أعرف أفهم أقدر أستطيع يجب ينبغي لازم خلاص تمام طيب حسنًا نعم لا شكرًا مرحبًا أهلًا صباح مساء ليل نهار اليوم غدًا أمس بكرة الأسبوع الشهر السنة الساعة الدقيقة الثانية الوقت التاريخ العمل الشغل الدراسة المدرسة الجامعة الكتاب الملاحظة الملاحظات التطبيق الجوال الهاتف الكمبيوتر الإنترنت الصورة الصور الملف الملفات الرسالة الرسائل الكلام الكلمة الكلمات الجملة السؤال الجواب الفكرة الأفكار المشكلة الحل الطريقة الشكل اللون الألوان التصميم الشاشة الزر الأزرار القائمة الصفحة الصفحات المجلد المجلدات البحث الإعدادات الحساب المستخدم كلمة المرور السر القفل التذكير التذكيرات المهمة المهام القائمة النقاط العنوان النص الكتابة القراءة الحفظ الحذف التعديل الإضافة النشر المشاركة النسخ اللصق التصدير الاستيراد النسخة الاحتياطية المزامنة التحديث الإصدار الميزة المميزات الاقتراح الاقتراحات التصحيح الكيبورد لوحة المفاتيح الحروف الأرقام الرموز اللغة العربية الإنجليزية الترجمة المعنى الشرح المثال الأمثلة الدرس الدروس الاختبار الاختبارات النجاح الرسوب العلامة الدرجة المعلم الطالب الطلاب الصف الفصل المادة المواد الرياضيات الفيزياء الكيمياء الأحياء التاريخ الجغرافيا الدين الأدب الشعر القصة الرواية الكاتب القارئ البيت الغرفة المطبخ الحمام الصالة الشارع المدينة القرية البلد الدولة العالم الناس الرجل المرأة الولد البنت الأطفال الأب الأم الأخ الأخت الصديق الأصدقاء العائلة الأهل الجار الضيف الطبيب المريض المستشفى الدواء الصحة المرض الألم التعب النوم الأكل الشرب الماء القهوة الشاي الخبز الفطور الغداء العشاء الطعام الفاكهة الخضار اللحم الدجاج السمك الأرز السكر الملح الزيت الحليب الجبن البيض السوق المحل السعر المال الريال الشراء البيع الطلب التوصيل السيارة الطريق السفر الرحلة المطار الطائرة القطار الحافلة الفندق البحر الجبل النهر الشجرة الحديقة الشمس القمر النجوم السماء الأرض المطر الرياح البرد الحر الصيف الشتاء الربيع الخريف الجو الطقس الحرارة البرودة النار النور الظلام الصوت الموسيقى الأغنية الفيلم المسلسل اللعبة الألعاب الكرة الرياضة الجري المشي السباحة القراءة الرسم الكتابة التصوير البرمجة المطور التطوير المشروع المشاريع الشركة الفريق الاجتماع الموعد المواعيد الخطة الخطط الهدف الأهداف الحلم الأحلام النجاح الفشل التجربة التجارب الخطأ الأخطاء الصحيح الحقيقة الكذب الصدق الأمانة الثقة الحب الكره الفرح الحزن الخوف الأمل اليأس الصبر الشكر الاعتذار السلام الحرب الحرية العدالة الظلم الحق الباطل الخير الشر الجمال القبح النظافة الوسخ الترتيب الفوضى الهدوء الضجيج السرعة البطء القوة الضعف الصحة المرض الشباب الشيخوخة الحياة الموت الولادة الزواج الطلاق الحمل الطفل الرضيع المدرسة الحضانة الروضة الابتدائي المتوسط الثانوي الجامعي الماجستير الدكتوراه البحث العلمي الثقافة الفن الأدب التاريخ الحضارة الدين الإسلام المسلم المسجد الصلاة الصوم الحج الزكاة القرآن الحديث النبي الله الرحمن الرحيم الحمد الشكر الاستغفار الدعاء الذكر التسبيح التكبير التهليل التحميد الصلاة على النبي إن شاء الله ما شاء الله الحمد لله سبحان الله الله أكبر لا إله إلا الله أستغفر الله جزاك الله خيرًا بارك الله فيك السلام عليكم ورحمة الله وبركاته وعليكم السلام صباح الخير مساء الخير تصبح على خير إلى اللقاء مع السلامة أهلًا وسهلًا مرحبًا بك كيف حالك ما أخبارك أنا بخير الحمد لله شكرًا لك عفوًا آسف معذرة لو سمحت من فضلك تفضل اجلس قم اذهب تعال انظر اسمع تكلم اكتب اقرأ افتح أغلق خذ أعطني انتظر بسرعة ببطء بهدوء انتبه احذر توقف استمر ابدأ انتهى جرب حاول فكر تذكر انس تعلم علم ادرس اعمل العب كل اشرب نم استيقظ اغسل نظف رتب ساعد شارك أرسل استقبل اتصل رد اسأل أجب اشرح وضح بين أخبر قل تحدث ناقش قرر اختر غير بدل أضف احذف عدّل صحح أكمل أنه ابدأ من جديد مرة أخرى دائمًا أبدًا أحيانًا غالبًا نادرًا عادةً فورًا حالًا قريبًا بعيدًا جدًا قليلًا كثيرًا أكثر أقل أفضل أسوأ أجمل أقبح أسرع أبطأ أكبر أصغر أطول أقصر أعلى أسفل أقوى أضعف أذكى أغبى أغنى أفقر أسعد أحزن أهدأ أخطر أأمن أنظف أوسخ أرتب أزحم أفرغ أثقل أخف أسمك أرق أعرض أضيق أعمق أضحل أفتح أغمق ألمع أبهت أحلى أمرّ أملح أحامض أطيب ألذ أشهى أغلى أرخص أثمن أقيم أنفع أضر أصلح أفسد أعدل أظلم أصدق أكذب أوفى أخون أكرم أبخل أشجع أجبن أصبر أجزع أرحم أقسى ألين أخشن أنعم أجمل أروع أبدع أتقن أحسن أجود أردأ أكمل أنقص أتم أبتر أطول أختصر أوسع أضيق أرحب أضيق أفسح أحرج أسهل أصعب أيسر أعسر أيمن أيسر أقدم أحدث أسبق ألحق أبكر أتأخر".split(' ');
+var BIGRAM_EN="thank you|good morning|good night|good evening|how are|are you|i am|i will|i have|i want|i need|i think|i know|i love|i like|do you|can you|will you|please send|let me|as soon|of course|of the|in the|on the|to the|for the|with the|at the|by the|from the|about the|after the|before the|over the|under the|between the|through the|during the|without the|within the|along the|across the|behind the|beyond the|plus the|except the|but the|and the|or the|so the|if you|when you|what is|where is|when is|why is|how is|who is|this is|that is|it is|there is|here is|i hope|hope you|see you|talk to|look at|go to|come to|back to|up to|down to|out of|part of|lot of|kind of|type of|one of|some of|all of|most of|more than|less than|rather than|other than|such as|as well|as much|as many|as far|as long|as soon|in order|in fact|in addition|in general|in particular|in terms|in case|in front|in back|on top|on time|at least|at most|at first|at last|at once|by the way|for example|for instance|on the other hand|in other words|as a result|in conclusion|first of all|last but not least|by the way|in my opinion|i agree|i disagree|i believe|i suppose|i guess|i wonder|i wish|i remember|i forget|i understand|i see|i mean|you know|you see|of course|no problem|no worries|never mind|take care|good luck|well done|congratulations on|happy birthday|merry christmas|happy new year".split('|');
+var BIGRAM_AR="إن شاء|شاء الله|ما شاء|الحمد لله|سبحان الله|الله أكبر|لا إله|إلا الله|أستغفر الله|جزاك الله|بارك الله|السلام عليكم|وعليكم السلام|صباح الخير|مساء الخير|تصبح على|إلى اللقاء|مع السلامة|أهلًا وسهلًا|مرحبًا بك|كيف حالك|ما أخبارك|أنا بخير|شكرًا لك|من فضلك|لو سمحت|في نفس|في كل|في هذا|في هذه|في ذلك|في تلك|على هذا|على هذه|على كل|من هذا|من هذه|من كل|إلى هذا|إلى هذه|إلى كل|عن هذا|عن هذه|مع هذا|مع هذه|بعد ذلك|قبل ذلك|بعد هذا|قبل هذا|في الوقت|في اليوم|في الغد|في الأسبوع|في الشهر|في السنة|في الصباح|في المساء|في الليل|في النهار|كل يوم|كل أسبوع|كل شهر|كل سنة|كل وقت|كل مرة|أي وقت|أي مكان|أي شيء|أي شخص|لا شيء|لا أحد|لا يمكن|لا أستطيع|لا أريد|لا أعرف|لا أفهم|لا بأس|ما زال|ما يزال|لم يعد|لن يكون|سوف يكون|قد يكون|يمكن أن|يجب أن|ينبغي أن|لابد أن|من الممكن|من المستحيل|من الضروري|من المهم|من الأفضل|من الأحسن|من الأجمل|من الأسهل|من الأصعب|بشكل كبير|بشكل عام|بشكل خاص|بشكل واضح|بشكل سريع|بشكل بطيء|بشكل جميل|بشكل رائع|بشكل ممتاز|على سبيل|على الرغم|على الأقل|على الأكثر|على الفور|على طول|على مهلك|في الحقيقة|في الواقع|في النهاية|في البداية|في المقابل|في المقدمة|في الخلف|في الأمام|في الداخل|في الخارج|في الأعلى|في الأسفل|في الوسط|في المنتصف|في الجانب|في الطرف|في الزاوية|في الركن|في المكان|في الزمان|في الحال|في الحين|في اللحظة|في الثانية|في الدقيقة|في الساعة".split('|');
+
+
+var DICT_EN_EXTRA="phone computer internet website application keyboard screen battery charger message email account password settings update download upload file photo video camera music game study school university exam homework teacher student lesson book reading writing language english arabic morning evening today tomorrow yesterday week month year family friend brother sister mother father home house room kitchen coffee water food money price market shop travel flight hotel weather summer winter happy sad tired busy free ready sorry please thanks welcome hello goodbye love like want need know think feel make take give find tell work call try ask seem help talk turn start show hear play run move live bring happen write provide sit stand lose pay meet include continue set learn change lead understand watch follow stop create speak read allow add spend grow open walk win teach offer remember consider appear buy serve die send build stay fall cut reach kill remain suggest raise pass sell require report decide pull return explain hope develop carry break receive agree support hit produce eat cover catch draw choose cause point listen realize place close involve increase".split(' ');
+var DICT_AR_EXTRA="جوال هاتف كمبيوتر انترنت موقع تطبيق كيبورد شاشة بطارية شاحن رسالة بريد حساب كلمة مرور إعدادات تحديث تحميل رفع ملف صورة فيديو كاميرا موسيقى لعبة دراسة مدرسة جامعة اختبار واجب معلم طالب درس كتاب قراءة كتابة لغة انجليزي عربي صباح مساء اليوم بكرة أمس أسبوع شهر سنة عائلة صديق أخ أخت أم أب بيت غرفة مطبخ قهوة ماء أكل فلوس سعر سوق محل سفر طيران فندق طقس صيف شتاء سعيد حزين تعبان مشغول فاضي جاهز آسف لو سمحت شكرا أهلا مع السلامة أحب أبغى أحتاج أعرف أفكر أحس أسوي آخذ أعطي ألقى أقول أشتغل أتصل أجرب أسأل أساعد أتكلم أبدأ أشوف أسمع ألعب أروح أعيش أجيب أكتب أقدم أقعد أوقف أخسر أدفع أقابل أكمل أتعلم أغير أقود أفهم أتابع أوقف أنشئ أتكلم أقرأ أسمح أضيف أصرف أكبر أفتح أمشي أفوز أعلم أعرض أتذكر أعتبر أظهر أشتري أخدم أموت أرسل أبني أبقى أقع أقطع أوصل أقتل أبقى أقترح أرفع أمرر أبيع أطلب أقرر أسحب أرجع أشرح آمل أطور أحمل أكسر أستلم أوافق أدعم أضرب أنتج آكل أغطي أمسك أرسم أختار أسبب أشير أسمع أدرك مكان قريب يشارك يزيد وشلونك كيفك تمام بخير الحمدلله إن شاء الله ما شاء الله الله يعطيك العافية يعطيك العافية جزاك الله خير بارك الله فيك صباح الخير مساء الخير تصبح على خير أهلا وسهلا حياك الله تفضل اقعد اشرب كل نام اصحى روح تعال شوف اسمع قول سوي خلص بدأ انتهى قرب بعد فوق تحت يمين يسار قدام ورا داخل برا عند مع بدون عشان لأن لكن أو و ثم بعدين الحين توي لسه قد يمكن لازم المفروض أكيد طبعا يعني مثلا خاصة عموما تقريبا بالضبط فعلا صدق والله يلا بسرعة شوي كثير قليل كبير صغير جديد قديم حلو زين تمام ممتاز رائع جميل سريع بطيء سهل صعب مهم ضروري".split(' ');
+var BIGRAM_EN_EXTRA="thank you very|see you|see you later|good luck|happy birthday|well done|of course|in fact|at least|at first|right now|over there|come here|go ahead|take care|never mind|by the way|as well|a lot|a little|how much|how many|what time|where are|why not|let us|i think so|i hope|i wish|i remember|i forgot|i understand|i agree|i promise|you know|you see|you are right|that is|this is|there is|there are|it is|it was|we are|they are|he is|she is".split('|');
+var BIGRAM_AR_EXTRA="الله يعطيك|يعطيك العافية|جزاك الله خير|بارك الله فيك|ما شاء الله|إن شاء الله|الحمد لله|صباح الخير|مساء الخير|تصبح على|على خير|أهلا وسهلا|حياك الله|وش أخبارك|كيف حالك|أنا بخير|الحمد لله تمام|إن شاء الله بكرة|بإذن الله|على طول|في الوقت|من زمان|قبل شوي|بعد شوي|الحين توي|يا هلا|يا مرحبا|الله يسلمك|يسلمك ربي|من عيوني|حاضر يا|تمام التمام|زين الحمد|كل شي تمام|ما في مشكلة|لا تشيل هم|خلاص تمام|يلا بينا|روح وتعال|اشرب قهوة|كل واشرب|نام بدري|اصحى بدري".split('|');
+
 var learned={ar:null,en:null};
 function wordTokens(txt){var re=/[\p{L}\p{M}\u200c]+(?:['’][\p{L}\p{M}]+)*/gu,out=[],m;try{while((m=re.exec(txt)))out.push(m[0])}catch(e){var rr=/[A-Za-z\u0600-\u06FF]+/g;while((m=rr.exec(txt)))out.push(m[0])}return out}
 function loadLearned(){if(learned[lang])return learned[lang];var z={freq:Object.create(null),bi:Object.create(null),tri:Object.create(null),disp:Object.create(null)};try{var raw=JSON.parse(localStorage.getItem('ikb-learn-'+lang)||'null');if(raw&&raw.freq&&raw.bi&&raw.tri){z.freq=raw.freq;z.bi=raw.bi;z.tri=raw.tri;z.disp=raw.disp||Object.create(null)}}catch(e){}learned[lang]=z;return z}
@@ -11286,25 +11533,102 @@ function learnText(txt){if(txt.indexOf(learnSnapshot)!==0){learnSnapshot=txt;lea
 function buildModel(txt){var a=wordTokens(txt).slice(-1400),freq=Object.create(null),disp=Object.create(null),bi=Object.create(null),tri=Object.create(null);for(var i=0;i<a.length;i++){var k=a[i].toLowerCase();freq[k]=(freq[k]||0)+1;if(!disp[k])disp[k]=a[i];if(i){var p=a[i-1].toLowerCase(),b=p+'|'+k;bi[b]=(bi[b]||0)+1}if(i>1){var t=a[i-2].toLowerCase()+'|'+a[i-1].toLowerCase()+'|'+k;tri[t]=(tri[t]||0)+1}}return {freq:freq,disp:disp,bi:bi,tri:tri}}
 function mergeCount(a,b){var o=Object.create(null),k;for(k in a)o[k]=a[k];for(k in b)o[k]=(o[k]||0)+b[k];return o}
 function near(a,b){if(Math.abs(a.length-b.length)>1)return false;var i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))}
-var ENX="the and you that have for not with this but from they will would there their what about which when make can like time just know people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most need today tomorrow meeting note remember please thanks great really should before where why".split(' ');
-function suggest(c){
- var t=c?c.text:'',pre=tailWord(t),base=pre?t.slice(0,t.length-pre.length):t,past=wordTokens(base),pv=past.length?past[past.length-1].toLowerCase():'',pp=past.length>1?past[past.length-2].toLowerCase():'',lp=pre.toLowerCase();
- var local=model(),z=loadLearned(),freq=mergeCount(local.freq,z.freq),bi=mergeCount(local.bi,z.bi),tri=mergeCount(local.tri,z.tri),disp=Object.assign(Object.create(null),z.disp,local.disp),pool=Object.create(null),k;
- function add(w,score,kind){if(!w)return;var key=w.toLowerCase(),old=pool[key];if(!old||score>old.score)pool[key]={word:(disp[key]||w),score:score,kind:kind}}
- var common=COMMON[lang]||[];if(lang==='en')common=common.concat(ENX);
+function normW(w){return String(w||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ـ/g,'')}
+var DICT=null;
+function buildDict(){
+ if(DICT)return DICT;
+ var en={},ar={},i,w;
+ function add(map,word,rank){var k=normW(word);if(!k||k.length<2)return;if(map[k]==null||rank<map[k].r)map[k]={w:word,r:rank}}
+ for(i=0;i<DICT_EN_BASE.length+DICT_EN_EXTRA.length;i++){w=i<DICT_EN_BASE.length?DICT_EN_BASE[i]:DICT_EN_EXTRA[i-DICT_EN_BASE.length];add(en,w,i);
+  var lw=w.toLowerCase();
+  if(/^[a-z]+$/.test(lw)&&lw.length>2&&!/s$/.test(lw)){
+   add(en,lw+'s',i+900);if(/(s|x|z|ch|sh)$/.test(lw))add(en,lw+'es',i+950);
+   if(/[^aeiou]y$/.test(lw)){add(en,lw.slice(0,-1)+'ies',i+920);add(en,lw.slice(0,-1)+'ied',i+970);add(en,lw.slice(0,-1)+'ily',i+990)}
+   else{add(en,lw+'ed',i+960);add(en,lw+'ly',i+980)}
+   if(/e$/.test(lw))add(en,lw.slice(0,-1)+'ing',i+940);else add(en,lw+'ing',i+940);
+   add(en,lw+'er',i+1000);add(en,lw+'est',i+1050);add(en,lw+'ness',i+1100);add(en,lw+'ment',i+1150);
+  }}
+ for(i=0;i<DICT_AR_BASE.length+DICT_AR_EXTRA.length;i++){w=i<DICT_AR_BASE.length?DICT_AR_BASE[i]:DICT_AR_EXTRA[i-DICT_AR_BASE.length];add(ar,w,i);
+  if(/^[\u0600-\u06FF]+$/.test(w)&&w.length>2&&!/ًا$/.test(w)){
+   var pre=['ال','وال','بال','لل','فال'],suf=['ة','ين','ون','ات','ها','هم','نا','ي','ك','ه','ان','تين','كم','كن','هما'];
+   for(var p=0;p<pre.length;p++)if(w.indexOf('ال')!==0)add(ar,pre[p]+w,i+700+p*40);
+   for(var s2=0;s2<suf.length;s2++){if(/ة$/.test(w)&&/^(ة|ين|ون|ان|ات)$/.test(suf[s2]))continue;if(/ا$/.test(w)&&/^(ة|ين|ون|ان|ات|ها|هم)$/.test(suf[s2]))continue;if(/(ات|ين|ون)$/.test(w)&&suf[s2]==='ة')continue;add(ar,w+suf[s2],i+900+s2*35)}
+   if(/ة$/.test(w)){add(ar,w.slice(0,-1)+'ات',i+860);add(ar,'ال'+w,i+650)}
+  }}
+ function finish(map){var keys=Object.keys(map).sort();var del={};
+  keys.forEach(function(k){for(var d=0;d<k.length;d++){var v=k.slice(0,d)+k.slice(d+1);if(v.length<2)continue;(del[v]=del[v]||[]).push(k)}});
+  return {map:map,keys:keys,del:del,count:keys.length}}
+ DICT={en:finish(en),ar:finish(ar)};return DICT;
+}
+function dictOf(){return buildDict()[lang==='en'?'en':'ar']}
+var ADJ={ar:{},en:{}};
+(function(){var rows={ar:['ضصثقفغعهخحج','شسيبلاتنمكة','ئظطذدزروى'],en:['qwertyuiop','asdfghjkl','zxcvbnm']};
+ for(var L in rows){var rs=rows[L];for(var r=0;r<rs.length;r++)for(var c=0;c<rs[r].length;c++){var ch=rs[r][c],set={};
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var rr=rs[r+dr];if(rr&&rr[c+dc]&&rr[c+dc]!==ch)set[rr[c+dc]]=1}
+  ADJ[L][ch]=Object.keys(set)}}})();
+function typoCandidates(lp){
+ var d=dictOf(),out={},i,k;
+ function hit(key,pen){var e=d.map[key];if(e&&key!==lp)out[key]=Math.max(out[key]||0,pen)}
+ /* حذف حرف */
+ for(i=0;i<lp.length;i++){var v=lp.slice(0,i)+lp.slice(i+1);hit(v,5.2);(d.del[v]||[]).forEach(function(k){hit(k,4.4)})}
+ /* إدخال حرف ناقص عبر فهرس الحذف */
+ (d.del[lp]||[]).forEach(function(k){hit(k,5.4)});
+ /* تبديل متجاورين */
+ for(i=0;i<lp.length-1;i++)hit(lp.slice(0,i)+lp[i+1]+lp[i]+lp.slice(i+2),5.6);
+ /* حرف مجاور على الكيبورد */
+ var adj=ADJ[lang==='en'?'en':'ar'];
+ for(i=0;i<lp.length;i++){var ns=adj[lp[i]]||[];for(var j=0;j<ns.length;j++)hit(lp.slice(0,i)+ns[j]+lp.slice(i+1),5.0)}
+ return out;
+}
+var _sugCache={k:'',v:null};
+function suggest(c){var _ck=(c?c.text.slice(-80):'')+'|'+lang;if(_sugCache.k===_ck)return _sugCache.v;var _r=suggestInner(c);_sugCache={k:_ck,v:_r};return _r}
+function suggestInner(c){
+ var t=c?c.text:'',pre=tailWord(t),base=pre?t.slice(0,t.length-pre.length):t,past=wordTokens(base),
+ pv=past.length?past[past.length-1]:'',pp=past.length>1?past[past.length-2]:'',
+ npv=normW(pv),npp=normW(pp),lp=normW(pre);
+ var local=model(),z=loadLearned(),freq=mergeCount(local.freq,z.freq),bi=mergeCount(local.bi,z.bi),tri=mergeCount(local.tri,z.tri),
+ disp=Object.assign(Object.create(null),z.disp,local.disp),pool=Object.create(null),d=dictOf();
+ function add(word,score){if(!word)return;var key=normW(word);if(!key||key===lp)return;
+  var old=pool[key];if(!old||score>old.score)pool[key]={word:disp[key]||word,score:score}}
+ function ctxScore(key){return (bi[npv+'|'+key]||0)*4+(tri[npp+'|'+npv+'|'+key]||0)*7}
  if(pre){
-  for(k in freq){if(k.indexOf(lp)===0&&k!==lp){var f=freq[k]||0,context=(bi[(pv||'')+'|'+k]||0),triContext=(tri[(pp||'')+'|'+(pv||'')+'|'+k]||0);add(disp[k]||k,7+Math.log(1+f)*2.2+context*4+triContext*7-Math.max(0,k.length-lp.length-7)*.22,'prefix')}}
-  for(var i=0;i<common.length;i++){var cw=common[i],ck=cw.toLowerCase();if(ck.indexOf(lp)===0&&ck!==lp)add(cw,3+Math.max(0,5-ck.length)*.08,'common')}
+  /* إكمال بادئة ببحث ثنائي في القاموس المرتب */
+  var keys=d.keys,lo=0,hi=keys.length;
+  while(lo<hi){var mid=(lo+hi)>>1;if(keys[mid]<lp)lo=mid+1;else hi=mid}
+  for(var i=lo;i<keys.length&&i<lo+400;i++){var k=keys[i];if(k.indexOf(lp)!==0)break;
+   var e=d.map[k];add(e.w,8-Math.log(1+e.r)*1.15-(k.length-lp.length)*.35+ctxScore(k)+Math.log(1+(freq[k]||0))*1.6)}
+  for(var fk in freq){if(fk.indexOf(lp)===0)add(disp[fk]||fk,9+Math.log(1+freq[fk])*2+ctxScore(fk))}
+  if(d.map[lp]&&d.map[lp].w!==pre)pool[lp+'\u0001']={word:d.map[lp].w,score:12};
+  var bgP=lang==='en'?BIGRAM_EN.concat(BIGRAM_EN_EXTRA):BIGRAM_AR.concat(BIGRAM_AR_EXTRA);
+  for(var gp=0;gp<bgP.length;gp++){var pp2=bgP[gp].split(' ');
+   if(pp2.length>=2&&normW(pp2[0])===npv&&normW(pp2[1]).indexOf(lp)===0)add(pp2.slice(1).join(' '),13-gp*.01)}
+  /* تصحيح أخطاء */
+  if(lp.length>=3&&!d.map[lp]&&!freq[lp]){var tc=typoCandidates(lp);
+   for(var tk in tc){var te=d.map[tk];add(te.w,tc[tk]-Math.log(1+te.r)*.8+ctxScore(tk))}}
  }else if(pv){
-  for(k in bi){var ix=k.indexOf('|');if(ix>0&&k.slice(0,ix)===pv){var nw=k.slice(ix+1);add(disp[nw]||nw,4+Math.log(1+bi[k])*3+Math.log(1+(freq[nw]||0))*.45,'bigram')}}
-  if(pp){for(k in tri){var bits=k.split('|');if(bits.length===3&&bits[0]===pp&&bits[1]===pv)add(disp[bits[2]]||bits[2],6+Math.log(1+tri[k])*4,'trigram')}}
-  for(var j=0;j<common.length;j++){var cw2=common[j];if(cw2.toLowerCase()!==pv)add(cw2,1.2+(freq[cw2.toLowerCase()]||0)*.1,'common')}
+  for(var bk in bi){var ix=bk.indexOf('|');if(ix>0&&bk.slice(0,ix)===npv){var nw=bk.slice(ix+1);
+   add(disp[nw]||(d.map[nw]&&d.map[nw].w)||nw,7+Math.log(1+bi[bk])*3)}}
+  for(var tk2 in tri){var bits=tk2.split('|');if(bits.length===3&&bits[0]===npp&&bits[1]===npv)
+   add(disp[bits[2]]||(d.map[bits[2]]&&d.map[bits[2]].w)||bits[2],9+Math.log(1+tri[tk2])*3.5)}
+  var bg=lang==='en'?BIGRAM_EN.concat(BIGRAM_EN_EXTRA):BIGRAM_AR.concat(BIGRAM_AR_EXTRA);
+  for(var g=0;g<bg.length;g++){var parts=bg[g].split(' ');if(parts.length>=2&&normW(parts[0])===npv)
+   add(parts.slice(1).join(' '),6.5-g*.01)}
+  /* كلمات شائعة كاحتياط */
+  var base2=lang==='en'?DICT_EN_BASE:DICT_AR_BASE;
+  for(var s3=0;s3<Math.min(60,base2.length);s3++)add(base2[s3],2-s3*.01+Math.log(1+(freq[normW(base2[s3])]||0)));
+ }else{
+  var base3=lang==='en'?DICT_EN_BASE:DICT_AR_BASE;
+  for(var s4=0;s4<Math.min(40,base3.length);s4++)add(base3[s4],3-s4*.02);
  }
- if(lp.length>2&&!freq[lp])common.concat(Object.keys(freq)).forEach(function(w){var l=w.toLowerCase();if(l!==lp&&near(lp,l))add(disp[l]||w,6+Math.log(1+(freq[l]||0)),'fix')});
- var arr=Object.keys(pool).map(function(k){return pool[k]}).sort(function(a,b){return b.score-a.score}),seen=Object.create(null),res=[];
- for(var n=0;n<arr.length&&res.length<3;n++){var w=arr[n].word,lk=w.toLowerCase();if(seen[lk]||lk===lp)continue;if(lang==='en'?!/^[A-Za-z'’]+$/.test(w):!/^[\u0600-\u06FF\u200c]+$/.test(w))continue;seen[lk]=1;res.push(w)}
- return res}
+ var arr=Object.keys(pool).map(function(k){return pool[k]}).sort(function(a,b){return b.score-a.score}),res=[];
+ for(var n=0;n<arr.length&&res.length<3;n++){var w=arr[n].word;
+  if(lang==='en'?!/^[A-Za-z'’ -]+$/.test(w):!/^[\u0600-\u06FF\u200c ]+$/.test(w))continue;
+  if(pre&&/^[A-Z]/.test(pre))w=w.charAt(0).toUpperCase()+w.slice(1);
+  res.push(w)}
+ return res;
+}
 
+function acBtn(){var b=key('{ac}');b.classList.add('k-ac-top');return b}
 function updSug(c){
 
  if(!sugEl)return;
@@ -11315,7 +11639,9 @@ function updSug(c){
   var e1=D.createElement('span');e1.className='e';e1.textContent=mtCur.exp;
   var q1=D.createElement('i');q1.className='q';q1.textContent='=';
   var v1=D.createElement('span');v1.className='v';v1.textContent=mtCur.res;
-  m.appendChild(e1);m.appendChild(q1);m.appendChild(v1);sugEl.appendChild(m);return}
+  m.appendChild(e1);m.appendChild(q1);m.appendChild(v1);sugEl.appendChild(acBtn());sugEl.appendChild(m);return}
+ sugEl.appendChild(acBtn());
+ var words=D.createElement('div');words.className='sug-words';words.dir=lang==='ar'?'rtl':'ltr';sugEl.appendChild(words);
  var clipTxt=K.dataset.clip||'';
  if(clipTxt){
   var cp=D.createElement('button');cp.type='button';cp.className='cp';cp.dataset.p='1';
@@ -11323,11 +11649,11 @@ function updSug(c){
   var icn=cp.appendChild(D.createElement('span'));icn.className='ci';icn.innerHTML=ic('M9 4h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1V6a2 2 0 0 1 2-2zM8 9h9v10H8z');
   var tx=cp.appendChild(D.createElement('span'));tx.className='ct';
   tx.textContent=clipTxt.length>14?clipTxt.slice(0,14)+'…':clipTxt;
-  sugEl.appendChild(cp);
+  words.appendChild(cp);
  }
  var res=suggest(c);
  var lim=clipTxt?2:3;
- res.slice(0,lim).forEach(function(w){var b=D.createElement('button');b.type='button';b.textContent=w;b.dataset.w=w;sugEl.appendChild(b)});
+ res.slice(0,lim).forEach(function(w){var b=D.createElement('button');b.type='button';b.textContent=w;b.dataset.w=w;words.appendChild(b)});
 }
 function pickSug(w){
  var c=ctx(),pre=c?tailWord(c.text):'';
@@ -11342,7 +11668,7 @@ function doRefresh(){
  updSug(c);
  if(window.__ikbH!==K.offsetHeight)sync(K.offsetHeight);
 }
-function refresh(){clearTimeout(refreshT);refreshT=setTimeout(doRefresh,140)}
+function refresh(){doRefresh()} /* فوري: كل ضغطة تحدّث الاقتراحات بنفس اللحظة */
 /* ---- تشغيل المحرك ---- */
 D.addEventListener('input',function(){clearTimeout(learnT);learnT=setTimeout(function(){if(T)learnText(getText())},600);refresh()},true);var learnT,mc0=null,mcT=0;
 function model(){var n=Date.now();if(!mc0||mc0.t!==T||n-mcT>2500){mc0=buildModel(getText());mc0.t=T;mcT=n}return mc0}
@@ -11355,7 +11681,8 @@ window.addEventListener('resize',function(){refresh()});
 function ic(p){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'}
 var IC={'{bs}':ic('M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM12 9l6 6M18 9l-6 6'),'{en}':ic('M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4'),
 '{sh}':ic('M12 4l8 9h-4v6H8v-6H4z'),'{lang}':ic('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'),
-'{emo}':ic('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 14c2 3 6 3 8 0M9 9v1M15 9v1'),'{hide}':ic('M5 9l7 7 7-7'),'{tab}':ic('M4 5v14M20 12H8M12 8l-4 4 4 4')};
+'{emo}':ic('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 14c2 3 6 3 8 0M9 9v1M15 9v1'),'{ac}':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 9 5.5l4.5 14M6.3 14.2h5.4"/><path d="m14.8 16.8 2.1 2.1 3.9-4.4"/></svg>',
+'{hide}':ic('M5 9l7 7 7-7'),'{tab}':ic('M4 5v14M20 12H8M12 8l-4 4 4 4')};
 function sq(w,h){var r=Math.min(w,h)*.42,k=r*.1,x=w-.5,y=h-.5;return 'M'+r+' .5H'+(w-r)+'C'+(w-k)+' .5 '+x+' '+k+' '+x+' '+r+'V'+(h-r)+'C'+x+' '+(h-k)+' '+(w-k)+' '+y+' '+(w-r)+' '+y+'H'+r+'C'+k+' '+y+' .5 '+(h-k)+' .5 '+(h-r)+'V'+r+'C.5 '+k+' '+k+' .5 '+r+' .5Z'}
 function uri(w,h,d,c){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".42"/><stop offset=".5" stop-color="'+c+'" stop-opacity=".06"/><stop offset="1" stop-color="'+c+'" stop-opacity=".24"/></linearGradient><path d="'+d+'" fill="none" stroke="url(#g)"/></svg>')+'")'}
 function shape(){}
@@ -11393,7 +11720,7 @@ setInterval(function(){var p=selOn();if(!p||p.lx==null)return;if(p.lx<36)extend(
 K.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!K.contains(b))return;if(b.classList.contains('emoji-key')){e.preventDefault();e.stopPropagation();if(b.dataset.skipEmojiClick){delete b.dataset.skipEmojiClick;return}type(b.dataset.c||b.textContent);return}if(b.dataset.f&&b.dataset.f.indexOf('{cat')===0){e.preventDefault();e.stopPropagation();run(b.dataset.f);return}if(b.classList.contains('emoji-abc')){e.preventDefault();e.stopPropagation();view='abc';draw()}},false);
 /* ---- الإظهار ومنع كيبورد الجهاز ---- */
 function sync(h){window.__ikbH=h;R.style.setProperty('--ikbh',h+'px');R.classList.toggle('ikb-open',h>0);if(window.__kbSoon)window.__kbSoon()}
-function show(e){if(off())return;if(T!==e){T=e;view=(e.type==='number'||e.type==='tel'||e.inputMode==='numeric')?'num':'abc';draw()}else if(!K.firstChild)draw();K.classList.add('open');shape();sync(K.offsetHeight)}
+function show(e){if(off())return;if(T!==e){T=e;view=(e.type==='number'||e.type==='tel'||e.inputMode==='numeric')?'num':'abc';draw()}else if(!K.firstChild)draw();K.classList.add('open');shape();sync(K.offsetHeight);refresh()}
 function hide(){unpop();K.classList.remove('open');sync(0)}
 var Q='input,textarea,[contenteditable]:not([contenteditable="false"])';
 function lock(e){if(!off()&&ed(e)&&e.getAttribute('inputmode')!=='none'){e.setAttribute('data-ikbl','');e.setAttribute('inputmode','none');e.setAttribute('virtualkeyboardpolicy','manual')}}
@@ -11796,4 +12123,281 @@ html.v96-hc[data-theme="dark"]{--fg2:#D1D1D6;--fg3:#AEAEB2;--sep:rgba(84,84,88,.
   html.land #v96CoverHead{height:104px}
 }
 </style>
+<style id="round6-kb-ltr">
+/* ===== زر التصحيح ثابت يسار دائمًا + شريط اقتراحات ===== */
+html #ikb .sug{display:flex!important;direction:ltr!important;align-items:stretch}
+html #ikb .sug .k-ac-top{order:-1!important;flex:0 0 44px!important;margin:0!important;background:none!important}
+html #ikb .sug .sug-words{flex:1;display:flex;min-width:0}
+html #ikb .sug .sug-words button{flex:1;min-width:0}
+html #ikb .sug .mt{flex:1}
+@media (orientation:landscape){html #ikb .sug .k-ac-top{margin-inline-start:0!important}}
+/* ===== إصلاحات LTR ===== */
+#app[dir=ltr] .menu{text-align:left}
+#app[dir=ltr] .mi{text-align:left;direction:ltr}
+#app[dir=ltr] .n-title,#app[dir=ltr] .big,#app[dir=ltr] .sec{text-align:left}
+#app[dir=ltr] .row .chev{transform:scaleX(-1)}
+#app[dir=ltr] .sl{text-align:left}
+#app[dir=ltr] .n-body:empty:before{text-align:left}
+#app[dir=ltr] .tabs-row{direction:ltr}
+</style>
+<style id="inote-960050-css">
+/* ===== 9.600.50 menus/suggestions (iOS 27 option restored exactly from 9.300.00) ===== */
+/* sub-elements on glass: vibrancy fills, not glass-on-glass (kit recipe) */
+html .seg,html .v96-chip,html .chip{background:rgba(17,17,17,.07)!important}
+html.dark .seg,html.dark .v96-chip,html.dark .chip{background:rgba(255,255,255,.10)!important}
+html .menu .mi:active,html .menu .mi:hover{background:rgba(17,17,17,.08)}
+html.dark .menu .mi:active,html.dark .menu .mi:hover{background:rgba(255,255,255,.12)}
+#app .inote-liquid-skin.page-skin{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+#ikb .sug,#ikb .sug-words{background:transparent}
+html #ikb .sug-words button{background:rgba(17,17,17,.06);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 .5px rgba(0,0,0,.14)}
+html.dark #ikb .sug-words button{background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.5)}
+
+/* menus/dialogs unified iOS27 gray Liquid Glass */
+html #menu,html .menu,html .dlg-card,html .wl-card,html .ian-card,html .sheet,html .dr-menu,html .pop{
+ background:var(--glass-strong)!important;
+ -webkit-backdrop-filter:saturate(1.5);backdrop-filter:saturate(1.5)}
+html .menu .mi,html .dlg-b,html .dlg-no,html .ian-continue,html .ian-apk{background:rgba(17,17,17,.06)}
+html.dark .menu .mi,html.dark .dlg-b,html.dark .dlg-no,html.dark .ian-continue,html.dark .ian-apk{background:rgba(255,255,255,.09)}
+html .menu .mi{border-radius:18px}
+html .dlg-i,html .wl input,html .menu input{background:rgba(17,17,17,.07)!important;border:1px solid var(--sep)}
+html.dark .dlg-i,html.dark .wl input,html.dark .menu input{background:rgba(255,255,255,.10)!important}
+
+#aw{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+#aw .aw-dim{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+#aw .aw-card{position:relative;width:min(430px,100%);max-height:92dvh;overflow:auto;border-radius:34px;padding:22px 22px 14px;text-align:center;
+ background:color-mix(in srgb,var(--bg) 86%,var(--glass-strong));border:1px solid var(--rim2);
+ box-shadow:0 24px 60px rgba(0,0,0,.30),0 0 0 .5px rgba(0,0,0,.30),inset 0 1px 0 var(--sp1);
+ animation:awIn .55s cubic-bezier(.2,1.4,.3,1)}
+@keyframes awIn{from{transform:translateY(46px) scale(.96);opacity:0}}
+#aw .aw-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;
+ background:rgba(255,204,0,.22);box-shadow:inset 0 1px 0 var(--sp1),0 0 0 .5px rgba(0,0,0,.18)}
+#aw h2{margin:0 0 8px;font-size:21px}#aw p{margin:0 0 6px;color:var(--muted);line-height:1.65;font-size:15px}
+#aw .aw-ver{font-weight:700;color:var(--text)}
+#aw .aw-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 2px 6px;
+ padding:14px 16px;border-radius:20px;background:rgba(17,17,17,.06);text-align:start}
+html.dark #aw .aw-row{background:rgba(255,255,255,.09)}
+#aw .aw-row b{display:block;font-size:15px}#aw .aw-row small{color:var(--muted)}
+#aw .aw-go{width:100%;margin-top:14px;padding:15px;border:0;border-radius:20px;background:#FFD60A;color:#111;
+ font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+#aw .aw-skip{width:100%;margin-top:6px;padding:12px;border:0;background:none;color:var(--muted);
+ font:inherit;font-weight:600;cursor:pointer}
+/* ===== onboarding motion graphics ===== */
+#ob{position:fixed;inset:0;z-index:200000;font-family:var(--font);color:var(--fg);pointer-events:none}
+#ob .ob-dim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .5s ease;pointer-events:auto}
+#ob.on .ob-dim{opacity:1}
+#ob.hero .ob-dim{background:radial-gradient(120% 90% at 50% 0%,rgba(255,214,10,.20),transparent 55%),radial-gradient(100% 80% at 85% 100%,rgba(90,200,250,.18),transparent 55%),color-mix(in srgb,var(--bg) 72%,transparent)}
+#ob .ob-ring{position:absolute;border-radius:22px;border:2px solid var(--acc);box-shadow:0 0 0 9999px rgba(0,0,0,.45),0 0 0 6px rgba(255,214,10,.25),inset 0 1px 0 rgba(255,255,255,.8);opacity:0;transition:all .65s cubic-bezier(.22,1.4,.36,1);pointer-events:none}
+#ob .ob-card{position:absolute;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;
+ padding:20px 22px 18px;border-radius:34px;background:color-mix(in srgb,var(--bg) 86%,var(--glass-strong));border:1px solid var(--rim2);
+ box-shadow:0 24px 60px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.3),inset 0 1px 0 var(--sp1);
+ -webkit-backdrop-filter:saturate(1.5);backdrop-filter:saturate(1.5);pointer-events:auto;
+ transform:translateY(30px) scale(.96);opacity:0;transition:transform .6s cubic-bezier(.22,1.4,.36,1),opacity .4s ease}
+#ob.on .ob-card{transform:none;opacity:1}
+#ob .ob-scene{height:124px;display:grid;place-items:center;margin-bottom:6px}
+#ob .ob-scene svg{width:220px;height:150px;overflow:visible}
+#ob h2{margin:0 0 8px;font-size:24px;font-weight:800;text-align:center}
+#ob p{margin:0 auto 16px;font-size:15px;line-height:1.85;color:var(--fg2);text-align:center;max-width:36ch}
+#ob .ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+#ob .ob-dots i{width:7px;height:7px;border-radius:99px;background:var(--fg3);transition:all .45s cubic-bezier(.22,1.4,.36,1)}
+#ob .ob-dots i.on{width:24px;background:var(--acc)}
+#ob .ob-row{display:flex;gap:10px;align-items:center}
+#ob .ob-next{flex:1;min-height:52px;border:0;border-radius:18px;background:var(--acc);color:var(--on-accent);font:700 16px var(--font);cursor:pointer;transition:transform .18s ease}
+#ob .ob-next:active{transform:scale(.97)}
+#ob .ob-skip{min-height:52px;padding:0 18px;border:1px solid var(--sep);border-radius:18px;background:transparent;color:var(--fg2);font:600 14px var(--font);cursor:pointer}
+#ob .ob-back{min-height:52px;width:52px;border:1px solid var(--sep);border-radius:18px;background:transparent;color:var(--fg);font-size:18px;cursor:pointer}
+#ob .stagger>*{animation:obUp .7s cubic-bezier(.22,1.4,.36,1) backwards}
+#ob .stagger>*:nth-child(2){animation-delay:.07s}#ob .stagger>*:nth-child(3){animation-delay:.14s}
+#ob .stagger>*:nth-child(4){animation-delay:.21s}#ob .stagger>*:nth-child(5){animation-delay:.28s}
+@keyframes obUp{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes obFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes obDraw{to{stroke-dashoffset:0}}
+@keyframes obPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes obSpin{to{transform:rotate(360deg)}}
+#ob .float{animation:obFloat 3.2s ease-in-out infinite;transform-origin:center}
+#ob .pulse{animation:obPulse 2.2s ease-in-out infinite;transform-origin:center}
+#ob .draw{stroke-dasharray:300;stroke-dashoffset:300;animation:obDraw 1.4s .2s ease forwards}
+@media (prefers-reduced-motion:reduce){#ob *{animation:none!important;transition:opacity .2s ease!important}}
+</style>
+<script id="inote-960050-js">
+/* guide version patch after init seeding (storage-level, scope-safe) */
+setTimeout(function(){try{
+ if(localStorage.getItem('lg-intro-v960050c'))return;
+ var raw=localStorage.getItem('lg-notes-v1');if(!raw)return;
+ var arr=JSON.parse(raw);if(!Array.isArray(arr))return;
+ var ch=false;
+ arr.forEach(function(n){
+  if(!n||n.lock||typeof n.body!=='string')return;
+  var ar=n.title==='دليل iNote الشامل'||n.guide==='ar';
+  var en=/Complete iNote Guide/.test(n.title||'')||n.guide==='en';
+  if(!ar&&!en)return;
+  if(n.body.indexOf('data-guide-9650="2"')>-1)return;
+  n.body=n.body.replace(/الإصدار (<code>)?9\.600\.00/g,'الإصدار $19.600.50')
+               .replace(/version (<code>)?9\.600\.00/g,'version $19.600.50');
+  var sec=ar?'<h2 data-guide-9650="2">الجديد في 9.600.50</h2><ul>'
+   +'<li><b>Liquid Glass سلس صفر تأجيل</b>: الانكسار الحقيقي يُلتقط ويُرسم كل إطار، بدون تأجيل ولا مرحلة شفافية، والدقة الداخلية تتكيف تحت الضغط بدل إيقاف الزجاج.</li>'
+   +'<li><b>اقتراحات كيبورد محسّنة بالكامل</b>: قواميس عربية وإنجليزية أذكى، كلمات تقنية ومدرسية ويومية ولهجة سعودية (وشلونك، يعطيك العافية، يلا، الحين)، تنبؤ بالكلمة التالية وتعلّم من كتابتك.</li>'
+   +'<li><b>تصحيح A✓</b>: يصحح الأخطاء الإملائية حتى مع وجود إكمالات، وزر A✓ ثابت يسار شريط الاقتراحات في العربية والإنجليزية لتشغيل التصحيح أو إيقافه.</li>'
+   +'<li><b>قوائم Liquid Glass منسجمة</b>: قوائم مثل تغيير الاسم والصورة وقائمة الملاحظة وتسجيل الخروج ونوافذ التأكيد صارت بنفس زجاج التطبيق وتصميمه بالضبط، والقوائم من النصف السفلي تفتح فوق.</li>'
+   +'<li><b>فتح ملاحظة أنعم</b>: الودجت يختفي بنفس توقيت بدء الأنميشن بالضبط، ولون الخلفية بلون الودجت نفسه بدل الأسود، والإغلاق بالانزلاق المعتاد.</li>'
+   +'<li><b>جولة تعريف أول تشغيل</b>: موشن جرافيك يشرح الأساسيات وأقوى المميزات وينقّلك فعليًا لكل ميزة داخل التطبيق ويظلّلها، مع زر تخطي دائمًا، وتخلص بـ«اكتشف الباقي».</li>'
+   +'<li><b>تحذير حسب نسخة أندرويد</b>: أول تشغيل يكتشف التطبيق نسخة أندرويد؛ أقل من 13 يظهر «قد يكون التطبيق ثقيلًا جدًا على نظام الأندرويد الخاص بك.. فعّل توفير الطاقة»، و13 وفوق «قد يكون التطبيق ثقيلًا على جهازك»، مع توجل توفير الطاقة وتحته تخطي ومتابعة.</li>'
+   +'<li><b>Liquid Glass الخاص بـ iOS 27</b>: خيار التفعيل الأصلي بوسم BETA في إعدادات Liquid Glass رجع بالضبط كما كان، مطفي افتراضيًا.</li>'
+   +'<li><b>إنجليزية وLTR أضبط</b>: محاذاة وترجمات وعناصر واجهة مصححة في الوضع الإنجليزي، ووسم الكيبورد صار «قيد التطوير» بدل Beta.</li></ul>'
+   :'<h2 data-guide-9650="2">New in 9.600.50</h2><ul>'
+   +'<li><b>Zero-deferral smooth Liquid Glass</b>: real refraction is captured and drawn every frame, with no deferral and no transparency phase; internal resolution adapts under load instead of switching the glass off.</li>'
+   +'<li><b>Fully improved keyboard suggestions</b>: smarter Arabic and English dictionaries, tech, school and everyday words plus Saudi dialect, next-word prediction, and learning from your typing.</li>'
+   +'<li><b>A✓ autocorrect</b>: fixes typos even when completions exist, and the A✓ button stays fixed at the left of the suggestion strip in both languages to turn correction on or off.</li>'
+   +'<li><b>Matching Liquid Glass menus</b>: menus such as rename, change photo, the note menu, log out and confirmation dialogs now use the app’s own glass and design exactly, and menus from the lower half open upward.</li>'
+   +'<li><b>Smoother note opening</b>: the card hides at the exact moment the animation starts, the backdrop takes the card’s own colour instead of black, and closing keeps the familiar slide.</li>'
+   +'<li><b>First-run tour</b>: motion graphics explain the basics and strongest features, take you to each feature in the real app and highlight it, with Skip always available, ending in “Discover the rest”.</li>'
+   +'<li><b>Android-version warning</b>: on first run the app detects your Android version; below 13 it warns the app may be very heavy on your Android system and suggests power saving, while 13 and above get a lighter “may be heavy on your device” warning, with a power-saving toggle and Skip/Continue below.</li>'
+   +'<li><b>iOS 27 Liquid Glass</b>: the original BETA enable option in Liquid Glass settings is back exactly as it was, off by default.</li>'
+   +'<li><b>Cleaner English &amp; LTR</b>: alignment, translations and UI anchoring fixed in English mode, and the keyboard label now reads “Under development” instead of Beta.</li></ul>';
+  var oldSec=/<h2[^>]*>(?:الجديد في|New in) 9\.600\.50<\/h2>[\s\S]*?(?=<h2[\s>])/;
+  if(oldSec.test(n.body)){n.body=n.body.replace(oldSec,sec)}
+  else{var anchor=ar?'<h2>الجديد في 9.600.00</h2>':'<h2>New in 9.600.00</h2>';
+   n.body=n.body.indexOf(anchor)>-1?n.body.replace(anchor,sec+anchor):sec+n.body}
+  n.ts=Date.now();ch=true;
+ });
+ localStorage.setItem('lg-intro-v960050c','1');
+ if(ch){localStorage.setItem('lg-notes-v1',JSON.stringify(arr));
+   if(!sessionStorage.getItem('lg-guide-reloaded2')){sessionStorage.setItem('lg-guide-reloaded2','1');location.reload()}}
+}catch(e){}},1600);
+
+(function(){
+'use strict';
+var DONE='inote-onboard-v960050';
+function en(){return document.documentElement.lang==='en'}
+function L(a,b){return en()?b:a}
+/* ---- scenes (SVG motion graphics) ---- */
+function scene(kind){
+ var acc='var(--acc)';
+ var scenes={
+ welcome:'<svg viewBox="0 0 220 150"><defs><linearGradient id="obg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD60A"/><stop offset="1" stop-color="#FF9F0A"/></linearGradient></defs><g class="float"><rect x="62" y="18" width="96" height="116" rx="22" fill="url(#obg)"/><rect x="78" y="42" width="64" height="9" rx="4.5" fill="rgba(0,0,0,.55)"/><rect x="78" y="62" width="48" height="7" rx="3.5" fill="rgba(0,0,0,.35)"/><rect x="78" y="78" width="56" height="7" rx="3.5" fill="rgba(0,0,0,.35)"/><circle cx="132" cy="112" r="13" fill="#111"/><path d="M126 112l4.5 4.5L139 108" stroke="#FFD60A" stroke-width="3" fill="none" stroke-linecap="round" class="draw"/></g><circle cx="42" cy="40" r="16" fill="rgba(90,200,250,.35)" class="pulse"/><circle cx="182" cy="108" r="20" fill="rgba(255,214,10,.30)" class="pulse"/></svg>',
+ glass:'<svg viewBox="0 0 220 150"><rect x="20" y="15" width="26" height="120" fill="#FF453A"/><rect x="46" y="15" width="26" height="120" fill="#FF9F0A"/><rect x="72" y="15" width="26" height="120" fill="#FFD60A"/><rect x="98" y="15" width="26" height="120" fill="#30D158"/><rect x="124" y="15" width="26" height="120" fill="#0A84FF"/><rect x="150" y="15" width="26" height="120" fill="#BF5AF2"/><g class="float"><rect x="58" y="38" width="104" height="74" rx="30" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.95)" stroke-width="2"/><rect x="58" y="38" width="104" height="74" rx="30" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5" stroke-dasharray="0 999" opacity=".5"/><path d="M72 52 Q110 40 148 52" stroke="rgba(255,255,255,.9)" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>',
+ keyboard:'<svg viewBox="0 0 220 150"><g class="float"><rect x="35" y="30" width="150" height="92" rx="24" fill="rgba(128,128,128,.18)" stroke="rgba(255,255,255,.7)"/>'+
+   [0,1,2].map(function(r){return [0,1,2,3,4].map(function(c){return '<rect x="'+(48+c*27)+'" y="'+(58+r*22)+'" width="21" height="16" rx="6" fill="rgba(255,255,255,.55)"/>'}).join('')}).join('')+
+   '<text x="52" y="50" font-size="15" font-weight="800" fill="#FFD60A">A✓</text><rect x="82" y="42" width="34" height="10" rx="5" fill="rgba(255,255,255,.75)"/><rect x="124" y="42" width="34" height="10" rx="5" fill="rgba(255,255,255,.45)"/></g></svg>',
+ folder:'<svg viewBox="0 0 220 150"><g class="float"><path d="M45 45a10 10 0 0 1 10-10h38l14 16h58a10 10 0 0 1 10 10v52a10 10 0 0 1-10 10H55a10 10 0 0 1-10-10z" fill="#FFD60A"/><path d="M45 62h130v51a10 10 0 0 1-10 10H55a10 10 0 0 1-10-10z" fill="#FF9F0A" opacity=".85"/></g><g class="pulse"><rect x="128" y="88" width="58" height="24" rx="12" fill="#111"/><text x="157" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">#وسم</text></g></svg>',
+ bell:'<svg viewBox="0 0 220 150"><g class="float"><path d="M110 28a34 34 0 0 1 34 34c0 24 8 32 14 38H62c6-6 14-14 14-38a34 34 0 0 1 34-34z" fill="#FFD60A"/><circle cx="110" cy="114" r="11" fill="#111"/></g><circle cx="152" cy="40" r="15" fill="#FF453A" class="pulse"/><text x="152" y="46" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3</text><rect x="38" y="118" width="66" height="9" rx="4.5" fill="rgba(128,128,128,.45)"/><path d="M38 122l5 5 9-10" stroke="#30D158" stroke-width="3.5" fill="none" stroke-linecap="round" class="draw"/></svg>',
+ lock:'<svg viewBox="0 0 220 150"><g class="float"><rect x="72" y="62" width="76" height="62" rx="18" fill="#1C1C1E" stroke="rgba(255,255,255,.6)"/><path d="M88 62V48a22 22 0 0 1 44 0v14" fill="none" stroke="#FFD60A" stroke-width="9" stroke-linecap="round"/><circle cx="110" cy="90" r="9" fill="#FFD60A"/><rect x="106" y="96" width="8" height="14" rx="4" fill="#FFD60A"/></g><path d="M38 44a20 14 0 0 1 38-6 16 12 0 0 1 8 22H44a14 12 0 0 1-6-16z" fill="rgba(90,200,250,.5)" class="pulse"/></svg>',
+ discover:'<svg viewBox="0 0 220 150"><circle cx="110" cy="75" r="46" fill="none" stroke="rgba(128,128,128,.4)" stroke-width="2" stroke-dasharray="6 8"><animateTransform attributeName="transform" type="rotate" from="0 110 75" to="360 110 75" dur="14s" repeatCount="indefinite"/></circle><g class="float"><circle cx="110" cy="75" r="30" fill="#FFD60A"/><path d="M110 54l7 14 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2z" fill="#111"/></g></svg>'};
+ return scenes[kind]||scenes.welcome;
+}
+function tab(name){var t=document.querySelector('[data-tab="'+name+'"]');if(t)t.click()}
+function back(){var b=document.getElementById('nBack');var pn=document.getElementById('pNote');if(b&&pn&&pn.classList.contains('show'))b.click();
+ var lg=document.getElementById('lgBack');var pl=document.getElementById('pLG');if(lg&&pl&&pl.classList.contains('show'))lg.click()}
+var steps=[
+ {k:'welcome',hero:1,t:['أهلًا بك في iNote','Welcome to iNote'],p:['ملاحظاتك بتصميم زجاج سائل حقيقي ينكسر فوق خلفيتك. جولة سريعة تورّيك الأساسيات وأقوى المميزات.','Your notes in real Liquid Glass that refracts over your background. A quick tour of the basics and the strongest features.']},
+ {k:'welcome',act:function(){back();tab('notes')},sel:'#compose',t:['ملاحظة جديدة بضغطة','A new note in one tap'],p:['الزر الأصفر يفتح ملاحظة فورًا، وكل شي ينحفظ تلقائيًا بدون زر حفظ.','The yellow button opens a note instantly, and everything saves automatically.']},
+ {k:'welcome',act:function(){back();tab('notes')},sel:'#search',t:['ابحث عن أي شي','Search anything'],p:['ابحث بالعنوان أو النص أو الوسم، وتقدر تصفّي بمجلد ووسم ومرفق بنفس الوقت.','Search titles, text or tags, and filter by folder, tag and attachment together.']},
+ {k:'folder',act:function(){back();tab('folders')},sel:'[data-tab="folders"]',t:['مجلدات ووسوم','Folders & tags'],p:['رتّب ملاحظاتك بمجلدات لها أيقونة ولون، ووسوم تظهر كشرائح على البطاقات.','Organise with folders that have icons and colours, plus tags shown as chips.']},
+ {k:'glass',act:function(){back();tab('settings');var r=document.getElementById('lgRow');if(r)r.scrollIntoView({block:'center'})},sel:'#lgRow',t:['Liquid Glass بانكسار حقيقي','Liquid Glass, real refraction'],p:['الزجاج يكسر ما خلفه فعليًا، ومن إعداداته تقدر تفعّل Liquid Glass الخاص بـ iOS 27.','The glass truly refracts what is behind it, and its settings include the iOS 27 Liquid Glass option.']},
+ {k:'keyboard',act:function(){back();tab('notes');var c=document.getElementById('compose');if(c)c.click();
+   setTimeout(function(){var b=document.getElementById('nBody');if(b)b.blur()},650)},sel:'#formatRibbon',t:['كيبورد يقترح ويصحح','A keyboard that suggests & corrects'],p:['اقتراحات عربية وإنجليزية ذكية وتصحيح أخطاء، وزر A✓ ثابت يسار شريط الاقتراحات للتشغيل والإيقاف.','Smart Arabic and English suggestions with typo correction, and the A✓ button fixed at the left of the strip.']},
+ {k:'bell',act:function(){var m=document.getElementById('nMore');if(!m||!document.getElementById('pNote').classList.contains('on')){back();tab('notes');var c=document.getElementById('compose');if(c)c.click()}},sel:'#nMore',t:['مهام وتذكيرات','Tasks & reminders'],p:['مهام فرعية بأولويات وتواريخ استحقاق، وتذكيرات متكررة مع غفوة وقائمة للمتأخرة.','Subtasks with priorities and due dates, recurring reminders with snooze and an overdue list.']},
+ {k:'lock',act:function(){back();tab('settings');var s=document.getElementById('sSettings');if(s)s.scrollTop=0},sel:'#sSettings',t:['قفل ومزامنة','Lock & sync'],p:['اقفل ملاحظاتك الحساسة برقم سري، وسجّل دخولك لمزامنة ملاحظاتك ومجلداتك بين أجهزتك.','PIN-lock sensitive notes, and sign in to sync notes and folders across your devices.']},
+ {k:'discover',hero:1,act:function(){back();tab('notes')},t:['اكتشف الباقي','Discover the rest'],p:['ذي بس البداية: جداول، روابط بين الملاحظات، تسجيل صوتي، أغلفة، تقويم، رسم، وتصدير. الدليل الشامل موجود داخل التطبيق متى ما احتجته.','That is just the start: tables, note links, voice notes, covers, calendar, drawing and export. The full guide lives inside the app whenever you need it.']}
+];
+var cur=0,root=null;
+function finish(){try{localStorage.setItem(DONE,'1')}catch(e){}
+ if(root){root.classList.remove('on');setTimeout(function(){root.remove();root=null},450)}back();tab('notes')}
+function render(){
+ var st=steps[cur];
+ if(st.act)try{st.act()}catch(e){}
+ root.className='on'+(st.hero?' hero':'');root.dir=en()?'ltr':'rtl';
+ var card=root.querySelector('.ob-card');
+ card.innerHTML='<div class="stagger"><div class="ob-scene">'+scene(st.k)+'</div>'+
+ '<h2>'+(en()?st.t[1]:st.t[0])+'</h2><p>'+(en()?st.p[1]:st.p[0])+'</p>'+
+ '<div class="ob-dots">'+steps.map(function(_,i){return '<i class="'+(i===cur?'on':'')+'"></i>'}).join('')+'</div>'+
+ '<div class="ob-row">'+(cur>0?'<button class="ob-back" aria-label="back">‹</button>':'')+
+ '<button class="ob-skip">'+L('تخطي','Skip')+'</button>'+
+ '<button class="ob-next">'+(cur===steps.length-1?L('ابدأ الاستكشاف','Start exploring'):L('التالي','Next'))+'</button></div></div>';
+ card.querySelector('.ob-skip').onclick=finish;
+ card.querySelector('.ob-next').onclick=function(){if(cur>=steps.length-1)finish();else{cur++;render()}};
+ var bk=card.querySelector('.ob-back');if(bk)bk.onclick=function(){cur--;render()};
+ setTimeout(function(){placeRing(st)},st.act?750:60);
+}
+function placeRing(st){
+ var ring=root.querySelector('.ob-ring');
+ if(!st.sel){ring.style.opacity='0';return}
+ var el=document.querySelector(st.sel);
+ if(!el){ring.style.opacity='0';return}
+ var r=el.getBoundingClientRect(),pad=8;
+ ring.style.left=(r.left-pad)+'px';ring.style.top=(r.top-pad)+'px';
+ ring.style.width=(r.width+pad*2)+'px';ring.style.height=(r.height+pad*2)+'px';
+ ring.style.opacity='1';
+}
+function startTour(replay){
+ if(root)return;cur=0;
+ root=document.createElement('div');root.id='ob';
+ root.innerHTML='<div class="ob-dim"></div><div class="ob-ring"></div><div class="ob-card" role="dialog" aria-modal="true"></div>';
+ document.body.appendChild(root);
+ requestAnimationFrame(function(){render()});
+}
+
+function androidVer(){
+ var m=/Android (\d+(?:\.\d+)?)/.exec(navigator.userAgent||'');
+ return m?parseFloat(m[1]):null;
+}
+function showAndroidWarn(next){
+ var en=document.documentElement.lang==='en';
+ var v=androidVer();
+ var old=v!==null&&v<13;
+ var root=document.createElement('div');root.id='aw';
+ var verTxt=v!==null?(en?'Detected: Android '+v:'تم اكتشاف: أندرويد '+v)
+                    :(en?'Android version could not be detected':'تعذّر اكتشاف نسخة أندرويد');
+ var msg=old?(en?'The app may be very heavy on your Android version. Turn on power saving for a smoother experience.'
+                 :'قد يكون التطبيق ثقيلًا جدًا على نظام الأندرويد الخاص بك.. فعّل توفير الطاقة لتجربة أخف وأسلس.')
+            :(en?'The app may be heavy on your device. Turn on power saving if it feels slow.'
+                 :'قد يكون التطبيق ثقيلًا على جهازك، فعّل توفير الطاقة إذا حسّيت بثقل.');
+ root.innerHTML='<div class="aw-dim"></div><div class="aw-card" role="dialog" aria-modal="true">'
+  +'<div class="aw-ic">⚠️</div><h2>'+(en?'Before you start':'قبل ما تبدأ')+'</h2>'
+  +'<p class="aw-ver">'+verTxt+'</p><p>'+msg+'</p>'
+  +'<div class="aw-row"><div><b>'+(en?'Power saving':'توفير الطاقة')+'</b><small>'
+  +(en?'Lighter effects, smoother on older phones':'تأثيرات أخف وأسلس على الجوالات القديمة')+'</small></div>'
+  +'<button class="sw" type="button" role="switch" id="awSw" aria-checked="false" aria-label="'+(en?'Power saving':'توفير الطاقة')+'"></button></div>'
+  +'<button class="aw-go" type="button">'+(en?'Continue':'متابعة')+'</button>'
+  +'<button class="aw-skip" type="button">'+(en?'Skip':'تخطي')+'</button></div>';
+ document.body.appendChild(root);
+ var sw=root.querySelector('#awSw');
+ function syncSw(){var on=document.documentElement.classList.contains('power-saving');
+   sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on?'true':'false')}
+ syncSw();
+ if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+   navigator.userAgentData.getHighEntropyValues(['platform','platformVersion']).then(function(d){
+     if(d&&/android/i.test(d.platform||'')&&d.platformVersion){
+       var pv=parseFloat(d.platformVersion);
+       if(!isNaN(pv)){v=pv;old=v<13;
+         root.querySelector('.aw-ver').textContent=en?'Detected: Android '+pv:'تم اكتشاف: أندرويد '+pv;
+         if(old)root.querySelectorAll('p')[1].textContent=en?'The app may be very heavy on your Android version. Turn on power saving for a smoother experience.':'قد يكون التطبيق ثقيلًا جدًا على نظام الأندرويد الخاص بك.. فعّل توفير الطاقة لتجربة أخف وأسلس.';}
+     }}).catch(function(){});
+ }
+ sw.addEventListener('click',function(){
+   var btn=document.getElementById('perfSave');
+   if(!btn){var pr=document.getElementById('perfRow');if(pr)pr.click();
+     btn=document.getElementById('perfSave');}
+   if(btn)btn.click();
+   var back=document.getElementById('perfBack');
+   if(back&&document.getElementById('pPerf').classList.contains('show'))back.click();
+   setTimeout(syncSw,120);
+ });
+ function finish(){try{localStorage.setItem('inote-android-warn-v1','1')}catch(e){}
+   root.remove();if(next)next();}
+ root.querySelector('.aw-go').addEventListener('click',finish);
+ root.querySelector('.aw-skip').addEventListener('click',finish);
+}
+window.__inoteTour=startTour;
+function init(){
+ var done=false,warned=false;try{done=!!localStorage.getItem(DONE);warned=!!localStorage.getItem('inote-android-warn-v1')}catch(e){}
+ if(!done||!warned){var tries=0;var iv=setInterval(function(){tries++;
+   var wl=document.getElementById('wl');
+   if((!wl||!wl.classList.contains('on'))||tries>240){clearInterval(iv);
+     if(!warned)showAndroidWarn(done?null:function(){startTour(false)});
+     else startTour(false)}},250)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body></html>

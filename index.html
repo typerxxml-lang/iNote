@@ -8465,8 +8465,14 @@ function wgPairNow(manual){
     var payload={v:1,linkedAt:Date.now(),
       account:u?{email:u.email||'',name:u.displayName||'',uid:u.uid||''}:null,
       appearance:wgAppearance(),data:wgData()};
-    var url='inote-widgets://pair?data='+wgB64u(JSON.stringify(payload));
-    try{toast(wgT('جارٍ ربط الودجات بحسابك…','Linking widgets to your account…'))}catch(e){}
+    var code=wgB64u(JSON.stringify(payload));
+    var url='inote-widgets://pair?data='+code;
+    try{var clip='INOTE-WIDGET-LINK:'+code;
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(clip);
+      var ta=document.createElement('textarea');ta.value=clip;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();
+    }catch(e){}
+    try{toast(wgT('نُسخ رابط الربط — إذا ما اكتمل، الصقه في إعدادات الودجات','Link copied — if it does not complete, paste it in widget settings'))}catch(e){}
     setTimeout(function(){try{var a=document.createElement('a');a.href=url;a.style.display='none';
       document.body.appendChild(a);a.click();setTimeout(function(){try{location.href=url}catch(e){}},500)}catch(e){
       try{location.href=url}catch(_){}}},350);

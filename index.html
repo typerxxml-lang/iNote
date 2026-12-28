@@ -8442,6 +8442,40 @@ function wgSync(force){
 }
 function wgSyncSoon(ms){clearTimeout(wgSyncT);wgSyncT=setTimeout(function(){wgSync(false)},ms==null?700:ms)}
 window.__inoteWidgetSync=function(){return wgSync(true)};
+/* Account link for widgets companion: user is already signed in HERE in
+   iNote, so one tap sends appearance+data back to the companion app.
+   No second password anywhere. */
+function wgB64u(str){
+  var b=btoa(unescape(encodeURIComponent(str)));
+  return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function wgPairNow(manual){
+  try{
+    var u=null;
+    try{u=window.glAuth&&window.glAuth.auth&&window.glAuth.auth.currentUser}catch(e){}
+    var payload={v:1,linkedAt:Date.now(),
+      account:u?{email:u.email||'',name:u.displayName||'',uid:u.uid||''}:null,
+      appearance:wgAppearance(),data:wgData()};
+    var url='inote-widgets://pair?data='+wgB64u(JSON.stringify(payload));
+    try{toast(wgT('جارٍ ربط الودجات بحسابك…','Linking widgets to your account…'))}catch(e){}
+    setTimeout(function(){try{location.href=url}catch(e){}},350);
+    return true;
+  }catch(e){return false}
+}
+window.__inoteWidgetPair=wgPairNow;
+(function(){
+  try{
+    if(!/[?&]widgetPair=1/.test(location.search))return;
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var u=null;
+      try{u=window.glAuth&&window.glAuth.auth&&window.glAuth.auth.currentUser}catch(e){}
+      if(u||tries>=24){clearInterval(iv);wgPairNow(false)}
+    },600);
+  }catch(e){}
+})();
+
 /* guide: new 9.600.60 widgets section (AR/EN), inserted once */
 (function(){
   try{
@@ -8537,6 +8571,12 @@ function wgRenderPage(){
         '<input type="range" id="wgAlpha" min="0" max="100" step="1" value="'+transp+'" aria-label="'+wgT('شفافية خلفية الويدجت','Widget background transparency')+'">'+
         '<span class="wg-alpha-val" id="wgAlphaVal">'+transp+'%</span></div>'+
     '</div>'+
+    '<div class="sec">'+wgT('ربط الودجات بحسابك','Link widgets to your account')+'</div><div class="card">'+
+      '<div class="row st act" id="wgPairBtn"><div class="sl"><span>'+
+        wgT('اربط ودجات الشاشة الرئيسية','Link home-screen widgets')+'</span><small>'+
+        wgT('ضغطة واحدة من حسابك هنا، بدون تسجيل دخول ثاني. الودجات تشتغل حتى بدون ربط.',
+            'One tap from your account here — no second sign-in. Widgets work even unlinked.')+
+        '</small></div></div></div>'+
     '<div class="sec">'+wgT('وش يعرض الويدجت؟','What the widget shows')+'</div><div class="card">'+
       '<div class="row st"><div class="sl"><span>'+wgT('ملاحظاتك المثبتة ومهام اليوم وأقرب تذكير','Your pinned notes, today’s tasks and next reminder')+'</span><small>'+
         wgT('الملاحظات المقفلة برقم سري ما تظهر أبدًا. اضغط أي عنصر بالويدجت ويفتح لك مكانه داخل iNote مباشرة.',
@@ -8545,6 +8585,7 @@ function wgRenderPage(){
     '<p class="wg-note">'+wgT('لإضافة الويدجت: اضغط مطولًا على الشاشة الرئيسية، اختر «الودجات»، ثم iNote. أي تغيير هنا ينعكس على الويدجت فورًا.',
       'To add the widget: long-press your home screen, choose Widgets, then iNote. Changes here apply to the widget instantly.')+'</p>';
   wgPaintPage();
+  var pb=$('wgPairBtn');if(pb)pb.addEventListener('click',function(){wgPairNow(true)});
   qa('[data-wgmode]',wgPage).forEach(function(b){b.addEventListener('click',function(){
     wgState.mode=b.dataset.wgmode;wgCommit();
   })});

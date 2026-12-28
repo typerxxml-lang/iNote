@@ -1768,7 +1768,7 @@ trash=trash.filter(function(x){var ok=Date.now()-x.del<(parseInt(((store.get('lg
 var saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){store.set('lg-notes-v1',notes);store.set('lg-trash-v1',trash)},250)}
 var cfg=Object.assign({theme:'auto',refract:true,gb:18,gt:70,motion:true,size:1,accent:'yellow',preview:true,showFolder:true,groups:true,view:'grid',haptics:true,spell:true,showStats:true,liquidIOS27:false,smooth:false,ikb:true,font:'plex',lh:'1.75',dir:'rtl',trashDays:'30'},store.get('lg-cfg-v1',{}));
-var INOTE_VER='9.600.50';
+var INOTE_VER='9.600.60';
 var S={tab:null,sort:'date',q:'',folder:'all',open:null};
 var byId=function(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i]};
 /* archived notes stay in `notes` (flag n.archived) so sync, export and import keep working; every normal list uses live() */
@@ -2194,9 +2194,9 @@ function sqAll(){SQCAP.forEach(function(c){qa(c[0]).forEach(function(el){
 var sqT=0;function sqSoon(){if(!sqT)sqT=requestAnimationFrame(function(){sqT=0;sqAll()})}
 /* ---------- legal ---------- */
 var DOCS={
-privacy:['سياسة الخصوصية','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.50</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
-terms:['بنود الاستخدام','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.50</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
-var APP_VER='9.600.50';
+privacy:['سياسة الخصوصية','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.60</p><h3>مقدمة</h3><p>iNote تطبيق ملاحظات يعمل داخل متصفحك. يمكنك استخدامه بدون حساب فتبقى ملاحظاتك على جهازك فقط، أو بحساب قوقل (اختياري) لمزامنة ملاحظاتك ومرفقاتها بين أجهزتك. نحترم خصوصيتك ولا نبيع بياناتك.</p><h3>ما الذي يُخزَّن؟</h3><p>ملاحظاتك ومجلداتك والصور والملفات التي ترفقها وإعداداتك تُحفظ على جهازك داخل مساحة التخزين الخاصة بالمتصفح (LocalStorage وIndexedDB). بدون حساب لا يُرسل أي شيء إلى أي خادم. وإذا سجّلت الدخول بحساب قوقل فإن نص ملاحظاتك ومجلداتك يُحفظ في حسابك (عبر خدمة Google Firebase) ويظهر لك على كل أجهزتك، وكذلك تُرفع الصور والملفات المرفقة (حتى 30 ميجابايت للملف الواحد) وتنزل تلقائيًا على بقية أجهزتك. وإعداداتك (المظهر واللون والخط واللغة ووضع Liquid Glass والضبابية والشفافية) تُحفظ أيضًا في حسابك لتظهر لك على كل أجهزتك.</p><h3>تسجيل الدخول بحساب قوقل</h3><p>عند تسجيل الدخول نستلم من قوقل عبر خدمة Firebase Authentication اسمك وبريدك وصورتك ومعرّف حسابك فقط، ولا نطّلع على كلمة سرك أبدًا لأن قوقل هي من تتولى التحقق. وإذا غيّرت اسمك أو صورتك من داخل التطبيق فتُحفظ نسخة منهما في حسابك أيضًا لتظهرا لك على أجهزتك. لا نستخدم هذه البيانات لغير تسجيل الدخول والمزامنة، ولا نبيعها ولا نشاركها مع أي طرف. النسخة المتزامنة مرتبطة بحسابك ولا يصل إليها حساب آخر وفق قواعد الأمان المضبوطة، ولا نقرأها، لكنها غير مشفّرة من الطرف إلى الطرف، أي إن مدير قاعدة البيانات يملك تقنيًا صلاحية الوصول إليها. عند حذف ملاحظة نهائيًا من التطبيق يُحذف نصها ومرفقاتها المرفوعة من نسخة الحساب أيضًا. يمكنك استخدام التطبيق بدون حساب في أي وقت، وإدارة أو إلغاء ربط التطبيق بحسابك من إعدادات حساب قوقل.</p><h3>ما الذي لا نفعله؟</h3><p>لا نستخدم أدوات تحليل أو تتبّع ولا إعلانات، ولا نبيع بياناتك ولا نشاركها مع أي طرف.</p><h3>الاستضافة</h3><p>يُقدَّم التطبيق كملفات ثابتة عبر Cloudflare، وقد تسجّل الاستضافة بيانات تقنية عامة عن الطلبات (مثل عنوان IP) وفق سياستها الخاصة، وتخضع بيانات تسجيل الدخول لسياسة قوقل وFirebase، ولا علاقة لذلك بمحتوى ملاحظاتك.</p><h3>الحذف والنسخ الاحتياطي</h3><p>مسح بيانات الموقع أو إلغاء تثبيت التطبيق قد يحذف ملاحظاتك نهائيًا. يُنصح بالتصدير الدوري من الإعدادات، علمًا أن النسخة الاحتياطية الكاملة وتصدير الملاحظة بصيغة JSON يشملان المرفقات كاملة، بما فيها حزم ZIP ومحتوياتها.</p><p>الصور والملفات المرفقة تُخزَّن على جهازك، ومع تسجيل الدخول تُحفظ نسخة منها في حسابك أيضًا، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ومن حسابك ولا تبقى لها نسخة. وإن كان المرفق نفسه مستخدمًا في ملاحظة أخرى فتبقى نسخته محفوظة لأجلها.</p><h3>الأطفال</h3><p>التطبيق لا يجمع محتوى من أي مستخدم، بمن فيهم الأطفال.</p><h3>التعديلات</h3><p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث في أعلاها.</p>'],
+terms:['بنود الاستخدام','<p>آخر تحديث: 28 ديسمبر 2026 · الإصدار 9.600.60</p><h3>القبول</h3><p>باستخدامك iNote فإنك توافق على هذه البنود. إن لم توافق فلا تستخدم التطبيق.</p><h3>الحساب</h3><p>تسجيل الدخول بحساب قوقل اختياري. أنت المسؤول عن أمان حسابك، ولا يؤثر استخدام الحساب على ملكية ملاحظاتك.</p><h3>محتواك ملكك</h3><p>كل ما تكتبه أو ترفقه يبقى ملكًا لك، وهو محفوظ على جهازك (ونسخة منه في حسابك إن سجّلت الدخول) ولا نطّلع عليه. أنت المسؤول عن محتواك.</p><h3>الاستخدام المقبول</h3><p>يُمنع استخدام التطبيق في أي نشاط مخالف للقانون، أو محاولة تعطيله أو العبث بخدمته.</p><h3>النسخ الاحتياطي</h3><p>لأن البيانات تُحفظ محليًا (وتُزامَن مع حسابك عند تسجيل الدخول بما فيها المرفقات)، فأنت المسؤول عن حفظ نسخة احتياطية. قد تُفقد البيانات عند مسح بيانات المتصفح أو تغيير الجهاز أو امتلاء مساحة التخزين.</p><h3>المرفقات</h3><p>حجم المرفقات وأنواعها غير مقيّدة من التطبيق، لكنها تعتمد على المساحة التي يسمح بها جهازك ومتصفحك. المرفقات تُحفظ على جهازك، وعند حذفها من الملاحظة تُحذف نهائيًا من جهازك ولا يمكن استرجاعها، وتشملها النسخة الاحتياطية الكاملة وتصدير الملاحظة الواحدة بصيغة JSON.</p><h3>المظهر والتأثيرات</h3><p>تأثير Liquid Glass اختياري، ويمكنك إيقافه من الإعدادات فيتحول المظهر إلى شفافية عادية مع إمكانية التحكم بالضبابية والشفافية. هذه الخيارات للتخصيص فقط ولا تؤثر على ملاحظاتك. تصميم iNote اقتباس للغة Liquid Glass وليس منتجًا من Apple ولا مرتبطًا بها.</p><h3>إخلاء الضمان</h3><p>يُقدَّم التطبيق كما هو دون أي ضمانات، ولا نتحمل مسؤولية أي فقدان للبيانات أو أضرار ناتجة عن استخدامه.</p><h3>التعديلات</h3><p>قد نعدّل هذه البنود، واستمرارك في الاستخدام يعني قبول النسخة المحدّثة.</p>']};
+var APP_VER='9.600.60';
 function aboutDoc(){
   var days=cfg.trashDays||30;
   return [L('عن هذا التطبيق','About this app'),
@@ -4370,8 +4370,8 @@ function apply(r){
 }
 new MutationObserver(function(){if(cur==='ar')return;clearTimeout(ot);ot=setTimeout(function(){apply(document.body)},30)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 /* ---- guide ---- */
-var GAR='<h3>البداية</h3><p>اضغط زر <b>+</b> في الشريط السفلي لإنشاء ملاحظة جديدة. تُحفظ ملاحظاتك تلقائيًا على جهازك وتعمل بدون إنترنت.</p><h3>كتابة وتنسيق الملاحظات</h3><p>اكتب العنوان ثم النص. يظهر شريط التنسيق أثناء الكتابة: غامق، مائل، تسطير، قوائم، اقتباس، عناوين وألوان.</p><h3>المجلدات</h3><p>من تبويب <b>المجلدات</b> نظّم ملاحظاتك في مجلدات (شخصي، العمل، أفكار…) وانقل أي ملاحظة بين المجلدات.</p><h3>التثبيت والبحث</h3><p>ثبّت الملاحظات المهمة لتبقى في الأعلى. استخدم شريط <b>البحث</b> للوصول لأي ملاحظة بسرعة.</p><h3>الأرشفة</h3><p>من قائمة الملاحظة (⋯) أو بالضغط مطولًا على أي ملاحظة اختر «أرشفة الملاحظة». تختفي من القوائم وتجدها في مجلد «الأرشيفات» أسفل المجلدات، وتقدر تلغي الأرشفة في أي وقت.</p><h3>الملاحظات المحذوفة</h3><p>تبقى الملاحظة المحذوفة في «المحذوفة مؤخرًا» ويمكنك استعادتها قبل انتهاء المدة المحددة من الإعدادات.</p><h3>الإعدادات</h3><ul><li>اللون والنمط (فاتح/داكن/تلقائي) وحجم الخط.</li><li>عرض الملاحظات: ودجات أو قائمة.</li><li>المدقق الإملائي وإحصائيات الملاحظة وخط الكتابة وتباعد الأسطر.</li><li>الاهتزاز والحركة وتأثير الزجاج.</li></ul><h3>Liquid Glass والشفافية</h3><p>من الإعدادات ← <b>الزجاج</b> ← <b>Liquid Glass</b> شغّل التأثير أو أوقفه. عند الإيقاف تتحول الأسطح إلى شفافية عادية وتقدر تتحكم بـ<b>الضبابية</b> و<b>الشفافية</b> من نفس الصفحة. وضع الشفافية لا يدعم الحركة الزنبركية. زر «الرجوع إلى الافتراضي» يعيد كل شي لوضعه الأصلي.</p><h3>اللغة واتجاه الواجهة</h3><p>من الإعدادات ← <b>اللغة</b> اختر لغتك. تتبدّل الواجهة بين اليمين لليسار واليسار لليمين بحركة سلسة تلقائيًا.</p><h3>النسخ الاحتياطي</h3><p>من قسم <b>البيانات</b> صدّر نسخة احتياطية (JSON) أو استورد نسخة سابقة.</p><h3>الحساب والمزامنة</h3><p>تسجيل الدخول بحساب قوقل اختياري لمزامنة ملاحظاتك بين أجهزتك. من الإعدادات تقدر تغيّر اسمك وصورتك، وتشغّل المزامنة التلقائية أو توقفها وتستخدم «مزامنة الآن».</p>';
-var GEN='<h3>Getting started</h3><p>Tap <b>+</b> in the bottom bar to create a note. Notes save automatically on your device and work offline.</p><h3>Writing &amp; formatting</h3><p>Type a title, then your text. The formatting bar offers bold, italic, underline, lists, quotes, headings and colors.</p><h3>Folders</h3><p>Use the <b>Folders</b> tab to organize notes (Personal, Work, Ideas…) and move notes between folders.</p><h3>Pin &amp; search</h3><p>Pin important notes to keep them on top. Use <b>Search</b> to find any note fast.</p><h3>Archive</h3><p>Open a note’s menu (⋯) or press and hold any note and choose “Archive note”. It disappears from your lists and lives in the “Archives” folder at the bottom of Folders; you can unarchive it any time.</p><h3>Recently deleted</h3><p>Deleted notes stay in “Recently deleted” so you can restore them before the retention period set in Settings ends.</p><h3>Settings</h3><ul><li>Accent color, appearance (light/dark/auto) and text size.</li><li>Notes layout: widgets or list.</li><li>Spell check, note stats, font and line spacing.</li><li>Haptics, motion and glass effects.</li></ul><h3>Liquid Glass &amp; transparency</h3><p>Go to Settings → <b>Glass</b> → <b>Liquid Glass</b> to turn the effect on or off. When it is off, surfaces become plain transparency and you can adjust <b>Blur</b> and <b>Transparency</b> on the same page. Transparency mode does not support spring motion. “Reset to default” restores everything.</p><h3>Language &amp; direction</h3><p>Settings → <b>Language</b>. The interface switches between right-to-left and left-to-right with a smooth animation.</p><h3>Backup</h3><p>In <b>Data</b>, export a JSON backup or import a previous one.</p><h3>Account &amp; sync</h3><p>Google sign-in is optional and syncs your notes across devices. In Settings you can change your name and photo, and turn automatic sync on or off or use “Sync now”.</p>';
+var GAR='<h3>البداية</h3><p>اضغط زر <b>+</b> في الشريط السفلي لإنشاء ملاحظة جديدة. تُحفظ ملاحظاتك تلقائيًا على جهازك وتعمل بدون إنترنت.</p><h3>كتابة وتنسيق الملاحظات</h3><p>اكتب العنوان ثم النص. يظهر شريط التنسيق أثناء الكتابة: غامق، مائل، تسطير، قوائم، اقتباس، عناوين وألوان.</p><h3>المجلدات</h3><p>من تبويب <b>المجلدات</b> نظّم ملاحظاتك في مجلدات (شخصي، العمل، أفكار…) وانقل أي ملاحظة بين المجلدات.</p><h3>التثبيت والبحث</h3><p>ثبّت الملاحظات المهمة لتبقى في الأعلى. استخدم شريط <b>البحث</b> للوصول لأي ملاحظة بسرعة.</p><h3>الأرشفة</h3><p>من قائمة الملاحظة (⋯) أو بالضغط مطولًا على أي ملاحظة اختر «أرشفة الملاحظة». تختفي من القوائم وتجدها في مجلد «الأرشيفات» أسفل المجلدات، وتقدر تلغي الأرشفة في أي وقت.</p><h3>الملاحظات المحذوفة</h3><p>تبقى الملاحظة المحذوفة في «المحذوفة مؤخرًا» ويمكنك استعادتها قبل انتهاء المدة المحددة من الإعدادات.</p><h3>الإعدادات</h3><ul><li>اللون والنمط (فاتح/داكن/تلقائي) وحجم الخط.</li><li>عرض الملاحظات: ودجات أو قائمة.</li><li>المدقق الإملائي وإحصائيات الملاحظة وخط الكتابة وتباعد الأسطر.</li><li>الاهتزاز والحركة وتأثير الزجاج.</li></ul><h3>Liquid Glass والشفافية</h3><p>من الإعدادات ← <b>الزجاج</b> ← <b>Liquid Glass</b> شغّل التأثير أو أوقفه. عند الإيقاف تتحول الأسطح إلى شفافية عادية وتقدر تتحكم بـ<b>الضبابية</b> و<b>الشفافية</b> من نفس الصفحة. وضع الشفافية لا يدعم الحركة الزنبركية. زر «الرجوع إلى الافتراضي» يعيد كل شي لوضعه الأصلي.</p><h3>اللغة واتجاه الواجهة</h3><p>من الإعدادات ← <b>اللغة</b> اختر لغتك. تتبدّل الواجهة بين اليمين لليسار واليسار لليمين بحركة سلسة تلقائيًا.</p><h3>النسخ الاحتياطي</h3><p>من قسم <b>البيانات</b> صدّر نسخة احتياطية (JSON) أو استورد نسخة سابقة.</p><h3>الحساب والمزامنة</h3><p>تسجيل الدخول بحساب قوقل اختياري لمزامنة ملاحظاتك بين أجهزتك. من الإعدادات تقدر تغيّر اسمك وصورتك، وتشغّل المزامنة التلقائية أو توقفها وتستخدم «مزامنة الآن».</p><h3>الويدجت</h3><p>من <b>الإعدادات ← الويدجت ← مظهر الويدجت</b> خصّص ويدجت الشاشة الرئيسية: <b>شفاف</b> أو <b>لون مخصص</b> أو <b>يتبع لون التطبيق</b>، مع منزلق شفافية ومعاينة حيّة. يعرض الويدجت ملاحظاتك المثبتة ومهام اليوم وأقرب تذكير، والملاحظات المقفلة برقم سري ما تظهر فيه أبدًا. اضغط أي عنصر فيه ويفتح مكانه داخل iNote مباشرة.</p>';
+var GEN='<h3>Getting started</h3><p>Tap <b>+</b> in the bottom bar to create a note. Notes save automatically on your device and work offline.</p><h3>Writing &amp; formatting</h3><p>Type a title, then your text. The formatting bar offers bold, italic, underline, lists, quotes, headings and colors.</p><h3>Folders</h3><p>Use the <b>Folders</b> tab to organize notes (Personal, Work, Ideas…) and move notes between folders.</p><h3>Pin &amp; search</h3><p>Pin important notes to keep them on top. Use <b>Search</b> to find any note fast.</p><h3>Archive</h3><p>Open a note’s menu (⋯) or press and hold any note and choose “Archive note”. It disappears from your lists and lives in the “Archives” folder at the bottom of Folders; you can unarchive it any time.</p><h3>Recently deleted</h3><p>Deleted notes stay in “Recently deleted” so you can restore them before the retention period set in Settings ends.</p><h3>Settings</h3><ul><li>Accent color, appearance (light/dark/auto) and text size.</li><li>Notes layout: widgets or list.</li><li>Spell check, note stats, font and line spacing.</li><li>Haptics, motion and glass effects.</li></ul><h3>Liquid Glass &amp; transparency</h3><p>Go to Settings → <b>Glass</b> → <b>Liquid Glass</b> to turn the effect on or off. When it is off, surfaces become plain transparency and you can adjust <b>Blur</b> and <b>Transparency</b> on the same page. Transparency mode does not support spring motion. “Reset to default” restores everything.</p><h3>Language &amp; direction</h3><p>Settings → <b>Language</b>. The interface switches between right-to-left and left-to-right with a smooth animation.</p><h3>Backup</h3><p>In <b>Data</b>, export a JSON backup or import a previous one.</p><h3>Account &amp; sync</h3><p>Google sign-in is optional and syncs your notes across devices. In Settings you can change your name and photo, and turn automatic sync on or off or use “Sync now”.</p><h3>Widgets</h3><p>In <b>Settings → Widgets → Widget appearance</b> customize the home-screen widget: <b>Transparent</b>, <b>Custom color</b> or <b>Follow app color</b>, with a transparency slider and live preview. The widget shows your pinned notes, today’s tasks and next reminder; PIN-locked notes never appear. Tap anything in it to land right there in iNote.</p>';
 function guide(c){return [c==='ar'?'دليل الاستخدام':TRN('دليل الاستخدام',c),c==='ar'?GAR:'<div dir="'+(c==='ur'?'rtl':'ltr')+'">'+GEN+'</div>']}
 /* ---- language + smooth direction ---- */
 function fixDir(rtl){
@@ -8245,7 +8245,7 @@ try{
       GD.en.body=GD.en.body.replace('version <code>9.600.00</code>','version <code>9.600.50</code>')
         .replace('<h2>New in 9.600.00</h2>',NEW50_EN+'<h2>New in 9.600.00</h2>');
     }
-    if(!store.get('lg-intro-v960050',0)){
+    if(typeof GD!=='undefined'&&GD.ar&&GD.en&&!store.get('lg-intro-v960050',0)){
       store.set('lg-intro-v960050',1);
       var gch=false;
       notes.forEach(function(n){
@@ -8300,14 +8300,430 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init96);else i
 /* exposed for the test harness */
 window.__v96={nextOccurrence:nextOccurrence,parseTags:parseTags,filterNotes:filterNotes,
   extractLinks:extractLinks,backlinksOf:backlinksOf,taskMetas:taskMetas,
-  mdFromHTML:mdFromHTML,docxXML:docxXML,overdueList:overdueList,version:'9.600.50',
+  mdFromHTML:mdFromHTML,docxXML:docxXML,overdueList:overdueList,version:'9.600.60',
   openNote:openNote,leaveNote:leaveNote,renderSettings:renderSettings,makeZip:makeZip,
   serialize:serialize,exportMD:exportMD,exportDOCX:exportDOCX,calendarSheet:calendarSheet,
   overdueSheet:overdueSheet,openSheet:openSheet,closeSheet:closeSheet,paintTagRow:paintTagRow,
   tagsDialog:tagsDialog,hideTbar:hideTbar,forceMenuAbove:forceMenuAbove,applyA11y:applyA11y,
   linkPillOn:function(){return !!(linkPill&&linkPill.classList.contains('on'))},
   notes:function(){return notes}};
-try{console.log('iNote 9.600.50 ready')}catch(e){}
+try{console.log('iNote 9.600.60 ready')}catch(e){}
+})();
+
+/* ===== 9.600.60: home-screen widgets + deep links =====
+   Additive patch in the app's own style. The Liquid Glass refraction
+   engine, the bottom bar and the iOS 27 option are NOT touched.
+   Native bridge (Android wrapper injects window.INoteAndroid):
+     INoteAndroid.setWidgetAppearance(jsonString)
+     INoteAndroid.setWidgetData(jsonString)
+   Web exposes for native:
+     window.__inoteWidgetSync()  -> resend appearance + data, returns payload
+     window.__inoteOpen(target,id) -> deep link, target in
+       new|calendar|tasks|search|reminder|note   (note takes id)
+   URL form: ?open=new|calendar|tasks|search|reminder|note&id=<noteId>
+   PIN-locked notes are excluded from widget data entirely. */
+(function(){
+'use strict';
+var WG_KEY='inote-widget-appearance-v1';
+var WG_ACCENTS=[['mono','#000000','أسود / أبيض','Black / White'],['green','#34C759','أخضر','Green'],
+ ['red','#FF3B30','أحمر','Red'],['blue','#5AC8FA','أزرق فاتح','Light blue'],['yellow','#FFD60A','أصفر','Yellow'],
+ ['purple','#AF52DE','بنفسجي','Purple'],['orange','#FF9500','برتقالي','Orange']];
+function wgEn(){return document.documentElement.lang==='en'}
+function wgT(a,b){return wgEn()?b:a}
+function wgDark(){
+  var t=root.getAttribute('data-theme');
+  if(t==='dark')return true;if(t==='light')return false;
+  return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function wgHex(c){
+  c=String(c||'').trim();
+  var m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if(m){var h=m[1];if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return '#'+h.toUpperCase()}
+  m=c.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if(m)return '#'+[m[1],m[2],m[3]].map(function(v){return ('0'+(+v).toString(16)).slice(-2)}).join('').toUpperCase();
+  return null;
+}
+function wgVar(n,fb){try{return wgHex(getComputedStyle(root).getPropertyValue(n))||fb}catch(e){return fb}}
+function wgRgb(hex){var h=wgHex(hex)||'#000000';return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function wgLum(hex){var c=wgRgb(hex).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+  return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+var wgState=(function(){
+  var d={mode:'theme',color:'#FFD60A',alpha:.92},s=null;
+  try{s=JSON.parse(localStorage.getItem(WG_KEY)||'null')}catch(e){}
+  if(s&&typeof s==='object'){
+    if(['transparent','custom','theme'].indexOf(s.mode)>-1)d.mode=s.mode;
+    if(wgHex(s.color))d.color=wgHex(s.color);
+    if(isFinite(+s.alpha))d.alpha=Math.max(0,Math.min(1,+s.alpha));
+  }
+  return d;
+})();
+function wgAppearance(){
+  var dark=wgDark(),themeColor=wgVar('--bg',dark?'#000000':'#F2F2F2'),accent=wgVar('--acc','#FFD60A');
+  var bg=wgState.mode==='transparent'?'transparent':(wgState.mode==='custom'?wgState.color:themeColor);
+  var alpha=wgState.mode==='transparent'?0:wgState.alpha;
+  var fg;
+  if(wgState.mode==='transparent')fg='#FFFFFF';
+  else{
+    /* blend the surface over a mid wallpaper tone, then pick readable text */
+    var c=wgRgb(bg),w=[38,40,58],bl=c.map(function(v,i){return Math.round(v*alpha+w[i]*(1-alpha))});
+    var blHex='#'+bl.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('');
+    fg=wgLum(blHex)>.42?'#000000':'#FFFFFF';
+  }
+  return {mode:wgState.mode,color:wgState.color,alpha:alpha,themeColor:themeColor,accent:accent,
+    dark:dark,lang:wgEn()?'en':'ar',background:bg,foreground:fg,version:'9.600.60'};
+}
+function wgSaveAppearance(){
+  try{localStorage.setItem(WG_KEY,JSON.stringify({mode:wgState.mode,color:wgState.color,alpha:wgState.alpha,
+    themeColor:wgVar('--bg','#F2F2F2'),accent:wgVar('--acc','#FFD60A'),dark:wgDark()}))}catch(e){}
+}
+function wgDayKey(t){var d=new Date(t),p=function(x){return (x<10?'0':'')+x};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function wgSnippet(n){
+  var t=plainBody(n.body).replace(/\s+/g,' ').trim();
+  return t.length>110?t.slice(0,110)+'…':t;
+}
+function wgData(){
+  var now=Date.now(),today=wgDayKey(now);
+  var liveNotes=notes.filter(function(n){return n&&!n.archived&&!n.parent&&!n.lock&&!n.guide});
+  var pinned=liveNotes.filter(function(n){return n.pinned})
+    .sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,8)
+    .map(function(n){return {id:n.id,title:String(n.title||'').trim()||wgT('ملاحظة بدون عنوان','Untitled note'),
+      subtitle:wgSnippet(n),updated:n.ts||n.created||now}});
+  var tasks=[];
+  liveNotes.forEach(function(n){
+    if(!n.body||n.body.indexOf('class="task"')<0)return;
+    var d=document.createElement('div');d.innerHTML=n.body;
+    qa('.task',d).forEach(function(t){
+      var due=t.getAttribute('data-due');if(!due||due>today)return;
+      var cb=t.querySelector('input[type=checkbox]'),done=!!(cb&&(cb.hasAttribute('checked')||cb.checked));
+      if(done&&due<today)return;
+      var clone=t.cloneNode(true);
+      qa('.v96-tmeta,.att-blk,input',clone).forEach(function(x){x.remove()});
+      var title=(clone.textContent||'').replace(/\s+/g,' ').trim();if(!title)return;
+      tasks.push({title:title,done:done,time:new Date(due+'T09:00:00').getTime(),due:due,noteId:n.id});
+    });
+  });
+  tasks.sort(function(a,b){return (a.done-b.done)||(a.time-b.time)});tasks=tasks.slice(0,12);
+  var next=null;
+  liveNotes.forEach(function(n){
+    var r=n.rem;if(!r||r.ack||!r.at)return;
+    var at=r.at;
+    if(at<=now&&r.repeat&&window.__v96&&__v96.nextOccurrence)at=__v96.nextOccurrence(at,r.repeat,now);
+    if(at<=now)return;
+    if(!next||at<next.ts)next={id:n.id,noteId:n.id,
+      title:String(n.title||'').trim()||String(r.desc||'').trim()||wgT('تذكير','Reminder'),
+      desc:String(r.desc||''),ts:at};
+  });
+  var ap=wgAppearance();
+  return {version:'9.600.60',lang:ap.lang,dark:ap.dark,accent:ap.accent,themeColor:ap.themeColor,
+    appearance:ap,pinned:pinned,tasks:tasks,nextReminder:next,generatedAt:now};
+}
+var wgLastA='',wgLastD='',wgSyncT=0;
+function wgBridge(){try{return window.INoteAndroid||null}catch(e){return null}}
+function wgSync(force){
+  var ap=wgAppearance(),data=wgData(),b=wgBridge(),sent=false;
+  if(b){
+    var ja=JSON.stringify(ap),jd=JSON.stringify(data),jdHash=JSON.stringify(Object.assign({},data,{generatedAt:0}));
+    try{
+      if(typeof b.setWidgetAppearance==='function'&&(force||ja!==wgLastA)){b.setWidgetAppearance(ja);wgLastA=ja;sent=true}
+      if(typeof b.setWidgetData==='function'&&(force||jdHash!==wgLastD)){b.setWidgetData(jd);wgLastD=jdHash;sent=true}
+    }catch(e){wgLastA='';wgLastD=''}
+  }
+  return {appearance:ap,data:data,sent:sent};
+}
+function wgSyncSoon(ms){clearTimeout(wgSyncT);wgSyncT=setTimeout(function(){wgSync(false)},ms==null?700:ms)}
+window.__inoteWidgetSync=function(){return wgSync(true)};
+/* guide: new 9.600.60 widgets section (AR/EN), inserted once */
+(function(){
+  try{
+    if(store.get('lg-intro-v960060',0))return;
+    var AR='<h2 data-guide-9660="1">الجديد في 9.600.60</h2>'+
+    '<blockquote>ويدجت للشاشة الرئيسية يفتح لك iNote على المكان الصحيح مباشرة.</blockquote><ul>'+
+    '<li><b>ويدجت الشاشة الرئيسية</b>: يعرض ملاحظاتك المثبتة ومهام اليوم وأقرب تذكير، والملاحظات المقفلة برقم سري ما تظهر فيه أبدًا.</li>'+
+    '<li><b>مظهر الويدجت من الإعدادات</b>: شفاف فوق خلفيتك، أو لون مخصص من ألوان التطبيق أو أي لون، أو يتبع لون التطبيق — مع منزلق شفافية ومعاينة حيّة.</li>'+
+    '<li><b>ضغطة وتوصل</b>: أزرار الويدجت تفتح ملاحظة جديدة أو البحث أو التقويم أو المهام أو التذكيرات أو الملاحظة نفسها، بدخول حركي ناعم يحترم توفير الطاقة.</li></ul>'+
+    '<h2>الويدجت</h2><div>لإضافة الويدجت اضغط مطولًا على الشاشة الرئيسية في أندرويد، اختر <b>الودجات</b> ثم <b>iNote</b>. من <b>الإعدادات ← الويدجت ← مظهر الويدجت</b> اختر الخلفية: <b>شفاف</b> يذوب فوق خلفية جوالك، <b>لون مخصص</b> من ألوان التطبيق أو دائرة الألوان، أو <b>يتبع لون التطبيق</b> فيتغير مع ثيمك ولونك تلقائيًا، وحرّك منزلق <b>الشفافية</b> وشوف المعاينة الحيّة تتحدث لحظيًا. الويدجت يعرض المثبتة ومهام اليوم (المستحقة اليوم أو المتأخرة) وأقرب تذكير قادم، ويتحدث تلقائيًا مع تغييراتك. الملاحظات المقفلة برقم سري مستبعدة تمامًا من الويدجت، عنوانًا ونصًا.</div>';
+    var EN='<h2 data-guide-9660="1">New in 9.600.60</h2>'+
+    '<blockquote>A home-screen widget that opens iNote exactly where you tapped.</blockquote><ul>'+
+    '<li><b>Home-screen widget</b>: shows your pinned notes, today’s tasks and next reminder — PIN-locked notes never appear in it.</li>'+
+    '<li><b>Widget appearance in Settings</b>: transparent over your wallpaper, a custom color from the app accents or any color, or follow the app color — with a transparency slider and live preview.</li>'+
+    '<li><b>Tap and land</b>: widget buttons open a new note, search, calendar, tasks, reminders or the note itself, with a smooth motion entrance that respects power saving.</li></ul>'+
+    '<h2>Widgets</h2><div>To add the widget, long-press your Android home screen, choose <b>Widgets</b>, then <b>iNote</b>. In <b>Settings → Widgets → Widget appearance</b> pick the background: <b>Transparent</b> melts into your wallpaper, <b>Custom color</b> uses the app accents or the color circle, or <b>Follow app color</b> tracks your theme and accent automatically. Move the <b>Transparency</b> slider and watch the live preview update instantly. The widget shows pinned notes, today’s tasks (due today or overdue) and your next reminder, and refreshes as your data changes. PIN-locked notes are excluded entirely, title and body.</div>';
+    var ch=false;
+    notes.forEach(function(n){
+      if(!n||n.lock||typeof n.body!=='string')return;
+      var l=(n.guide==='en'||n.title==='Complete iNote Guide'||/Complete iNote Guide/.test(n.title||''))?'en':
+            (n.guide==='ar'||n.title==='دليل iNote الشامل')?'ar':null;
+      if(!l||n.body.indexOf('data-guide-9660')>-1)return;
+      var sec=(l==='en'?EN:AR);
+      n.body=n.body.replace(/الإصدار (<code>)?9\.600\.50/g,'الإصدار $19.600.60')
+                   .replace(/version (<code>)?9\.600\.50/g,'version $19.600.60');
+      var anchor=(l==='en'?'<h2>New in 9.600.50</h2>':'<h2>الجديد في 9.600.50</h2>');
+      var anchor2=(l==='en'?'<h2>New in 9.600.00</h2>':'<h2>الجديد في 9.600.00</h2>');
+      if(n.body.indexOf(anchor)>-1)n.body=n.body.replace(anchor,sec+anchor);
+      else if(n.body.indexOf(anchor2)>-1)n.body=n.body.replace(anchor2,sec+anchor2);
+      else n.body=sec+n.body;
+      n.guide=l;n.ts=Date.now();ch=true;
+    });
+    store.set('lg-intro-v960060',1);
+    if(ch){store.set('lg-notes-v1',notes);try{save();renderAll()}catch(e){}}
+  }catch(e){}
+})();
+
+
+/* ---------- widget settings page (quotes the app settings design) ---------- */
+var wgPage=null;
+function wgBuildPage(){
+  if(wgPage&&wgPage.isConnected)return wgPage;
+  wgPage=document.createElement('section');
+  wgPage.className='page pushed';wgPage.id='pWG';
+  wgPage.innerHTML='<div class="scroll" id="wgScroll"></div><div class="edge-top"></div>'+
+    '<div class="topbar"><button class="glass btn circle" id="wgBack" type="button" aria-label="'+wgT('رجوع','Back')+'">'+
+    '<svg class="ic" style="stroke-width:2.4"><use href="#i-back"/></svg></button></div>';
+  $('app').appendChild(wgPage);
+  try{glass($('wgBack'),bo({fixed:true,fw:48,fh:48}))}catch(e){}
+  $('wgBack').addEventListener('click',function(){
+    var row=$('wgRow');pop(row&&row.isConnected?row.getBoundingClientRect():null);
+  });
+  return wgPage;
+}
+function wgPreviewHTML(){
+  var data=wgData(),p=data.pinned[0],t=data.tasks[0],r=data.nextReminder;
+  var when=r?new Intl.DateTimeFormat(wgEn()?'en-US':'ar-SA-u-ca-gregory-nu-latn',
+    {weekday:'short',hour:'numeric',minute:'2-digit'}).format(r.ts):'';
+  return '<div class="wg-stage" aria-hidden="true"><div class="wg-mock" id="wgMock">'+
+    '<div class="wg-brand"><i></i>iNote<small>'+wgT('الويدجت','Widget')+'</small></div>'+
+    '<div class="wg-pin">'+esc(p?p.title:wgT('ملاحظتك المثبتة هنا','Your pinned note here'))+'</div>'+
+    '<div class="wg-sub">'+esc(p&&p.subtitle?p.subtitle:wgT('ثبّت ملاحظة وتظهر على شاشتك الرئيسية','Pin a note and it lives on your home screen'))+'</div>'+
+    '<div class="wg-task'+(t&&t.done?' done':'')+'"><span class="wg-chk">'+(t&&t.done?'✓':'')+'</span><span>'+
+      esc(t?t.title:wgT('مهمة اليوم','Today’s task'))+'</span></div>'+
+    (r?'<div class="wg-rem">'+ic('clock')+'<span>'+esc(r.title)+' · '+esc(when)+'</span></div>':'')+
+    '<div class="wg-acts"><b class="pri">+ '+wgT('جديدة','New')+'</b><b>'+wgT('بحث','Search')+'</b><b>'+wgT('تقويم','Calendar')+'</b></div>'+
+    '</div></div>';
+}
+function wgRenderPage(){
+  wgBuildPage();
+  var modes=[['transparent',wgT('شفاف','Transparent')],['custom',wgT('لون مخصص','Custom color')],
+    ['theme',wgT('يتبع لون التطبيق','Follow app color')]];
+  var sws=WG_ACCENTS.map(function(a){
+    return '<button class="swatch" type="button" role="radio" data-wgcolor="'+a[1]+'" style="background:'+(a[0]==='mono'?'linear-gradient(135deg,#000 50%,#fff 50%)':a[1])+'" '+
+      'aria-label="'+esc(wgEn()?a[3]:a[2])+'" aria-checked="false"></button>';
+  }).join('');
+  var transp=Math.round((1-wgState.alpha)*100);
+  $('wgScroll').innerHTML='<h1 class="big">'+wgT('الويدجت','Widgets')+'</h1>'+wgPreviewHTML()+
+    '<div class="sec">'+wgT('مظهر الويدجت','Widget appearance')+'</div><div class="card">'+
+      '<div class="row st wg-segrow"><div class="sl"><span>'+wgT('الخلفية','Background')+'</span><small>'+
+        wgT('شفاف فوق خلفيتك، أو لون تختاره، أو لون التطبيق نفسه','Transparent over your wallpaper, a color you pick, or the app color itself')+'</small></div>'+
+        '<div class="seg wg-seg" role="radiogroup" aria-label="'+wgT('خلفية الويدجت','Widget background')+'"><span class="ind"></span>'+
+        modes.map(function(m){return '<button type="button" role="radio" data-wgmode="'+m[0]+'" class="'+
+          (wgState.mode===m[0]?'on':'')+'" aria-checked="'+(wgState.mode===m[0])+'">'+m[1]+'</button>'}).join('')+
+        '</div></div>'+
+      '<div class="row st wg-segrow" id="wgColorRow"><div class="sl"><span>'+wgT('اللون','Color')+'</span><small>'+
+        wgT('ألوان التطبيق، أو أي لون من الدائرة الأخيرة','App accent colors, or any color from the last circle')+'</small></div>'+
+        '<div class="wg-swatches" role="radiogroup" aria-label="'+wgT('لون الويدجت','Widget color')+'">'+sws+
+        '<label class="wg-custom" id="wgCustom" aria-label="'+wgT('لون مخصص','Custom color')+'">'+
+        '<input type="color" id="wgColorInput" value="'+wgState.color+'" aria-label="'+wgT('اختر لونًا','Pick a color')+'"></label>'+
+        '</div></div>'+
+      '<div class="row st lgsl" id="wgAlphaRow"><div class="sl" style="flex:none"><span>'+wgT('الشفافية','Transparency')+'</span></div>'+
+        '<input type="range" id="wgAlpha" min="0" max="100" step="1" value="'+transp+'" aria-label="'+wgT('شفافية خلفية الويدجت','Widget background transparency')+'">'+
+        '<span class="wg-alpha-val" id="wgAlphaVal">'+transp+'%</span></div>'+
+    '</div>'+
+    '<div class="sec">'+wgT('وش يعرض الويدجت؟','What the widget shows')+'</div><div class="card">'+
+      '<div class="row st"><div class="sl"><span>'+wgT('ملاحظاتك المثبتة ومهام اليوم وأقرب تذكير','Your pinned notes, today’s tasks and next reminder')+'</span><small>'+
+        wgT('الملاحظات المقفلة برقم سري ما تظهر أبدًا. اضغط أي عنصر بالويدجت ويفتح لك مكانه داخل iNote مباشرة.',
+            'PIN-locked notes never appear. Tap anything in the widget to land right there in iNote.')+'</small></div></div>'+
+    '</div>'+
+    '<p class="wg-note">'+wgT('لإضافة الويدجت: اضغط مطولًا على الشاشة الرئيسية، اختر «الودجات»، ثم iNote. أي تغيير هنا ينعكس على الويدجت فورًا.',
+      'To add the widget: long-press your home screen, choose Widgets, then iNote. Changes here apply to the widget instantly.')+'</p>';
+  wgPaintPage();
+  qa('[data-wgmode]',wgPage).forEach(function(b){b.addEventListener('click',function(){
+    wgState.mode=b.dataset.wgmode;wgCommit();
+  })});
+  qa('[data-wgcolor]',wgPage).forEach(function(b){b.addEventListener('click',function(){
+    wgState.color=b.dataset.wgcolor;wgState.mode='custom';wgCommit();
+  })});
+  var ci=$('wgColorInput');
+  ci.addEventListener('input',function(){wgState.color=wgHex(ci.value)||wgState.color;wgState.mode='custom';wgCommit(true)});
+  ci.addEventListener('change',function(){wgCommit()});
+  var al=$('wgAlpha');
+  al.addEventListener('input',function(){
+    wgState.alpha=Math.max(0,Math.min(1,1-(+al.value)/100));
+    $('wgAlphaVal').textContent=al.value+'%';wgCommit(true);
+  });
+  al.addEventListener('change',function(){wgCommit()});
+}
+function wgPaintPage(){
+  if(!wgPage||!wgPage.isConnected)return;
+  var ap=wgAppearance(),mock=$('wgMock');
+  if(mock){
+    var c=wgRgb(ap.background==='transparent'?'#000000':ap.background);
+    mock.style.background=ap.background==='transparent'?'transparent':
+      'rgba('+c[0]+','+c[1]+','+c[2]+','+ap.alpha+')';
+    mock.style.color=ap.foreground;
+    mock.style.textShadow=ap.background==='transparent'?'0 1px 10px rgba(0,0,0,.55)':'none';
+    mock.style.boxShadow=ap.background==='transparent'?'none':'0 18px 44px rgba(0,0,0,.35)';
+    mock.classList.toggle('wg-clear',ap.background==='transparent');
+  }
+  qa('[data-wgmode]',wgPage).forEach(function(b){
+    var on=b.dataset.wgmode===wgState.mode;
+    b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+  });
+  var preset=false;
+  qa('[data-wgcolor]',wgPage).forEach(function(b){
+    var on=wgState.mode==='custom'&&b.dataset.wgcolor.toUpperCase()===wgState.color.toUpperCase();
+    if(on)preset=true;
+    b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+  });
+  var cu=$('wgCustom');if(cu)cu.classList.toggle('on',wgState.mode==='custom'&&!preset);
+  var ci=$('wgColorInput');if(ci&&wgHex(ci.value)!==wgState.color)ci.value=wgState.color;
+  var cr=$('wgColorRow');if(cr)cr.classList.toggle('wg-dim',wgState.mode==='transparent');
+  var ar=$('wgAlphaRow');if(ar)ar.classList.toggle('wg-dim',wgState.mode==='transparent');
+  var al=$('wgAlpha');if(al)al.disabled=wgState.mode==='transparent';
+  try{layoutSegs(true)}catch(e){}
+}
+function wgCommit(light){
+  wgSaveAppearance();wgPaintPage();
+  if(light)wgSyncSoon(160);else wgSync(false);
+}
+function wgOpenPage(rect){
+  wgRenderPage();
+  push(wgPage,rect||null);
+  var sc=$('wgScroll');if(sc)sc.scrollTop=0;
+  setTimeout(function(){try{layoutSegs(false)}catch(e){}},60);
+  wgSyncSoon(300);
+}
+/* settings entry row + action, following the decorateSettings pattern */
+var _wgRenderSettings=renderSettings;
+renderSettings=function(){
+  _wgRenderSettings();
+  try{
+    var host=$('sSettings');if(!host||$('wgRow'))return;
+    var wrap=document.createElement('div');wrap.className='wg-settings';
+    wrap.innerHTML='<div class="sec">'+wgT('الويدجت','Widgets')+'</div><div class="card">'+
+      '<div class="row st act" id="wgRow" data-act="widgets">'+ic('grid')+
+      '<span style="flex:1;margin-inline-start:2px">'+wgT('مظهر الويدجت','Widget appearance')+'</span>'+ic('fwd')+'</div></div>';
+    var about=null;
+    qa('.sec',host).forEach(function(s){if(/حول|About/.test(s.textContent))about=s});
+    if(about)host.insertBefore(wrap,about);else host.appendChild(wrap);
+  }catch(e){}
+};
+var _wgDoAct=doAct;
+doAct=function(a,rect){if(a==='widgets'){wgOpenPage(rect);return}_wgDoAct(a,rect)};
+/* keep the widget fresh: data saves, theme/accent changes, visibility, period */
+var _wgSave=save;
+save=function(){_wgSave();wgSyncSoon(800)};
+var _wgApplyCfg=applyCfg;
+applyCfg=function(){_wgApplyCfg();wgSaveAppearance();wgSyncSoon(500);
+  if(wgPage&&wgPage.classList.contains('show'))wgPaintPage()};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)wgSyncSoon(250)});
+setInterval(function(){if(!document.hidden)wgSync(false)},60000);
+
+/* ---------- deep links with motion-graphics entrance ---------- */
+function wgMotionOK(){
+  return !reducedMotion()&&!cfg.perfSaved&&!root.classList.contains('power-saving')&&
+    !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function wgEntrance(host,sel){
+  if(!host||!host.animate)return;
+  if(!wgMotionOK())return;
+  var els=qa(sel,host).filter(function(e){return e.offsetHeight>0||e.offsetWidth>0}).slice(0,12);
+  els.forEach(function(el,i){
+    try{el.animate([
+      {opacity:0,transform:'translateY(30px) scale(.965)'},
+      {opacity:1,transform:'translateY(-4px) scale(1.006)',offset:.62},
+      {opacity:1,transform:'none'}
+    ],{duration:680,delay:60+i*52,easing:'cubic-bezier(.22,1.25,.36,1)',fill:'backwards'})}catch(e){}
+  });
+  try{
+    var sheen=document.createElement('div');sheen.className='wg-sheen';sheen.innerHTML='<i></i>';
+    var page=host.closest?host.closest('.page,.v96-sheet'):null;
+    (page||host).appendChild(sheen);
+    var rtl=document.documentElement.dir!=='ltr';
+    var anim=sheen.firstChild.animate([
+      {transform:'translateX('+(rtl?'240%':'-120%')+') skewX(-12deg)',opacity:0},
+      {opacity:1,offset:.25},
+      {transform:'translateX('+(rtl?'-140%':'260%')+') skewX(-12deg)',opacity:0}
+    ],{duration:900,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+    var kill=function(){sheen.remove()};
+    if(anim)anim.onfinish=kill;setTimeout(kill,1000);
+  }catch(e){}
+}
+function wgGoRoot(cb,tries){
+  tries=tries||0;
+  try{if(window.__v96&&__v96.closeSheet)__v96.closeSheet(true)}catch(e){}
+  if(stack.length<=1||tries>6){cb();return}
+  var top=stack[stack.length-1];
+  if(top===$('pNote'))leaveNote();else pop();
+  setTimeout(function(){wgGoRoot(cb,tries+1)},430);
+}
+function wgTab(name){try{setTab(name)}catch(e){}}
+function wgOpen(target,id){
+  target=String(target||'').toLowerCase();
+  if(['new','calendar','tasks','search','reminder','note'].indexOf(target)<0)return false;
+  if(target==='note'){
+    var n=byId(id);if(!n){try{toast(wgT('الملاحظة غير موجودة','Note not found'))}catch(e){}return false}
+    wgGoRoot(function(){
+      wgTab('notes');
+      setTimeout(function(){tryOpen(id);wgEntrance($('pNote'),'.scroll>*:not(.n-hr),.topbar,.nbar')},60);
+    });
+    return true;
+  }
+  wgGoRoot(function(){
+    if(target==='new'){
+      wgTab('notes');
+      setTimeout(function(){
+        var c=$('compose');
+        newNote('personal',c?c.getBoundingClientRect():null,c||null);
+        wgEntrance($('pNote'),'.scroll>*:not(.n-hr),.topbar,.nbar');
+      },60);
+    }else if(target==='calendar'){
+      wgTab('notes');
+      setTimeout(function(){
+        if(window.__v96&&__v96.calendarSheet)__v96.calendarSheet();
+        wgEntrance(document.querySelector('.v96-sheet'),'.sh-title,.sh-body>*');
+      },60);
+    }else if(target==='tasks'){
+      setTimeout(function(){
+        openFolder('tasks');
+        wgEntrance($('pFolder'),'.scroll>*');
+      },60);
+    }else if(target==='search'){
+      wgTab('notes');
+      setTimeout(function(){
+        var q=$('q');
+        if(q){q.focus();try{q.select()}catch(e){}}
+        wgEntrance($('pRoot'),'#search,#sNotes .wc,#sNotes .row');
+      },80);
+    }else if(target==='reminder'){
+      wgTab('notes');
+      setTimeout(function(){
+        var od=window.__v96&&__v96.overdueList?__v96.overdueList():[];
+        if(od.length&&__v96.overdueSheet)__v96.overdueSheet();
+        else if(window.__v96&&__v96.calendarSheet)__v96.calendarSheet();
+        wgEntrance(document.querySelector('.v96-sheet'),'.sh-title,.sh-body>*');
+      },60);
+    }
+  });
+  return true;
+}
+window.__inoteOpen=wgOpen;
+function wgInit(){
+  wgSaveAppearance();
+  wgSync(false);
+  setTimeout(function(){wgSync(false)},700);
+  setTimeout(function(){wgSync(false)},2600);
+  try{
+    var qs=new URLSearchParams(location.search),open=qs.get('open');
+    if(open){
+      var id=qs.get('id')||'';
+      qs.delete('open');qs.delete('id');
+      try{history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs.toString():'')+location.hash)}catch(e){}
+      setTimeout(function(){wgOpen(open,id)},420);
+    }
+  }catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wgInit,{once:true});
+else wgInit();
 })();
 
 })();
@@ -9357,21 +9773,22 @@ html.kb-open #app #pAI .nbar{transform:none!important;bottom:10px!important}
 
 <script id="inote-apk-notice-script">
 (function(){
-  var KEY='inote-whatsnew-v960050';
-  var AR=['<b>Liquid Glass سلس صفر تأجيل</b> بانكسار حقيقي في كل إطار.','<b>محرك اقتراحات كيبورد جديد</b> مع تصحيح وزر A✓ ثابت يسار.','<b>Liquid Glass iOS 27</b>: خيار التفعيل الأصلي كما كان.','<b>جولة تعريف</b> للمستخدمين الجدد تشرح المميزات داخل التطبيق.','إصلاحات الإنجليزية والقوائم، والبار مثل ما كان بالضبط.'];
-  var EN=['<b>Zero-deferral smooth Liquid Glass</b> with real refraction every frame.','<b>New keyboard suggestion engine</b> with correction and a fixed-left A✓ button.','<b>Liquid Glass iOS 27</b>: the original enable option, exactly as it was.','<b>Onboarding tour</b> for new users, explaining features inside the app.','English and menu fixes, bottom bar exactly as it was.'];
+  var KEY='inote-whatsnew-v960060';
+  var AR=['<b>ويدجت الشاشة الرئيسية</b>: مثبتاتك ومهام اليوم وأقرب تذكير قدامك دائمًا، والمقفلة ما تظهر أبدًا.','<b>مظهر الويدجت</b> من الإعدادات: شفاف أو لون مخصص أو يتبع لون التطبيق، مع شفافية ومعاينة حيّة.','<b>ضغطة وتوصل</b>: الويدجت يفتح ملاحظة جديدة أو البحث أو التقويم أو المهام أو ملاحظتك مباشرة.','Liquid Glass والبار مثل ما هم بالضبط، بدون أي تغيير.'];
+  var EN=['<b>Home-screen widget</b>: pinned notes, today’s tasks and next reminder at a glance — locked notes never show.','<b>Widget appearance</b> in Settings: transparent, custom color or follow the app color, with transparency and live preview.','<b>Tap and land</b>: the widget opens a new note, search, calendar, tasks or your note directly.','Liquid Glass and the bottom bar are exactly as they were.'];
   function close(){try{localStorage.setItem(KEY,'1')}catch(e){}var m=document.getElementById('inote-apk-notice');if(m)m.classList.remove('on')}
   function show(){
     var en=document.documentElement.lang==='en',li=(en?EN:AR).map(function(x){return '<li>'+x+'</li>'}).join('');
     var modal=document.createElement('div');modal.id='inote-apk-notice';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','ian-title');
-    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.600.50':'تحديث 9.600.50')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
+    modal.innerHTML='<div class="ian-card" dir="'+(en?'ltr':'rtl')+'"><h2 id="ian-title">'+(en?'What’s new in 9.600.60':'تحديث 9.600.60')+'</h2><ul>'+li+'</ul><div class="ian-actions"><button class="ian-btn ian-download" type="button">'+(en?'Got it':'تمام')+'</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('.ian-btn').addEventListener('click',close);
     modal.addEventListener('click',function(e){if(e.target===modal)close()});
     requestAnimationFrame(function(){modal.classList.add('on')});
   }
   function init(){
-    try{if(localStorage.getItem(KEY)||!localStorage.getItem('inote-onboard-v960050'))return}catch(e){}
+    try{if(/[?&]open=/.test(location.search))return; /* deep-link entry: show the update popup on the next normal launch instead */
+        if(localStorage.getItem(KEY)||!localStorage.getItem('inote-onboard-v960050'))return}catch(e){}
     setTimeout(function(){if(!document.getElementById('inote-apk-notice'))show()},1200);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -12218,6 +12635,60 @@ html.dark #aw .aw-row{background:rgba(255,255,255,.09)}
 #ob .pulse{animation:obPulse 2.2s ease-in-out infinite;transform-origin:center}
 #ob .draw{stroke-dasharray:300;stroke-dashoffset:300;animation:obDraw 1.4s .2s ease forwards}
 @media (prefers-reduced-motion:reduce){#ob *{animation:none!important;transition:opacity .2s ease!important}}
+</style>
+<style id="inote-960060-css">
+/* ===== 9.600.60 home-screen widgets + deep links (additive; refraction engine, bottom bar and iOS 27 option untouched) ===== */
+/* preview stage quotes the theme page preview (.thpv) surface, with a wallpaper gradient so transparency reads honestly */
+#pWG .wg-stage{margin:14px 0 4px;padding:26px 18px;border-radius:38px;border:1px solid var(--sep);overflow:hidden;position:relative;
+ background:radial-gradient(120% 90% at 85% 0%,rgba(var(--acc-rgb),.55),transparent 55%),radial-gradient(100% 90% at 8% 100%,rgba(90,200,250,.45),transparent 55%),linear-gradient(150deg,#2b2f4a,#14161f 70%)}
+#pWG .wg-mock{position:relative;border:0;border-radius:34px;padding:20px 20px 16px;max-width:340px;margin:0 auto;
+ box-shadow:0 18px 44px rgba(0,0,0,.35);transition:background-color .35s ease,color .35s ease;overflow:hidden}
+#pWG .wg-mock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(115deg,rgba(255,255,255,.20),transparent 42%);opacity:.55}
+#pWG .wg-mock.wg-clear::after{opacity:0}
+#pWG .wg-mock>*{position:relative;z-index:1}
+#pWG .wg-mock .wg-brand{display:flex;align-items:center;gap:8px;font:800 15px var(--font);letter-spacing:-.2px}
+#pWG .wg-mock .wg-brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25)}
+#pWG .wg-mock .wg-brand small{margin-inline-start:auto;font:600 12px var(--font);opacity:.72}
+#pWG .wg-mock .wg-pin{margin-top:12px;font:700 17px/1.45 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pWG .wg-mock .wg-sub{font:400 13.5px/1.6 var(--font);opacity:.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pWG .wg-mock .wg-task{display:flex;align-items:center;gap:9px;margin-top:13px;font:600 14.5px var(--font)}
+#pWG .wg-mock .wg-task .wg-chk{width:21px;height:21px;border-radius:50%;border:2px solid currentColor;opacity:.85;flex:none;display:grid;place-items:center;font-size:12px;line-height:1}
+#pWG .wg-mock .wg-task.done .wg-chk{background:var(--acc);border-color:var(--acc);color:var(--on-accent);opacity:1}
+#pWG .wg-mock .wg-task.done span{text-decoration:line-through;opacity:.62}
+#pWG .wg-mock .wg-rem{display:flex;align-items:center;gap:7px;margin-top:13px;font:600 13px var(--font);opacity:.85}
+#pWG .wg-mock .wg-rem .ic{width:16px;height:16px}
+#pWG .wg-mock .wg-acts{display:flex;gap:8px;margin-top:16px}
+#pWG .wg-mock .wg-acts b{flex:1;text-align:center;padding:9px 4px;border-radius:99px;font:700 13px var(--font);
+ background:rgba(128,128,128,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+#pWG .wg-mock .wg-acts b.pri{background:var(--acc);color:var(--on-accent)}
+#pWG .wg-segrow{flex-direction:column;align-items:stretch;gap:12px}
+#pWG .wg-seg{width:100%}
+#pWG .wg-seg button{flex:1;padding:9px 6px;font-size:13.5px;white-space:nowrap}
+#pWG .wg-swatches{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 2px 7px}
+#pWG .wg-swatches .swatch{width:34px;height:34px}
+#pWG .wg-custom{position:relative;width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;cursor:pointer;
+ background:conic-gradient(#FF3B30,#FF9500,#FFD60A,#34C759,#5AC8FA,#AF52DE,#FF3B30);
+ box-shadow:inset 0 0 0 .6px rgba(128,128,128,.45);transition:transform .55s var(--spring2),box-shadow .4s ease}
+#pWG .wg-custom:active{transform:scale(.86)}
+#pWG .wg-custom.on{transform:scale(1.1);box-shadow:inset 0 0 0 .6px rgba(128,128,128,.45),0 0 0 2.5px var(--card),0 0 0 4.5px var(--fg)}
+#pWG .wg-custom::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 20px var(--font);text-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+#pWG .wg-custom input{position:absolute;inset:-12px;width:64px;height:64px;border:0;padding:0;opacity:0;cursor:pointer}
+#pWG .wg-dim{opacity:.38;pointer-events:none;transition:opacity .3s ease}
+#pWG .wg-note{font-size:13px;color:var(--fg2);line-height:1.75;margin:14px 8px 0}
+#pWG #wgAlpha{flex:1;-webkit-appearance:none;appearance:none;background:none;height:32px;margin:0}
+#pWG #wgAlpha::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--fg3)}
+#pWG #wgAlpha::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:32px;border-radius:99px;background:#fff;margin-top:-12px;box-shadow:0 2px 10px rgba(0,0,0,.3);transition:transform .4s var(--sp)}
+#pWG #wgAlpha:active::-webkit-slider-thumb{transform:scale(1.1)}
+#pWG #wgAlpha::-moz-range-track{height:8px;border-radius:99px;background:var(--fg3)}
+#pWG #wgAlpha::-moz-range-thumb{width:52px;height:32px;border:0;border-radius:99px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#pWG .wg-alpha-val{min-width:52px;text-align:end;color:var(--fg2);font-variant-numeric:tabular-nums;font-weight:600}
+/* deep-link entrance sheen (no blur) */
+.wg-sheen{position:absolute;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+.wg-sheen i{position:absolute;top:-20%;bottom:-20%;width:46%;left:0;display:block;
+ background:linear-gradient(100deg,transparent,rgba(var(--acc-rgb),.20),transparent)}
+@media (prefers-reduced-motion:reduce){#pWG .wg-mock,#pWG .wg-custom{transition:none}}
+html.power-saving #pWG .wg-mock{transition:none}
 </style>
 <script id="inote-960050-js">
 /* guide version patch after init seeding (storage-level, scope-safe) */

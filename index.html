@@ -8350,6 +8350,8 @@ function wgLum(hex){var c=wgRgb(hex).map(function(v){v/=255;return v<=.03928?v/1
 var wgState=(function(){
   var d={mode:'theme',color:'#FFD60A',alpha:.92},s=null;
   try{s=JSON.parse(localStorage.getItem(WG_KEY)||'null')}catch(e){}
+  try{var cfgW=(JSON.parse(localStorage.getItem('lg-cfg-v1')||'{}')||{}).widgetAppearance;
+    if(cfgW&&(!s||(cfgW.ts||0)>(s.ts||0)))s=cfgW;}catch(e){}
   if(s&&typeof s==='object'){
     if(['transparent','custom','theme'].indexOf(s.mode)>-1)d.mode=s.mode;
     if(wgHex(s.color))d.color=wgHex(s.color);
@@ -8373,8 +8375,15 @@ function wgAppearance(){
     dark:dark,lang:wgEn()?'en':'ar',background:bg,foreground:fg,version:'9.600.60'};
 }
 function wgSaveAppearance(){
-  try{localStorage.setItem(WG_KEY,JSON.stringify({mode:wgState.mode,color:wgState.color,alpha:wgState.alpha,
-    themeColor:wgVar('--bg','#F2F2F2'),accent:wgVar('--acc','#FFD60A'),dark:wgDark()}))}catch(e){}
+  var rec={mode:wgState.mode,color:wgState.color,alpha:wgState.alpha,
+    themeColor:wgVar('--bg','#F2F2F2'),accent:wgVar('--acc','#FFD60A'),dark:wgDark(),ts:Date.now()};
+  try{localStorage.setItem(WG_KEY,JSON.stringify(rec))}catch(e){}
+  /* Mirror into synced settings (lg-cfg-v1 -> meta-settings cloud doc) so the
+     widgets companion app, signed into the same account, picks up edits made
+     here in iNote on its next sync. */
+  try{var cfg=JSON.parse(localStorage.getItem('lg-cfg-v1')||'{}');cfg.widgetAppearance=rec;
+    localStorage.setItem('lg-cfg-v1',JSON.stringify(cfg));
+    localStorage.setItem('gl-set-ts',String(rec.ts));}catch(e){}
 }
 function wgDayKey(t){var d=new Date(t),p=function(x){return (x<10?'0':'')+x};
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}

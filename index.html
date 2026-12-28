@@ -8389,11 +8389,11 @@ function wgDayKey(t){var d=new Date(t),p=function(x){return (x<10?'0':'')+x};
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function wgSnippet(n){
   var t=plainBody(n.body).replace(/\s+/g,' ').trim();
-  return t.length>110?t.slice(0,110)+'…':t;
+  return t.length>70?t.slice(0,70)+'…':t;
 }
 function wgData(){
   var now=Date.now(),today=wgDayKey(now);
-  var liveNotes=notes.filter(function(n){return n&&!n.archived&&!n.parent&&!n.lock&&!n.guide});
+  var liveNotes=notes.filter(function(n){return n&&!n.archived&&!n.lock&&!n.guide});
   var pinned=liveNotes.filter(function(n){return n.pinned})
     .sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,8)
     .map(function(n){return {id:n.id,title:String(n.title||'').trim()||wgT('ملاحظة بدون عنوان','Untitled note'),
@@ -8403,7 +8403,7 @@ function wgData(){
     if(!n.body||n.body.indexOf('class="task"')<0)return;
     var d=document.createElement('div');d.innerHTML=n.body;
     qa('.task',d).forEach(function(t){
-      var due=t.getAttribute('data-due');if(!due||due>today)return;
+      var due=t.getAttribute('data-due');if(!due)return;var horizon=wgDayKey(now+14*864e5);if(due>horizon)return;
       var cb=t.querySelector('input[type=checkbox]'),done=!!(cb&&(cb.hasAttribute('checked')||cb.checked));
       if(done&&due<today)return;
       var clone=t.cloneNode(true);
@@ -8423,9 +8423,18 @@ function wgData(){
       title:String(n.title||'').trim()||String(r.desc||'').trim()||wgT('تذكير','Reminder'),
       desc:String(r.desc||''),ts:at};
   });
+  var reminders=[];
+  liveNotes.forEach(function(n){var r=n.rem;if(!r||r.ack||!r.at)return;var at=r.at;
+    if(at<=now&&r.repeat&&window.__v96&&__v96.nextOccurrence)at=__v96.nextOccurrence(at,r.repeat,now);
+    if(at>now)reminders.push({id:n.id,noteId:n.id,title:String(n.title||'').trim()||String(r.desc||'').trim()||wgT('تذكير','Reminder'),desc:String(r.desc||''),ts:at});});
+  reminders.sort(function(a,b){return a.ts-b.ts});reminders=reminders.slice(0,8);
+  var marked={},nowD=new Date(now);
+  function mark(ts){var d=new Date(ts);if(d.getFullYear()===nowD.getFullYear()&&d.getMonth()===nowD.getMonth())marked[d.getDate()]=1}
+  reminders.forEach(function(r){mark(r.ts)});tasks.forEach(function(t){mark(t.time)});
   var ap=wgAppearance();
   return {version:'9.600.60',lang:ap.lang,dark:ap.dark,accent:ap.accent,themeColor:ap.themeColor,
-    appearance:ap,pinned:pinned,tasks:tasks,nextReminder:next,generatedAt:now};
+    appearance:ap,pinned:pinned,tasks:tasks,nextReminder:next,reminders:reminders,
+    calendar:{markedDays:Object.keys(marked).map(Number)},generatedAt:now};
 }
 var wgLastA='',wgLastD='',wgSyncT=0;
 function wgBridge(){try{return window.INoteAndroid||null}catch(e){return null}}
@@ -8458,7 +8467,9 @@ function wgPairNow(manual){
       appearance:wgAppearance(),data:wgData()};
     var url='inote-widgets://pair?data='+wgB64u(JSON.stringify(payload));
     try{toast(wgT('جارٍ ربط الودجات بحسابك…','Linking widgets to your account…'))}catch(e){}
-    setTimeout(function(){try{location.href=url}catch(e){}},350);
+    setTimeout(function(){try{var a=document.createElement('a');a.href=url;a.style.display='none';
+      document.body.appendChild(a);a.click();setTimeout(function(){try{location.href=url}catch(e){}},500)}catch(e){
+      try{location.href=url}catch(_){}}},350);
     return true;
   }catch(e){return false}
 }
@@ -8466,12 +8477,14 @@ window.__inoteWidgetPair=wgPairNow;
 (function(){
   try{
     if(!/[?&]widgetPair=1/.test(location.search))return;
-    var tries=0;
+    var tries=0,userAt=0;
     var iv=setInterval(function(){
       tries++;
       var u=null;
       try{u=window.glAuth&&window.glAuth.auth&&window.glAuth.auth.currentUser}catch(e){}
-      if(u||tries>=24){clearInterval(iv);wgPairNow(false)}
+      if(u&&!userAt)userAt=tries;
+      var settled=userAt&&(tries-userAt>=6); /* ~3.6s for cloud notes to land */
+      if((u&&settled)||tries>=50){clearInterval(iv);wgPairNow(false)}
     },600);
   }catch(e){}
 })();
